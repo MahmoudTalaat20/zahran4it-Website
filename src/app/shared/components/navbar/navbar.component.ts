@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, OnDestroy } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css',
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnDestroy {
   private router = inject(Router);
 
   isMobileMenuOpen = signal(false);
@@ -18,6 +18,13 @@ export class NavbarComponent {
   isMobileStoreOpen = signal(false);
   isMobileCategoriesOpen = signal(false);
   searchQuery = signal('');
+
+  private storeTimeout: any = null;
+  private categoriesTimeout: any = null;
+
+  ngOnDestroy(): void {
+    this.clearDropdownTimeouts();
+  }
 
   toggleMobileMenu(): void {
     this.isMobileMenuOpen.update((open) => !open);
@@ -44,6 +51,7 @@ export class NavbarComponent {
   }
 
   toggleStoreDropdown(): void {
+    this.clearDropdownTimeouts();
     this.isStoreDropdownOpen.update((open) => !open);
     if (this.isStoreDropdownOpen()) {
       this.isCategoriesDropdownOpen.set(false);
@@ -51,14 +59,30 @@ export class NavbarComponent {
   }
 
   openStoreDropdown(): void {
+    if (this.storeTimeout) {
+      clearTimeout(this.storeTimeout);
+      this.storeTimeout = null;
+    }
     this.isStoreDropdownOpen.set(true);
   }
 
-  closeStoreDropdown(): void {
-    this.isStoreDropdownOpen.set(false);
+  closeStoreDropdown(delay: number = 200): void {
+    if (this.storeTimeout) {
+      clearTimeout(this.storeTimeout);
+    }
+    if (delay === 0) {
+      this.isStoreDropdownOpen.set(false);
+      this.storeTimeout = null;
+    } else {
+      this.storeTimeout = setTimeout(() => {
+        this.isStoreDropdownOpen.set(false);
+        this.storeTimeout = null;
+      }, delay);
+    }
   }
 
   toggleCategoriesDropdown(): void {
+    this.clearDropdownTimeouts();
     this.isCategoriesDropdownOpen.update((open) => !open);
     if (this.isCategoriesDropdownOpen()) {
       this.isStoreDropdownOpen.set(false);
@@ -66,11 +90,37 @@ export class NavbarComponent {
   }
 
   openCategoriesDropdown(): void {
+    if (this.categoriesTimeout) {
+      clearTimeout(this.categoriesTimeout);
+      this.categoriesTimeout = null;
+    }
     this.isCategoriesDropdownOpen.set(true);
   }
 
-  closeCategoriesDropdown(): void {
-    this.isCategoriesDropdownOpen.set(false);
+  closeCategoriesDropdown(delay: number = 200): void {
+    if (this.categoriesTimeout) {
+      clearTimeout(this.categoriesTimeout);
+    }
+    if (delay === 0) {
+      this.isCategoriesDropdownOpen.set(false);
+      this.categoriesTimeout = null;
+    } else {
+      this.categoriesTimeout = setTimeout(() => {
+        this.isCategoriesDropdownOpen.set(false);
+        this.categoriesTimeout = null;
+      }, delay);
+    }
+  }
+
+  private clearDropdownTimeouts(): void {
+    if (this.storeTimeout) {
+      clearTimeout(this.storeTimeout);
+      this.storeTimeout = null;
+    }
+    if (this.categoriesTimeout) {
+      clearTimeout(this.categoriesTimeout);
+      this.categoriesTimeout = null;
+    }
   }
 
   toggleMobileStore(): void {

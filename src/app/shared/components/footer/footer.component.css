@@ -1,0 +1,10 @@
+/*
+  footer.component.css — intentionally empty.
+  All styles are applied via Tailwind utility classes in the HTML template,
+  using brand tokens defined in src/styles.css @theme:
+    bg-navy      → --color-navy    (#0B1524)
+    text-primary → --color-primary (#287CD8)
+    bg-primary   → --color-primary (#287CD8)
+    tint         → --color-tint    (#EAF3FD)
+    font-cairo   → --font-cairo    ('Cairo', …)
+*/

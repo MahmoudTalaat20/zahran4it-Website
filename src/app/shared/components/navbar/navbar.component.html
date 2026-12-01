@@ -76,7 +76,11 @@
       <nav class="hidden xl:flex items-center gap-1" aria-label="التنقل الرئيسي">
         
         <!-- 1. جميع الاقسام (All Departments Button & Dropdown) -->
-        <div class="relative" (mouseleave)="closeCategoriesDropdown()">
+        <div 
+          class="relative" 
+          (mouseenter)="openCategoriesDropdown()" 
+          (mouseleave)="closeCategoriesDropdown()"
+        >
           <button 
             type="button" 
             (click)="toggleCategoriesDropdown()"
@@ -96,53 +100,59 @@
 
           <!-- Categories Dropdown Menu -->
           @if (isCategoriesDropdownOpen()) {
-            <div class="absolute top-full right-0 mt-2 w-64 bg-[#111827] border border-slate-700/80 rounded-2xl shadow-2xl p-2 z-50 backdrop-blur-xl animate-in fade-in duration-150">
-              <div class="px-3 py-2 text-xs font-bold text-slate-400 border-b border-slate-800 mb-1">
-                أقسام وتصنيفات المنتجات
-              </div>
-              <a 
-                routerLink="/categories" 
-                (click)="closeCategoriesDropdown()"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
-              >
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                <span>أجهزة نقاط البيع POS</span>
-              </a>
-              <a 
-                routerLink="/categories" 
-                (click)="closeCategoriesDropdown()"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
-              >
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                <span>طابعات الفواتير والإيصالات</span>
-              </a>
-              <a 
-                routerLink="/categories" 
-                (click)="closeCategoriesDropdown()"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
-              >
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                <span>قارئات الباركود والموازين</span>
-              </a>
-              <a 
-                routerLink="/categories" 
-                (click)="closeCategoriesDropdown()"
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
-              >
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                <span>برامج الكاشير وإدارة الأعمال</span>
-              </a>
-              <div class="pt-1 mt-1 border-t border-slate-800">
+            <div 
+              class="absolute top-full right-0 pt-2 z-50 animate-in fade-in duration-150"
+              (mouseenter)="openCategoriesDropdown()"
+              (mouseleave)="closeCategoriesDropdown()"
+            >
+              <div class="w-64 bg-[#111827] border border-slate-700/80 rounded-2xl shadow-2xl p-2 backdrop-blur-xl">
+                <div class="px-3 py-2 text-xs font-bold text-slate-400 border-b border-slate-800 mb-1">
+                  أقسام وتصنيفات المنتجات
+                </div>
                 <a 
                   routerLink="/categories" 
-                  (click)="closeCategoriesDropdown()"
-                  class="flex items-center justify-between px-3 py-2 text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors"
+                  (click)="closeCategoriesDropdown(0)"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
                 >
-                  <span>عرض كافة الأقسام</span>
-                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                  </svg>
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span>أجهزة نقاط البيع POS</span>
                 </a>
+                <a 
+                  routerLink="/categories" 
+                  (click)="closeCategoriesDropdown(0)"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
+                >
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span>طابعات الفواتير والإيصالات</span>
+                </a>
+                <a 
+                  routerLink="/categories" 
+                  (click)="closeCategoriesDropdown(0)"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
+                >
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span>قارئات الباركود والموازين</span>
+                </a>
+                <a 
+                  routerLink="/categories" 
+                  (click)="closeCategoriesDropdown(0)"
+                  class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
+                >
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span>برامج الكاشير وإدارة الأعمال</span>
+                </a>
+                <div class="pt-1 mt-1 border-t border-slate-800">
+                  <a 
+                    routerLink="/categories" 
+                    (click)="closeCategoriesDropdown(0)"
+                    class="flex items-center justify-between px-3 py-2 text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors"
+                  >
+                    <span>عرض كافة الأقسام</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </a>
+                </div>
               </div>
             </div>
           }
@@ -160,7 +170,7 @@
 
         <!-- 3. البرامج -->
         <a 
-          routerLink="/categories" 
+          routerLink="/programs" 
           routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
@@ -168,7 +178,11 @@
         </a>
 
         <!-- 4. المتجر (with Dropdown: المنتجات, عروض اليوم, باقات وخصومات) -->
-        <div class="relative" (mouseleave)="closeStoreDropdown()">
+        <div 
+          class="relative" 
+          (mouseenter)="openStoreDropdown()" 
+          (mouseleave)="closeStoreDropdown()"
+        >
           <button 
             type="button" 
             (click)="toggleStoreDropdown()"
@@ -186,46 +200,52 @@
 
           <!-- Store Dropdown Menu Matching Screenshot -->
           @if (isStoreDropdownOpen()) {
-            <div class="absolute top-full right-0 mt-2 w-52 bg-[#111827] border border-slate-700/80 rounded-2xl shadow-2xl p-2 z-50 backdrop-blur-xl animate-in fade-in duration-150">
-              <a 
-                routerLink="/products" 
-                (click)="closeStoreDropdown()"
-                routerLinkActive="bg-blue-600/15 text-blue-400 font-bold"
-                class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
-              >
-                <span>المنتجات</span>
-                <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-              </a>
-              <a 
-                routerLink="/products" 
-                [queryParams]="{ filter: 'offers' }"
-                (click)="closeStoreDropdown()"
-                class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
-              >
-                <div class="flex items-center gap-2">
-                  <span>عروض اليوم</span>
-                  <span class="px-1.5 py-0.5 text-[10px] bg-red-500/20 text-red-400 font-bold rounded-md">خاص</span>
-                </div>
-                <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-              </a>
-              <a 
-                routerLink="/products" 
-                [queryParams]="{ filter: 'bundles' }"
-                (click)="closeStoreDropdown()"
-                class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
-              >
-                <div class="flex items-center gap-2">
-                  <span>باقات وخصومات</span>
-                  <span class="px-1.5 py-0.5 text-[10px] bg-emerald-500/20 text-emerald-400 font-bold rounded-md">%</span>
-                </div>
-                <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-              </a>
+            <div 
+              class="absolute top-full right-0 pt-2 z-50 animate-in fade-in duration-150"
+              (mouseenter)="openStoreDropdown()"
+              (mouseleave)="closeStoreDropdown()"
+            >
+              <div class="w-52 bg-[#111827] border border-slate-700/80 rounded-2xl shadow-2xl p-2 backdrop-blur-xl">
+                <a 
+                  routerLink="/products" 
+                  (click)="closeStoreDropdown(0)"
+                  routerLinkActive="bg-blue-600/15 text-blue-400 font-bold"
+                  class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
+                >
+                  <span>المنتجات</span>
+                  <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </a>
+                <a 
+                  routerLink="/products" 
+                  [queryParams]="{ filter: 'offers' }"
+                  (click)="closeStoreDropdown(0)"
+                  class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
+                >
+                  <div class="flex items-center gap-2">
+                    <span>عروض اليوم</span>
+                    <span class="px-1.5 py-0.5 text-[10px] bg-red-500/20 text-red-400 font-bold rounded-md">خاص</span>
+                  </div>
+                  <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </a>
+                <a 
+                  routerLink="/products" 
+                  [queryParams]="{ filter: 'bundles' }"
+                  (click)="closeStoreDropdown(0)"
+                  class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
+                >
+                  <div class="flex items-center gap-2">
+                    <span>باقات وخصومات</span>
+                    <span class="px-1.5 py-0.5 text-[10px] bg-emerald-500/20 text-emerald-400 font-bold rounded-md">%</span>
+                  </div>
+                  <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </a>
+              </div>
             </div>
           }
         </div>
@@ -241,8 +261,8 @@
 
         <!-- 6. المدونة -->
         <a 
-          href="#blog" 
-          routerLinkActive="text-blue-400 font-bold border-b-2 border-blue-500"
+          routerLink="/blog" 
+          routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
           المدونة
@@ -452,7 +472,7 @@
 
           <!-- Mobile: البرامج -->
           <a 
-            routerLink="/categories" 
+            routerLink="/programs" 
             (click)="closeMobileMenu()"
             routerLinkActive="bg-blue-600/15 text-blue-400 font-bold"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
@@ -499,7 +519,8 @@
 
           <!-- Mobile: المدونة -->
           <a 
-            href="#blog" 
+            routerLink="/blog" 
+            routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
             (click)="closeMobileMenu()"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
           >

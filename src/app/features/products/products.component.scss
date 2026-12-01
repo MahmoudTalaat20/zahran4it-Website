@@ -1,0 +1,95 @@
+/* Custom scrollbar for horizontal chips and thumbnails */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 5px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 9999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Product Description Container */
+.product-description {
+  color: #0F1115;
+  line-height: 1.8;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.95rem;
+
+  * {
+    color: #0F1115 !important;
+    background-color: transparent !important;
+    line-height: 1.8 !important;
+    font-family: 'Cairo', sans-serif !important;
+  }
+
+  p {
+    margin-bottom: 0.75rem;
+    color: #0F1115;
+    line-height: 1.8;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  span {
+    color: inherit;
+    background-color: transparent;
+  }
+
+  strong, b {
+    font-weight: 700;
+    color: #0F1115;
+  }
+
+  ul, ol {
+    margin-right: 1.5rem;
+    margin-bottom: 0.75rem;
+    list-style-position: outside;
+
+    li {
+      margin-bottom: 0.35rem;
+      line-height: 1.8;
+    }
+  }
+
+  ul {
+    list-style-type: disc;
+  }
+
+  ol {
+    list-style-type: decimal;
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 1rem;
+    border-collapse: collapse;
+
+    td, th {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #e2e8f0;
+      color: #0F1115;
+    }
+
+    th {
+      background-color: #f8fafc !important;
+      font-weight: 700;
+    }
+  }
+}

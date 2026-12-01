@@ -1,0 +1,323 @@
+<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
+
+  <!-- Header Banner (مطابق للتصميم بلون كحلي غامق) -->
+  <section class="bg-[#0B1524] text-white pt-10 pb-16 px-4 relative overflow-hidden border-b border-slate-800">
+    <div class="max-w-5xl mx-auto relative z-10">
+      
+      <!-- Breadcrumb -->
+      <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-400 mb-6" aria-label="Breadcrumb">
+        <a routerLink="/home" class="hover:text-blue-400 transition-colors">الرئيسية</a>
+        <span class="text-slate-600">/</span>
+        <a routerLink="/programs" class="hover:text-blue-400 transition-colors">البرامج</a>
+        <span class="text-slate-600">/</span>
+        <span class="text-blue-400 font-semibold truncate max-w-[200px] sm:max-w-xs">
+          {{ program()?.name_Ar || 'تفاصيل البرنامج' }}
+        </span>
+      </nav>
+
+      @if (!isLoading() && program(); as currentProg) {
+        <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+          
+          <!-- Text and Action Info -->
+          <div class="flex-1 text-right space-y-4">
+            <span class="inline-block px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full text-xs font-semibold">
+              أنظمة زهران ZITS
+            </span>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+              {{ currentProg.name_Ar }}
+            </h1>
+
+            @if (currentProg.name_En) {
+              <p class="text-slate-400 text-sm font-sans tracking-wide">
+                {{ currentProg.name_En }}
+              </p>
+            }
+
+            <!-- Action Buttons in Hero -->
+            <div class="flex items-center flex-wrap gap-3 pt-3">
+              <a
+                href="tel:01063917687"
+                class="inline-flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-medium text-xs sm:text-sm px-5 py-3 rounded-xl border border-slate-700 transition-colors"
+              >
+                <span>طلب نسخة تجريبية / استفسار</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Image -->
+          <div class="w-44 h-44 sm:w-56 sm:h-56 bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl border border-slate-700 p-4 flex items-center justify-center shrink-0 shadow-2xl">
+            <img
+              [src]="programService.photoUrl(currentProg.photoURL)"
+              [alt]="currentProg.name_Ar"
+              class="max-w-full max-h-full object-contain"
+              (error)="$any($event.target).src = '/logo.png'"
+            />
+          </div>
+
+        </div>
+      }
+
+    </div>
+
+    <!-- Background glow -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32rem] h-[32rem] bg-blue-600/10 blur-3xl pointer-events-none rounded-full"></div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+    <!-- Loading State Skeleton -->
+    @if (isLoading()) {
+      <div class="space-y-8 animate-pulse">
+        <div class="bg-white rounded-3xl p-8 border border-slate-200 space-y-4">
+          <div class="h-6 bg-slate-200 rounded w-1/4"></div>
+          <div class="h-4 bg-slate-200 rounded w-full"></div>
+          <div class="h-4 bg-slate-200 rounded w-5/6"></div>
+          <div class="h-4 bg-slate-200 rounded w-4/6"></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="h-32 bg-slate-200 rounded-2xl"></div>
+          <div class="h-32 bg-slate-200 rounded-2xl"></div>
+          <div class="h-32 bg-slate-200 rounded-2xl"></div>
+        </div>
+      </div>
+    }
+
+    <!-- Error State with Retry Button -->
+    @if (!isLoading() && hasError()) {
+      <div class="text-center py-20 bg-white rounded-3xl border border-slate-200/90 shadow-xs max-w-lg mx-auto">
+        <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800 mb-2">{{ errorMessage() }}</h2>
+        <p class="text-xs text-slate-500 mb-6">يرجى التحقق من الاتصال بالخادم والمحاولة مرة أخرى</p>
+        <div class="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            (click)="retry()"
+            class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>إعادة المحاولة</span>
+          </button>
+          <a
+            routerLink="/programs"
+            class="inline-block bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-5 py-2.5 rounded-xl transition-colors"
+          >
+            العودة للبرامج
+          </a>
+        </div>
+      </div>
+    }
+
+    <!-- Content Sections (Visible when loaded successfully) -->
+    @if (!isLoading() && !hasError() && program(); as prog) {
+
+      <!-- 1. About Section (نبذة عن البرنامج) -->
+      @if (prog.description1) {
+        <section class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-10">
+          <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+            <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+              نبذة شاملة عن البرنامج
+            </h2>
+          </div>
+
+          <div
+            class="program-description text-slate-700 text-sm sm:text-base leading-relaxed space-y-4"
+            [innerHTML]="prog.description1 | safeHtml"
+          ></div>
+
+          @if (prog.description2) {
+            <div
+              class="program-description mt-6 pt-6 border-t border-slate-100 text-slate-600 text-xs sm:text-sm leading-relaxed"
+              [innerHTML]="prog.description2 | safeHtml"
+            ></div>
+          }
+        </section>
+      }
+
+      <!-- 2. Features Section (مميزات البرنامج من GetFeaturesByBrogramId) -->
+      @if (features().length > 0) {
+        <section class="space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                مميزات البرنامج ({{ features().length }})
+              </h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">أبرز الخصائص والوظائف</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            @for (feature of features(); track feature.id) {
+              <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-emerald-300 transition-all p-5 flex items-center gap-4">
+                
+                <!-- Feature Photo or Icon -->
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0 p-1">
+                  @if (feature.photoURL) {
+                    <img
+                      [src]="programService.photoUrl(feature.photoURL)"
+                      [alt]="feature.programFeature_Ar"
+                      class="max-w-full max-h-full object-contain"
+                      (error)="$any($event.target).style.display='none'"
+                    />
+                  } @else {
+                    <span class="text-emerald-600 text-xl font-bold">✓</span>
+                  }
+                </div>
+
+                <!-- Feature Title -->
+                <div class="flex-1 text-right">
+                  <h4 class="text-sm font-bold text-slate-800 leading-snug">
+                    {{ feature.programFeature_Ar }}
+                  </h4>
+                  @if (feature.programFeature_En) {
+                    <p class="text-[11px] text-slate-400 font-sans">
+                      {{ feature.programFeature_En }}
+                    </p>
+                  }
+                </div>
+
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- 3. Activities Section (الأنشطة المدعومة من GetActivitiesByBrogramId) -->
+      @if (activities().length > 0) {
+        <section class="space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                الأنشطة والمجالات المتوافقة ({{ activities().length }})
+              </h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">مخصص لعدة مجالات عمل</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            @for (activity of activities(); track activity.id) {
+              <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 transition-all p-5 flex items-center gap-4">
+                
+                <!-- Activity Photo or Icon -->
+                <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 p-1">
+                  @if (activity.photoURL) {
+                    <img
+                      [src]="programService.photoUrl(activity.photoURL)"
+                      [alt]="activity.programActivity_Ar"
+                      class="max-w-full max-h-full object-contain"
+                      (error)="$any($event.target).style.display='none'"
+                    />
+                  } @else {
+                    <span class="text-blue-600 text-xl font-bold">🏢</span>
+                  }
+                </div>
+
+                <!-- Activity Title -->
+                <div class="flex-1 text-right">
+                  <h4 class="text-sm font-bold text-slate-800 leading-snug">
+                    {{ activity.programActivity_Ar }}
+                  </h4>
+                  @if (activity.programActivity_En) {
+                    <p class="text-[11px] text-slate-400 font-sans">
+                      {{ activity.programActivity_En }}
+                    </p>
+                  }
+                </div>
+
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- 4. Gallery Section (معرض الصور من GetPhotosByBrogramId) -->
+      @if (photos().length > 0) {
+        <section class="space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+                معرض صور وشاشات البرنامج ({{ photos().length }})
+              </h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">اضغط لتكبير الصورة</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            @for (photo of photos(); track photo.id) {
+              @if (photo.photoURL) {
+                <button
+                  type="button"
+                  (click)="openPhotoModal(programService.photoUrl(photo.photoURL))"
+                  class="group relative aspect-video rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs hover:shadow-lg transition-all cursor-pointer focus:outline-none"
+                >
+                  <img
+                    [src]="programService.photoUrl(photo.photoURL)"
+                    [alt]="photo.photoTitle || prog.name_Ar"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                  <div class="absolute inset-0 bg-blue-950/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                  </div>
+                </button>
+              }
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Bottom Actions & Contact -->
+      <div class="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <a
+          routerLink="/programs"
+          class="inline-flex items-center gap-2 bg-slate-900 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
+        >
+          <span>العودة لجميع البرامج</span>
+          <span>&larr;</span>
+        </a>
+
+       
+     
+        </div>
+
+    }
+
+  </main>
+
+  <!-- Photo Modal Lightbox -->
+  @if (selectedPhoto()) {
+    <div
+      (click)="closePhotoModal()"
+      class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
+    >
+      <div class="relative max-w-4xl max-h-[90vh] p-2" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          (click)="closePhotoModal()"
+          class="absolute -top-10 left-0 text-white hover:text-slate-300 text-2xl font-bold cursor-pointer"
+          aria-label="إغلاق"
+        >
+          ✕
+        </button>
+        <img
+          [src]="selectedPhoto()"
+          alt="صورة مكبرة"
+          class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain border border-slate-700"
+        />
+      </div>
+    </div>
+  }
+</div>

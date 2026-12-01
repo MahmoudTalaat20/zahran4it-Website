@@ -1,1 +1,150 @@
-<p>product-card works!</p>
+<article
+  (click)="onCardClick()"
+  (keyup.enter)="onCardClick()"
+  tabindex="0"
+  role="button"
+  [attr.aria-label]="displayName"
+  class="group relative flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xs-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer focus:outline-none focus:ring-2"
+>
+  <!-- Card Header & Image Container -->
+  <div class="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden flex items-center justify-center border-b border-slate-100">
+    @if (hasValidImage) {
+      <img
+        [src]="imageUrl"
+        [alt]="displayName"
+        loading="lazy"
+        (error)="onImageError()"
+        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+      />
+    } @else {
+      <!-- Clean neutral placeholder: light gray box with product icon -->
+      <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-100 to-slate-200/80 text-slate-400 select-none">
+        <div class="w-16 h-16 rounded-2xl bg-white/80 shadow-inner flex items-center justify-center mb-2 text-slate-400 group-hover:scale-110 group-hover:text-blue-500 transition-all duration-300">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <span class="text-xs font-medium text-slate-500">
+          {{ isArabic ? 'صورة غير متوفرة' : 'No Photo' }}
+        </span>
+      </div>
+    }
+
+    <!-- Badges Row Top: Status + Discount -->
+    <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
+      <!-- Status Badge -->
+      <span
+        [class.bg-emerald-500]="isAvailable"
+        [class.text-white]="isAvailable"
+        [class.bg-rose-500]="!isAvailable"
+        [class.text-white]="!isAvailable"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm backdrop-blur-xs"
+      >
+        <span
+          class="w-1.5 h-1.5 rounded-full"
+          [class.bg-white]="true"
+        ></span>
+        {{ displayStatus }}
+      </span>
+
+      <!-- Discount Badge (if offer) -->
+      @if (product.isOffer && discountPercent > 0) {
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-600 text-white shadow-sm animate-pulse">
+          -{{ discountPercent }}%
+        </span>
+      } @else if (product.isOffer) {
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-sm">
+          {{ isArabic ? 'عرض خاص' : 'Special Offer' }}
+        </span>
+      }
+    </div>
+
+    <!-- Badges Row Bottom on Image: Best Seller / New Arrival -->
+    <div class="absolute bottom-2.5 start-2.5 flex flex-wrap gap-1.5 pointer-events-none">
+      @if (product.isBestSeller) {
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-white shadow-sm">
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.527.82-1.144 2.15-1.144 3.447 0 .867.24 1.637.643 2.247.094.143.14.305.14.472 0 .44-.356.796-.796.796-.135 0-.263-.033-.377-.094a4.996 4.996 0 01-1.89-2.003 1 1 0 00-1.785.642C4.85 11.238 6.55 14.25 10 14.25c3.08 0 5.25-2.26 5.25-5.25 0-2.355-1.185-4.49-2.855-6.447z" clip-rule="evenodd" />
+          </svg>
+          {{ isArabic ? 'الأكثر مبيعاً' : 'Best Seller' }}
+        </span>
+      }
+
+      @if (product.isNewArrival) {
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 text-white shadow-sm">
+          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          {{ isArabic ? 'وصل حديثاً' : 'New Arrival' }}
+        </span>
+      }
+    </div>
+  </div>
+
+  <!-- Card Body -->
+  <div class="flex-1 p-4 sm:p-5 flex flex-col justify-between">
+    <div>
+      <!-- Category & Brand meta row -->
+      <div class="flex items-center justify-between gap-2 text-xs mb-2">
+        @if (displayCategory) {
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold text-[11px] border border-blue-100">
+            {{ displayCategory }}
+          </span>
+        }
+        @if (displayBrand) {
+          <span class="text-slate-500 font-medium text-[11px] truncate" [title]="displayBrand">
+            {{ displayBrand }}
+          </span>
+        }
+      </div>
+
+      <!-- Product Name -->
+      <h3
+        class="text-base sm:text-[17px] font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug mb-2"
+        [title]="displayName"
+      >
+        {{ displayName }}
+      </h3>
+
+      <!-- Short specs snippet if available -->
+      @if (displaySpecs) {
+        <p class="text-xs text-slate-500 line-clamp-1 mb-3">
+          {{ displaySpecs }}
+        </p>
+      }
+    </div>
+
+    <!-- Card Footer: Price & Action CTA -->
+    <div class="pt-3 border-t border-slate-100 flex items-end justify-between gap-2 mt-auto">
+      <!-- Price block -->
+      <div class="flex flex-col">
+        @if (product.isOffer && product.oldPrice && product.oldPrice > (product.newPrice || 0)) {
+          <span class="text-xs text-slate-400 line-through font-medium">
+            {{ product.oldPrice | number:'1.0-2' }} {{ isArabic ? 'ج.م' : 'EGP' }}
+          </span>
+        }
+        <div class="flex items-baseline gap-1">
+          <span class="text-lg sm:text-xl font-black text-slate-900">
+            {{ (product.newPrice || 0) | number:'1.0-2' }}
+          </span>
+          <span class="text-xs font-bold text-black">
+            {{ isArabic ? 'ج.م' : 'EGP' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <button
+        type="button"
+        (click)="onCardClick(); $event.stopPropagation()"
+        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-blue-600 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-xs cursor-pointer"
+        [attr.aria-label]="isArabic ? 'عرض تفاصيل ' + displayName : 'View details of ' + displayName"
+      >
+        <span>{{ isArabic ? 'التفاصيل' : 'Details' }}</span>
+        <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</article>

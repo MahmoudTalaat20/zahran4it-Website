@@ -19,6 +19,11 @@ export const routes: Routes = [
           import('./features/products/products.component').then((m) => m.ProductsComponent),
       },
       {
+        path: 'products/:id',
+        loadComponent: () =>
+          import('./features/products/products.component').then((m) => m.ProductsComponent),
+      },
+      {
         path: 'categories',
         loadComponent: () =>
           import('./features/categories/categories.component').then((m) => m.CategoriesComponent),
@@ -48,6 +53,36 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
       },
+      {
+        path: 'blog',
+        loadComponent: () =>
+          import('./features/blog/blog-list/blog-list.component').then((m) => m.BlogListComponent),
+      },
+      {
+        path: 'blog/:id',
+        loadComponent: () =>
+          import('./features/blog/blog-details/blog-details.component').then((m) => m.BlogDetailsComponent),
+      },
+      {
+        path: 'programs',
+        loadComponent: () =>
+          import('./features/programs/programs-list/programs-list.component').then(
+            (m) => m.ProgramsListComponent
+          ),
+      },
+      {
+        path: 'programs/:id',
+        loadComponent: () =>
+          import('./features/programs/program-details/program-details.component').then(
+            (m) => m.ProgramDetailsComponent
+          ),
+      },
+      {
+        path: 'contact',
+        loadComponent: () =>
+          import('./features/contact/contact.component').then((m) => m.ContactComponent),
+      },
+
     ],
   },
   {

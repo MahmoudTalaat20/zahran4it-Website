@@ -1,0 +1,280 @@
+<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
+
+  <!-- Header Banner (مطابق للتصميم بلون كحلي غامق) -->
+  <section class="bg-[#0B1524] text-white pt-10 pb-16 px-4 relative overflow-hidden text-center border-b border-slate-800">
+    <div class="max-w-4xl mx-auto relative z-10">
+      
+      <!-- Breadcrumb -->
+      <nav class="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-400 mb-4" aria-label="Breadcrumb">
+        <a routerLink="/home" class="hover:text-blue-400 transition-colors">الرئيسية</a>
+        <span class="text-slate-600">/</span>
+        <span class="text-blue-400 font-semibold">البرامج</span>
+      </nav>
+
+      <!-- Main Title -->
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-3">
+        برامجنا
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="text-slate-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto font-normal">
+        6 أنظمة كاشير ومحاسبة متخصصة، لكل نشاط تجاري نظام يناسبه.
+      </p>
+    </div>
+
+    <!-- Soft glow effect behind title -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 blur-3xl pointer-events-none rounded-full"></div>
+  </section>
+
+  <!-- Main Section: اختر النظام المناسب لنشاطك -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+
+    <!-- Section Title & Filter Tabs -->
+    <div class="text-center mb-12">
+      <span class="inline-block px-3 py-1 bg-blue-50 text-blue-600 border border-blue-100 rounded-full text-xs font-semibold mb-3">
+        أنظمة ZITS
+      </span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 mb-6">
+        اختر النظام المناسب <span class="text-blue-600">لنشاطك</span>
+      </h2>
+
+      <!-- Filter Tabs -->
+      <div class="flex items-center justify-center flex-wrap gap-2 max-w-3xl mx-auto">
+        @for (f of filters; track f.key) {
+          <button
+            type="button"
+            (click)="selectedFilter.set(f.key)"
+            [class.bg-blue-600]="selectedFilter() === f.key"
+            [class.text-white]="selectedFilter() === f.key"
+            [class.shadow-sm]="selectedFilter() === f.key"
+            [class.bg-white]="selectedFilter() !== f.key"
+            [class.text-slate-600]="selectedFilter() !== f.key"
+            [class.border-slate-200]="selectedFilter() !== f.key"
+            [class.hover:bg-slate-50]="selectedFilter() !== f.key"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all cursor-pointer"
+          >
+            {{ f.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    @if (isLoading()) {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs space-y-4">
+            <div class="w-16 h-16 bg-slate-200 rounded-2xl mx-auto"></div>
+            <div class="h-5 bg-slate-200 rounded w-3/4 mx-auto"></div>
+            <div class="h-4 bg-slate-200 rounded w-full"></div>
+            <div class="h-4 bg-slate-200 rounded w-5/6"></div>
+            <div class="space-y-2 pt-2">
+              <div class="h-3 bg-slate-200 rounded w-2/3"></div>
+              <div class="h-3 bg-slate-200 rounded w-3/4"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-4">
+              <div class="h-9 bg-slate-200 rounded-xl"></div>
+              <div class="h-9 bg-slate-200 rounded-xl"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Error State with Retry Button -->
+    @if (!isLoading() && hasError()) {
+      <div class="text-center py-16 bg-white rounded-3xl border border-slate-200/90 shadow-xs max-w-lg mx-auto">
+        <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-800 mb-2">{{ errorMessage() }}</h3>
+        <p class="text-xs text-slate-500 mb-6">يرجى التأكد من تشغيل السيرفر المحلي والاتصال بالشبكة</p>
+        <button
+          type="button"
+          (click)="loadPrograms()"
+          class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>إعادة المحاولة</span>
+        </button>
+      </div>
+    }
+
+    <!-- Programs Grid (3 columns مطابق للصورة) -->
+    @if (!isLoading() && !hasError()) {
+      @if (filteredPrograms().length === 0) {
+        <div class="text-center py-16 bg-white rounded-3xl border border-slate-200">
+          <p class="text-base font-bold text-slate-700 mb-1">لا توجد برامج مطابقة لهذا التصنيف</p>
+          <p class="text-xs text-slate-400">اختر تصنيفاً آخر لعرض البرامج المتاحة</p>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          @for (prog of filteredPrograms(); track prog.id) {
+            <div class="group bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-blue-400/60 transition-all duration-300 p-6 flex flex-col justify-between relative overflow-hidden">
+              
+              <!-- Top Header: Badge & Illustration -->
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="inline-block bg-blue-50 text-blue-600 font-semibold text-[11px] px-3 py-1 rounded-full border border-blue-100">
+                    {{ getBadgeText(prog) }}
+                  </span>
+
+                  <!-- Small Brand Tag -->
+                  <span class="text-[10px] text-slate-400 font-medium">ZITS System</span>
+                </div>
+
+                <!-- Icon Container (soft square) -->
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 border border-blue-100/60 flex items-center justify-center mb-4 mx-auto text-3xl group-hover:scale-105 transition-transform duration-300">
+                  @if (prog.photoURL) {
+                    <img
+                      [src]="programService.photoUrl(prog.photoURL)"
+                      [alt]="prog.name_Ar"
+                      class="max-w-full max-h-full object-contain p-2"
+                      (error)="$any($event.target).style.display='none'"
+                    />
+                  } @else {
+                    <span>{{ getIconSymbol(prog) }}</span>
+                  }
+                </div>
+
+                <!-- Program Title -->
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors text-center mb-2">
+                  <a [routerLink]="['/programs', prog.id]">
+                    {{ prog.name_Ar }}
+                  </a>
+                </h3>
+
+                <!-- Excerpt Description -->
+                <p class="text-slate-500 text-xs leading-relaxed text-center line-clamp-2 mb-4">
+                  {{ stripHtml(prog.description1) }}
+                </p>
+
+                <!-- Key Bullets Points with Green Checkmarks (مطابق للصورة) -->
+                <ul class="space-y-2 pt-2 border-t border-slate-100 mb-6 text-xs text-slate-600">
+                  @for (bullet of getBullets(prog); track bullet) {
+                    <li class="flex items-center gap-2">
+                      <span class="text-emerald-500 font-bold shrink-0">✓</span>
+                      <span class="truncate">{{ bullet }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <!-- Action Buttons Row -->
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <a
+                  [routerLink]="['/programs', prog.id]"
+                  class="w-full text-center py-2.5 px-3 rounded-xl border border-slate-200 hover:border-blue-500 text-slate-700 hover:text-blue-600 font-semibold text-xs transition-colors cursor-pointer"
+                >
+                  التفاصيل
+                </a>
+
+                @if (prog.downloadLink) {
+                  <a
+                    [href]="prog.downloadLink"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors shadow-xs hover:shadow-md cursor-pointer"
+                  >
+                    تحميل البرنامج
+                  </a>
+                } @else {
+                  <a
+                    href="tel:01063917687"
+                    class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors shadow-xs hover:shadow-md cursor-pointer"
+                  >
+                    اطلب نسخة تجريبية
+                  </a>
+                }
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- Promotional QR Banner (المنيو الإلكتروني بتقنية QR من الصورة) -->
+    <div class="mt-14 bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 border border-blue-200/80 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+      <div class="flex items-center gap-4 text-right">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md shadow-blue-500/20">
+          📱
+        </div>
+        <div>
+          <h4 class="text-base sm:text-lg font-bold text-slate-900 mb-1">
+            المنيو الإلكتروني بتقنية QR
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-600">
+            سهل وسريع، اطلب الآن وحسّن تجربة عملائك من خلال منيو رقمي تفاعلي متكامل.
+          </p>
+        </div>
+      </div>
+      <a
+        href="https://mnuhat.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all shrink-0 cursor-pointer"
+      >
+        mnuhat.com
+      </a>
+    </div>
+
+    <!-- Feature Highlights: كل ما تحتاجه في نظام واحد (مطابق للصورة) -->
+    <section class="mt-20 text-center">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-10">
+        كل ما تحتاجه <span class="text-blue-600">في نظام واحد</span>
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+        <!-- 1. سحابي وآمن -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
+          <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+            ☁️
+          </div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2">سحابي وآمن</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            بياناتك محفوظة ومحمية من أي عطل، إمكانية الدخول من أي جهاز بأعلى معايير الأمان.
+          </p>
+        </div>
+
+        <!-- 2. ربط الفروع -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
+          <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+            🔗
+          </div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2">ربط الفروع</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            تابع كل فروعك من شاشة واحدة بكل سهولة، ومزامنة لحظية للمخزون والمبيعات.
+          </p>
+        </div>
+
+        <!-- 3. تقارير دقيقة -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
+          <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+            📊
+          </div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2">تقارير دقيقة</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            أرباح وخسائر وقوائم لحظة بلحظة تساعدك على اتخاذ قرارات تجارية سليمة.
+          </p>
+        </div>
+
+        <!-- 4. دعم فني -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
+          <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+            🛟
+          </div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2">دعم فني</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            فريق جاهز للمساعدة والتدريب وضمان سير أعمالك بدون أي توقف على مدار الساعة.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>

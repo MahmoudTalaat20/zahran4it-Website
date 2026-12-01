@@ -1,0 +1,348 @@
+<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
+
+  <!-- Header Banner (مطابق للتصميم باللون الكحلي الغامق) -->
+  <section class="bg-[#0B1524] text-white pt-10 pb-16 px-4 relative overflow-hidden text-center border-b border-slate-800">
+    <div class="max-w-4xl mx-auto relative z-10">
+      
+      <!-- Breadcrumb -->
+      <nav class="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-400 mb-4" aria-label="Breadcrumb">
+        <a routerLink="/home" class="hover:text-blue-400 transition-colors">الرئيسية</a>
+        <span class="text-slate-600">/</span>
+        <span class="text-blue-400 font-semibold">المدونة</span>
+      </nav>
+
+      <!-- Main Title -->
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-3">
+        المدونة
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="text-slate-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto font-normal">
+        نصائح وأخبار عن أنظمة الكاشير وإدارة الأنشطة التجارية
+      </p>
+    </div>
+
+    <!-- Soft glow effect behind title -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 blur-3xl pointer-events-none rounded-full"></div>
+  </section>
+
+  <!-- Main Container: 2 Columns Layout (مطابق للصورة تماماً) -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    
+    <!-- Loading State -->
+    @if (isLoading()) {
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-pulse">
+        <!-- Sidebar Skeleton -->
+        <div class="lg:col-span-3 space-y-6 order-2 lg:order-1">
+          <div class="h-32 bg-slate-200 rounded-2xl"></div>
+          <div class="h-48 bg-slate-200 rounded-2xl"></div>
+          <div class="h-48 bg-slate-200 rounded-2xl"></div>
+        </div>
+        <!-- Content Skeleton -->
+        <div class="lg:col-span-9 space-y-6 order-1 lg:order-2">
+          <div class="h-64 bg-slate-200 rounded-2xl"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="h-64 bg-slate-200 rounded-2xl"></div>
+            <div class="h-64 bg-slate-200 rounded-2xl"></div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Error State with Retry Button -->
+    @if (!isLoading() && hasError()) {
+      <div class="text-center py-16 bg-white rounded-3xl border border-slate-200/90 shadow-xs max-w-lg mx-auto">
+        <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-800 mb-2">{{ errorMessage() }}</h3>
+        <p class="text-xs text-slate-500 mb-6">يرجى التحقق من الاتصال بالخادم والمحاولة مرة أخرى</p>
+        <button
+          type="button"
+          (click)="loadArticles()"
+          class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>إعادة المحاولة</span>
+        </button>
+      </div>
+    }
+
+    <!-- Content Layout -->
+    @if (!isLoading() && !hasError()) {
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Sidebar -->
+        <aside class="lg:col-span-4 xl:col-span-3 space-y-6 order-2 lg:order-1">
+          
+          <!-- Widget 1: بحث في المدونة -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center justify-between">
+              <span>بحث في المدونة</span>
+            </h3>
+            <div class="relative">
+              <input
+                type="text"
+                [ngModel]="searchQuery()"
+                (ngModelChange)="onSearchChange($event)"
+                placeholder="ابحث عن مقال..."
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+              />
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Widget 2: التصنيفات (محسوبة ديناميكياً من المقالات) -->
+          @if (categories().length > 0) {
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <h3 class="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">
+                التصنيفات
+              </h3>
+              <ul class="space-y-2 text-xs">
+                @for (cat of categories(); track cat.name) {
+                  <li>
+                    <button
+                      type="button"
+                      (click)="toggleCategory(cat.name)"
+                      [class.bg-blue-50]="selectedCategory() === cat.name"
+                      [class.text-blue-600]="selectedCategory() === cat.name"
+                      class="w-full flex items-center justify-between py-1.5 px-2 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50/50 transition-all text-right cursor-pointer"
+                    >
+                      <span class="font-medium">{{ cat.name }}</span>
+                      <span class="text-slate-400 font-semibold text-[11px] bg-slate-100 px-2 py-0.5 rounded-full">{{ cat.count }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          <!-- Widget 3: الأكثر قراءة -->
+          @if (topReadArticles().length > 0) {
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <h3 class="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">
+                الأكثر قراءة
+              </h3>
+              <div class="space-y-3">
+                @for (top of topReadArticles(); track top.id) {
+                  <a
+                    [routerLink]="['/blog', top.id]"
+                    class="block group text-xs text-slate-700 hover:text-blue-600 font-medium leading-snug line-clamp-2 transition-colors pb-2.5 border-b border-slate-50 last:border-0 last:pb-0"
+                  >
+                    {{ top.title_Ar }}
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
+        </aside>
+
+        <!-- Right Content Column: Featured Post + Cards Grid -->
+        <section class="lg:col-span-8 xl:col-span-9 space-y-6 order-1 lg:order-2">
+          
+          <!-- Top Featured Card -->
+          @if (featuredArticle(); as featured) {
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+              
+              <!-- Content in RTL -->
+              <div class="flex-1 space-y-3.5 text-right w-full">
+                <!-- Tag -->
+                <span class="inline-block bg-blue-50 text-blue-600 font-semibold text-xs px-3 py-1 rounded-full border border-blue-100">
+                  {{ getArticleCategory(featured) }}
+                </span>
+
+                <!-- Title -->
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 hover:text-blue-600 transition-colors leading-tight">
+                  <a [routerLink]="['/blog', featured.id]">
+                    {{ featured.title_Ar }}
+                  </a>
+                </h2>
+
+                <!-- Excerpt -->
+                <p class="text-slate-500 text-xs sm:text-sm leading-relaxed line-clamp-2">
+                  {{ stripHtml(featured.discription_Ar) }}
+                </p>
+
+                <!-- Metadata: Date & Views -->
+                <div class="flex items-center gap-4 text-xs text-slate-400 pt-1">
+                  <span class="flex items-center gap-1.5">
+                    <span>📅</span>
+                    <span>{{ formatArabicDate(featured.creationDate) }}</span>
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <span>👁️</span>
+                    <span>{{ featured.viewsCount | number }} مشاهدة</span>
+                  </span>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="pt-2">
+                  <a
+                    [routerLink]="['/blog', featured.id]"
+                    class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
+                  >
+                    اقرأ المقال
+                  </a>
+                </div>
+              </div>
+
+              <!-- Graphic / Illustration Container -->
+              <div class="w-full md:w-56 h-48 md:h-52 bg-gradient-to-br from-amber-50 to-orange-50/50 rounded-2xl flex items-center justify-center shrink-0 border border-amber-100/60 p-4">
+                @if (featured.photoURL) {
+                  <img
+                    [src]="articleService.photoUrl(featured.photoURL)"
+                    [alt]="featured.title_Ar"
+                    class="max-h-full max-w-full object-contain"
+                    (error)="$any($event.target).style.display='none'"
+                  />
+                } @else {
+                  <div class="text-6xl sm:text-7xl select-none filter drop-shadow-sm">
+                    🏆
+                  </div>
+                }
+              </div>
+
+            </div>
+          }
+
+          <!-- Grid of Regular Article Cards (2 columns, 9 per page) -->
+          @if (pagedArticles().length === 0 && !featuredArticle()) {
+            <div class="text-center py-16 bg-white rounded-3xl border border-slate-200">
+              <p class="text-base font-bold text-slate-700 mb-1">لا توجد مقالات تطابق بحثك</p>
+              <p class="text-xs text-slate-400">جرب البحث بكلمات أخرى أو اختر تصنيفاً مختلفاً</p>
+            </div>
+          } @else {
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              @for (article of pagedArticles(); track article.id) {
+                <div class="group bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-blue-300 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                  
+                  <!-- Card Top Illustration Area -->
+                  <div class="h-44 sm:h-48 bg-slate-50 flex items-center justify-center p-6 border-b border-slate-100 relative group-hover:bg-blue-50/30 transition-colors">
+                    @if (article.photoURL) {
+                      <img
+                        [src]="articleService.photoUrl(article.photoURL)"
+                        [alt]="article.title_Ar"
+                        class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                        (error)="$any($event.target).style.display='none'"
+                      />
+                    } @else {
+                      <div class="text-5xl select-none group-hover:scale-110 transition-transform duration-300">
+                        @if (article.title_Ar.includes('مطاعم') || article.title_Ar.includes('كافيه')) {
+                          🍽️
+                        } @else if (article.title_Ar.includes('تحديثات')) {
+                          <span class="inline-block bg-[#4B84A6] text-white font-bold text-sm px-3.5 py-2 rounded-lg shadow-inner">NEW</span>
+                        } @else if (article.title_Ar.includes('صيدلي')) {
+                          💊
+                        } @else if (article.title_Ar.includes('ملابس')) {
+                          👕
+                        } @else if (article.title_Ar.includes('مكتب')) {
+                          📚
+                        } @else {
+                          💻
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Card Bottom Info -->
+                  <div class="p-5 flex-1 flex flex-col justify-between text-right">
+                    <div>
+                      <!-- Category Tag -->
+                      <span class="text-blue-500 font-semibold text-[11px] block mb-1.5">
+                        {{ getArticleCategory(article) }}
+                      </span>
+
+                      <!-- Article Title -->
+                      <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug mb-3 line-clamp-2">
+                        <a [routerLink]="['/blog', article.id]">
+                          {{ article.title_Ar }}
+                        </a>
+                      </h3>
+                    </div>
+
+                    <!-- Meta: Date & Views -->
+                    <div class="flex items-center gap-4 text-[11px] text-slate-400 pt-3 border-t border-slate-50">
+                      <span class="flex items-center gap-1">
+                        <span>📅</span>
+                        <span>{{ formatArabicDate(article.creationDate) }}</span>
+                      </span>
+                      <span class="flex items-center gap-1">
+                        <span>👁️</span>
+                        <span>{{ article.viewsCount | number }} مشاهدة</span>
+                      </span>
+                    </div>
+
+                  </div>
+
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Pagination Bar (Functional) -->
+          @if (totalPages() > 1) {
+            <div class="flex items-center justify-center gap-2 pt-6">
+              <!-- Next Button (Right in RTL) -->
+              <button
+                type="button"
+                (click)="prevPage()"
+                [disabled]="currentPage() === 1"
+                [class.opacity-40]="currentPage() === 1"
+                [class.cursor-not-allowed]="currentPage() === 1"
+                class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 flex items-center justify-center text-xs cursor-pointer transition-colors"
+                title="الصفحة السابقة"
+              >
+                &gt;
+              </button>
+
+              <!-- Page Numbers -->
+              @for (page of pages(); track page) {
+                <button
+                  type="button"
+                  (click)="goToPage(page)"
+                  [class.bg-blue-600]="currentPage() === page"
+                  [class.text-white]="currentPage() === page"
+                  [class.font-bold]="currentPage() === page"
+                  [class.shadow-xs]="currentPage() === page"
+                  [class.border]="currentPage() !== page"
+                  [class.border-slate-200]="currentPage() !== page"
+                  [class.bg-white]="currentPage() !== page"
+                  [class.text-slate-700]="currentPage() !== page"
+                  [class.hover:bg-slate-50]="currentPage() !== page"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-xs cursor-pointer transition-colors"
+                >
+                  {{ page }}
+                </button>
+              }
+
+              <!-- Prev Button (Left in RTL) -->
+              <button
+                type="button"
+                (click)="nextPage()"
+                [disabled]="currentPage() === totalPages()"
+                [class.opacity-40]="currentPage() === totalPages()"
+                [class.cursor-not-allowed]="currentPage() === totalPages()"
+                class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 flex items-center justify-center text-xs cursor-pointer transition-colors"
+                title="الصفحة التالية"
+              >
+                &lt;
+              </button>
+            </div>
+          }
+
+        </section>
+
+      </div>
+    }
+
+  </main>
+</div>

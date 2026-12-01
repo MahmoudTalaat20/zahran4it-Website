@@ -1,1 +1,739 @@
-<p>products works!</p>
+<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" [attr.dir]="isArabic() ? 'rtl' : 'ltr'">
+
+  <!-- Section Header: Dark Navy Banner -->
+  <section class="bg-[#0B1524] text-white pt-10 pb-16 px-4 relative overflow-hidden text-center border-b border-slate-800">
+    <div class="max-w-4xl mx-auto relative z-10">
+      
+      <!-- Breadcrumb Navigation -->
+      <nav class="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-400 mb-4" aria-label="Breadcrumb">
+        <a routerLink="/home" class="hover:text-blue-400 transition-colors">
+          {{ isArabic() ? 'الرئيسية' : 'Home' }}
+        </a>
+        <span class="text-slate-600">/</span>
+        <span class="text-blue-400 font-semibold">
+          {{ isArabic() ? 'منتجاتنا' : 'Products' }}
+        </span>
+      </nav>
+
+      <!-- Section Title -->
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-3">
+        {{ isArabic() ? 'منتجاتنا' : 'Our Products' }}
+      </h1>
+
+      <!-- Short Subtitle -->
+      <p class="text-slate-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto font-normal">
+        {{ isArabic()
+          ? 'أحدث أجهزة الكاشير، نقاط البيع، الطابعات، وقارئات الباركود بأعلى جودة وضمان حقيقي.'
+          : 'High-performance POS hardware, barcode scanners, receipt printers, and tech solutions.'
+        }}
+      </p>
+    </div>
+
+    <!-- Soft glow ambient background -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 blur-3xl pointer-events-none rounded-full"></div>
+  </section>
+
+  <!-- Main Content Area -->
+  <main id="products-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Search & Filter Controls Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-6 mb-8">
+      
+      <!-- Top Row: Search Box & Feature Toggles -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6">
+        
+        <!-- Search Box (on name_Ar / name_En) -->
+        <div class="relative flex-1 max-w-2xl">
+          <div class="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="onSearchChange($event)"
+            [placeholder]="isArabic() ? 'ابحث باسم المنتج أو الموديل أو الماركة...' : 'Search by product name, model, brand...'"
+            class="w-full ps-10 pe-10 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+          />
+          @if (searchQuery().trim() !== '') {
+            <button
+              type="button"
+              (click)="onSearchChange('')"
+              class="absolute inset-y-0 end-0 flex items-center pe-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+              title="مسح البحث"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          }
+        </div>
+
+        <!-- Optional Toggles: العروض / الأكثر مبيعًا / وصل حديثًا -->
+        <div class="flex items-center flex-wrap gap-2">
+          
+          <!-- Toggle: العروض -->
+          <button
+            type="button"
+            (click)="toggleOfferFilter()"
+            [class.bg-rose-600]="isOfferOnly()"
+            [class.text-white]="isOfferOnly()"
+            [class.border-rose-600]="isOfferOnly()"
+            [class.bg-white]="!isOfferOnly()"
+            [class.text-slate-700]="!isOfferOnly()"
+            [class.border-slate-200]="!isOfferOnly()"
+            [class.hover:bg-rose-50]="!isOfferOnly()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer shadow-2xs"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+            <span>{{ isArabic() ? 'العروض' : 'Offers' }}</span>
+          </button>
+
+          <!-- Toggle: الأكثر مبيعاً -->
+          <button
+            type="button"
+            (click)="toggleBestSellerFilter()"
+            [class.bg-amber-500]="isBestSellerOnly()"
+            [class.text-white]="isBestSellerOnly()"
+            [class.border-amber-500]="isBestSellerOnly()"
+            [class.bg-white]="!isBestSellerOnly()"
+            [class.text-slate-700]="!isBestSellerOnly()"
+            [class.border-slate-200]="!isBestSellerOnly()"
+            [class.hover:bg-amber-50]="!isBestSellerOnly()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer shadow-2xs"
+          >
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.527.82-1.144 2.15-1.144 3.447 0 .867.24 1.637.643 2.247.094.143.14.305.14.472 0 .44-.356.796-.796.796-.135 0-.263-.033-.377-.094a4.996 4.996 0 01-1.89-2.003 1 1 0 00-1.785.642C4.85 11.238 6.55 14.25 10 14.25c3.08 0 5.25-2.26 5.25-5.25 0-2.355-1.185-4.49-2.855-6.447z" clip-rule="evenodd" />
+            </svg>
+            <span>{{ isArabic() ? 'الأكثر مبيعاً' : 'Best Sellers' }}</span>
+          </button>
+
+          <!-- Toggle: وصل حديثاً -->
+          <button
+            type="button"
+            (click)="toggleNewArrivalFilter()"
+            [class.bg-blue-600]="isNewArrivalOnly()"
+            [class.text-white]="isNewArrivalOnly()"
+            [class.border-blue-600]="isNewArrivalOnly()"
+            [class.bg-white]="!isNewArrivalOnly()"
+            [class.text-slate-700]="!isNewArrivalOnly()"
+            [class.border-slate-200]="!isNewArrivalOnly()"
+            [class.hover:bg-blue-50]="!isNewArrivalOnly()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer shadow-2xs"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>{{ isArabic() ? 'وصل حديثاً' : 'New Arrivals' }}</span>
+          </button>
+
+          <!-- Reset Button when any filter active -->
+          @if (hasActiveFilters()) {
+            <button
+              type="button"
+              (click)="resetFilters()"
+              class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent transition-all cursor-pointer"
+              title="إلغاء جميع الفلاتر"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>{{ isArabic() ? 'إعادة ضبط' : 'Reset' }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Bottom Row: Filter Chips Built from Distinct categoryName_Ar Values + "الكل" -->
+      <div class="pt-4 border-t border-slate-100">
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
+          <span class="text-xs font-bold text-slate-400 shrink-0">
+            {{ isArabic() ? 'التصنيف:' : 'Category:' }}
+          </span>
+
+          <!-- Chip: الكل -->
+          <button
+            type="button"
+            (click)="selectCategory('الكل')"
+            [class.bg-blue-600]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
+            [class.text-white]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
+            [class.border-blue-600]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
+            [class.shadow-sm]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
+            [class.bg-slate-100]="selectedCategory() !== 'الكل' && selectedCategory() !== 'All'"
+            [class.text-slate-600]="selectedCategory() !== 'الكل' && selectedCategory() !== 'All'"
+            [class.border-slate-200]="selectedCategory() !== 'الكل' && selectedCategory() !== 'All'"
+            [class.hover:bg-slate-200]="selectedCategory() !== 'الكل' && selectedCategory() !== 'All'"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer"
+          >
+            <span>{{ isArabic() ? 'الكل' : 'All' }}</span>
+            <span
+              [class.bg-white/25]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
+              [class.text-white]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
+              [class.bg-slate-200]="selectedCategory() !== 'الكل' && selectedCategory() !== 'All'"
+              [class.text-slate-700]="selectedCategory() !== 'الكل' && selectedCategory() !== 'All'"
+              class="px-1.5 py-0.2 rounded-full text-[10px]"
+            >
+              {{ products().length }}
+            </span>
+          </button>
+
+          <!-- Category Chips -->
+          @for (chip of categoryChips(); track chip.name) {
+            <button
+              type="button"
+              (click)="selectCategory(chip.name)"
+              [class.bg-blue-600]="selectedCategory() === chip.name"
+              [class.text-white]="selectedCategory() === chip.name"
+              [class.border-blue-600]="selectedCategory() === chip.name"
+              [class.shadow-sm]="selectedCategory() === chip.name"
+              [class.bg-slate-100]="selectedCategory() !== chip.name"
+              [class.text-slate-600]="selectedCategory() !== chip.name"
+              [class.border-slate-200]="selectedCategory() !== chip.name"
+              [class.hover:bg-slate-200]="selectedCategory() !== chip.name"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer"
+            >
+              <span>{{ chip.name }}</span>
+              <span
+                [class.bg-white/25]="selectedCategory() === chip.name"
+                [class.text-white]="selectedCategory() === chip.name"
+                [class.bg-slate-200]="selectedCategory() !== chip.name"
+                [class.text-slate-700]="selectedCategory() !== chip.name"
+                class="px-1.5 py-0.2 rounded-full text-[10px]"
+              >
+                {{ chip.count }}
+              </span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Status Counter -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 mb-6 px-1">
+      <div>
+        @if (!isLoading()) {
+          @if (filteredProducts().length > 0) {
+            <span>{{ isArabic() ? 'عرض' : 'Showing' }} </span>
+            <span class="font-bold text-slate-900">{{ paginationRange().start }} - {{ paginationRange().end }}</span>
+            <span> {{ isArabic() ? 'من أصل' : 'of' }} </span>
+            <span class="font-bold text-slate-900">{{ paginationRange().total }}</span>
+            <span> {{ isArabic() ? 'منتج' : 'products' }}</span>
+            <span class="text-slate-300 mx-2">•</span>
+            <span>{{ isArabic() ? 'صفحة' : 'Page' }} </span>
+            <span class="font-bold text-slate-900">{{ currentPage() }}</span>
+            <span> {{ isArabic() ? 'من' : 'of' }} </span>
+            <span class="font-bold text-slate-900">{{ totalPages() }}</span>
+          } @else {
+            <span>{{ isArabic() ? 'لا توجد منتجات' : 'No products' }}</span>
+          }
+        } @else {
+          <span>{{ isArabic() ? 'جاري تحميل المنتجات...' : 'Loading products...' }}</span>
+        }
+      </div>
+
+      @if (hasActiveFilters()) {
+        <button
+          type="button"
+          (click)="resetFilters()"
+          class="text-blue-600 hover:underline font-semibold cursor-pointer"
+        >
+          {{ isArabic() ? 'مسح التصفية' : 'Clear filters' }}
+        </button>
+      }
+    </div>
+
+    <!-- State 1: Loading Skeletons -->
+    @if (isLoading()) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col h-full animate-pulse">
+            <!-- Skeleton image placeholder -->
+            <div class="w-full aspect-[4/3] bg-slate-200 rounded-xl mb-4 relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full animate-[shimmer_1.5s_infinite]"></div>
+            </div>
+            <!-- Skeleton badges row -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="h-4 w-16 bg-slate-200 rounded-md"></div>
+              <div class="h-4 w-20 bg-slate-200 rounded-md"></div>
+            </div>
+            <!-- Skeleton title lines -->
+            <div class="h-5 w-4/5 bg-slate-200 rounded-md mb-2"></div>
+            <div class="h-5 w-2/3 bg-slate-200 rounded-md mb-4"></div>
+            <div class="h-3 w-1/2 bg-slate-100 rounded-md mb-6"></div>
+            <!-- Skeleton footer -->
+            <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div class="h-6 w-20 bg-slate-200 rounded-md"></div>
+              <div class="h-8 w-24 bg-slate-200 rounded-xl"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- State 2: Error State with Retry -->
+    @else if (hasError()) {
+      <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-8 sm:p-12 text-center max-w-xl mx-auto my-12">
+        <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 mx-auto flex items-center justify-center mb-4">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 mb-2">
+          {{ isArabic() ? 'حدث خطأ في تحميل البيانات' : 'Failed to load products' }}
+        </h3>
+        <p class="text-sm text-slate-500 mb-6">
+          {{ errorMessage() }}
+        </p>
+        <button
+          type="button"
+          (click)="loadProducts()"
+          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>{{ isArabic() ? 'إعادة المحاولة' : 'Retry' }}</span>
+        </button>
+      </div>
+    }
+
+    <!-- State 3: Empty State -->
+    @else if (filteredProducts().length === 0) {
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-8 sm:p-12 text-center max-w-lg mx-auto my-12">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-4">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 mb-2">
+          {{ isArabic() ? 'لا توجد منتجات مطابقة للبحث' : 'No matching products found' }}
+        </h3>
+        <p class="text-sm text-slate-500 mb-6">
+          {{ isArabic()
+            ? 'جرب البحث بكلمات أخرى أو قم بإلغاء بعض الفلاتر لعرض المزيد من المنتجات.'
+            : 'Try adjusting your search criteria or resetting filters to see more products.'
+          }}
+        </p>
+        <button
+          type="button"
+          (click)="resetFilters()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+        >
+          <span>{{ isArabic() ? 'إعادة ضبط كافة الفلاتر' : 'Reset all filters' }}</span>
+        </button>
+      </div>
+    }
+
+    <!-- State 4: Responsive Product Cards Grid (1 col mobile, 2 tablet, 4 desktop) -->
+    @else {
+      <!-- Products Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-10">
+        @for (product of pagedProducts(); track product.id) {
+          <app-product-card
+            [product]="product"
+            [isArabic]="isArabic()"
+            (viewDetails)="onSelectProduct($event)"
+          ></app-product-card>
+        }
+      </div>
+
+      <!-- Pagination Bar -->
+      @if (totalPages() > 1) {
+        <nav
+          class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200/80"
+          aria-label="Pagination"
+        >
+          <!-- Current Page & Range Summary -->
+          <div class="text-xs sm:text-sm text-slate-500 order-2 sm:order-1">
+            <span>{{ isArabic() ? 'الصفحة' : 'Page' }} </span>
+            <span class="font-bold text-slate-900">{{ currentPage() }}</span>
+            <span> {{ isArabic() ? 'من إجمالي' : 'of' }} </span>
+            <span class="font-bold text-slate-900">{{ totalPages() }}</span>
+            <span> {{ isArabic() ? 'صفحات' : 'pages' }}</span>
+          </div>
+
+          <!-- Page Navigation Controls -->
+          <div class="flex items-center gap-1.5 sm:gap-2 order-1 sm:order-2">
+            
+            <!-- Previous Button -->
+            <button
+              type="button"
+              (click)="prevPage()"
+              [disabled]="currentPage() === 1"
+              [class.opacity-40]="currentPage() === 1"
+              [class.cursor-not-allowed]="currentPage() === 1"
+              class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all text-xs sm:text-sm font-semibold cursor-pointer shadow-xs disabled:hover:bg-white disabled:hover:text-slate-700"
+              [attr.aria-label]="isArabic() ? 'الصفحة السابقة' : 'Previous page'"
+            >
+              <svg class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span class="hidden sm:inline">{{ isArabic() ? 'السابق' : 'Prev' }}</span>
+            </button>
+
+            <!-- Page Number Chips -->
+            <div class="flex items-center gap-1">
+              @for (page of visiblePages(); track $index) {
+                @if (page === '...') {
+                  <span class="w-8 h-8 flex items-center justify-center text-slate-400 font-bold select-none text-xs">
+                    ...
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="goToPage(page)"
+                    [class.bg-blue-600]="currentPage() === page"
+                    [class.text-white]="currentPage() === page"
+                    [class.font-black]="currentPage() === page"
+                    [class.border-blue-600]="currentPage() === page"
+                    [class.shadow-sm]="currentPage() === page"
+                    [class.bg-white]="currentPage() !== page"
+                    [class.text-slate-700]="currentPage() !== page"
+                    [class.border-slate-200]="currentPage() !== page"
+                    [class.hover:bg-slate-100]="currentPage() !== page"
+                    [class.hover:text-blue-600]="currentPage() !== page"
+                    class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-center transition-all cursor-pointer"
+                    [attr.aria-current]="currentPage() === page ? 'page' : null"
+                  >
+                    {{ page }}
+                  </button>
+                }
+              }
+            </div>
+
+            <!-- Next Button -->
+            <button
+              type="button"
+              (click)="nextPage()"
+              [disabled]="currentPage() === totalPages()"
+              [class.opacity-40]="currentPage() === totalPages()"
+              [class.cursor-not-allowed]="currentPage() === totalPages()"
+              class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-all text-xs sm:text-sm font-semibold cursor-pointer shadow-xs disabled:hover:bg-white disabled:hover:text-slate-700"
+              [attr.aria-label]="isArabic() ? 'الصفحة التالية' : 'Next page'"
+            >
+              <span class="hidden sm:inline">{{ isArabic() ? 'التالي' : 'Next' }}</span>
+              <svg class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+
+          </div>
+        </nav>
+      }
+    }
+
+  </main>
+
+  <!-- Product Details Modal from /api/UProducts/{id} -->
+  @if (isModalOpen()) {
+    <div
+      class="fixed inset-0 z-50 bg-[#0B1524]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      (click)="closeModal()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="isArabic() ? 'تفاصيل المنتج' : 'Product Details'"
+    >
+      <div
+        class="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden my-auto border border-slate-100 flex flex-col max-h-[92vh]"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Modal Top Bar with Close Button -->
+        <div class="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 bg-slate-50/70">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#287CD8]"></span>
+            <span class="text-xs font-bold text-[#0B1524] uppercase tracking-wider">
+              {{ isArabic() ? 'تفاصيل المنتج' : 'Product Details' }}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            (click)="closeModal()"
+            class="w-9 h-9 rounded-xl bg-slate-200/70 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center transition-all cursor-pointer"
+            [attr.aria-label]="isArabic() ? 'إغلاق' : 'Close'"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body Content -->
+        <div class="p-5 sm:p-8 overflow-y-auto">
+          @if (isModalLoading() && !selectedProduct()) {
+            <!-- Modal Loading Skeleton -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-pulse">
+              <div class="lg:col-span-5 aspect-square bg-slate-200 rounded-2xl"></div>
+              <div class="lg:col-span-7 space-y-4">
+                <div class="h-7 w-3/4 bg-slate-200 rounded-md"></div>
+                <div class="h-5 w-1/3 bg-slate-200 rounded-md"></div>
+                <div class="h-24 bg-slate-100 rounded-2xl"></div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="h-16 bg-slate-100 rounded-xl"></div>
+                  <div class="h-16 bg-slate-100 rounded-xl"></div>
+                </div>
+                <div class="h-28 bg-slate-100 rounded-2xl"></div>
+              </div>
+            </div>
+          } @else if (modalHasError()) {
+            <!-- Modal Error State -->
+            <div class="text-center py-12">
+              <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-500 mx-auto flex items-center justify-center mb-3">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <p class="text-slate-700 font-bold mb-4">{{ modalErrorMessage() }}</p>
+              <button
+                type="button"
+                (click)="closeModal()"
+                class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold"
+              >
+                {{ isArabic() ? 'إغلاق' : 'Close' }}
+              </button>
+            </div>
+          } @else if (selectedProduct(); as prod) {
+            <!-- Full Product Details View -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+              
+              <!-- Column 1: Image Gallery (Top on mobile, left in RTL) -->
+              <div class="lg:col-span-5 flex flex-col gap-3">
+                
+                <!-- Main Featured Photo Box (Fixed 1/1 aspect ratio, object-fit: contain) -->
+                <div class="relative w-full aspect-square rounded-2xl bg-white border border-slate-200/80 shadow-xs overflow-hidden flex items-center justify-center p-3 sm:p-4">
+                  
+                  <!-- Discount Badge on Top-Left of the Image -->
+                  @if (getDiscountPercent(prod) > 0) {
+                    <span class="absolute top-3 left-3 z-10 inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-[#287CD8] text-white shadow-sm pointer-events-none">
+                      -{{ getDiscountPercent(prod) }}%
+                    </span>
+                  }
+
+                  <!-- Main Image with Fallback Placeholder -->
+                  <img
+                    [src]="activePhotoUrl() || placeholderImage"
+                    alt=""
+                    [title]="getProductName(prod)"
+                    (error)="onMainImageError($event)"
+                    class="w-full h-full object-contain transition-all duration-200"
+                  />
+                </div>
+
+                <!-- Gallery Thumbnails (Swaps main image, active has blue border) -->
+                @if (modalPhotos().length > 0) {
+                  <div class="flex items-center gap-2.5 overflow-x-auto pb-2 pt-1 scrollbar-thin">
+                    @for (photo of modalPhotos(); track photo.id) {
+                      <button
+                        type="button"
+                        (click)="setActivePhoto(photo.photoURL)"
+                        [class.border-[#287CD8]]="isActivePhoto(photo.photoURL)"
+                        [class.ring-2]="isActivePhoto(photo.photoURL)"
+                        [class.ring-[#287CD8]/30]="isActivePhoto(photo.photoURL)"
+                        [class.opacity-100]="isActivePhoto(photo.photoURL)"
+                        [class.border-slate-200]="!isActivePhoto(photo.photoURL)"
+                        [class.opacity-60]="!isActivePhoto(photo.photoURL)"
+                        [class.hover:opacity-100]="!isActivePhoto(photo.photoURL)"
+                        class="relative w-16 h-16 sm:w-18 sm:h-18 aspect-square rounded-xl border-2 bg-white overflow-hidden shrink-0 cursor-pointer transition-all duration-200 p-1 flex items-center justify-center"
+                        [attr.aria-label]="'عرض الصورة ' + ($index + 1)"
+                      >
+                        <img
+                          [src]="imageUrl(photo.photoURL)"
+                          alt=""
+                          [title]="getProductName(prod)"
+                          (error)="onThumbnailError($event)"
+                          class="w-full h-full object-contain"
+                        />
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+
+              <!-- Column 2: Details, Price & Specs -->
+              <div class="lg:col-span-7 flex flex-col gap-5">
+                <div>
+                  
+                  <!-- Category Pill (Small blue pill) -->
+                  @if (getProductCategory(prod); as cat) {
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-[#287CD8] border border-blue-200/60 text-xs font-bold mb-2">
+                      {{ cat }}
+                    </span>
+                  }
+
+                  <!-- Product Name -->
+                  <h2 class="text-2xl sm:text-3xl font-black text-[#0B1524] mb-2 leading-tight">
+                    {{ getProductName(prod) }}
+                  </h2>
+
+                  <!-- Badges: Availability Pill Under the Title (Red only for unavailable, blue pill for available) -->
+                  <div class="flex flex-wrap items-center gap-2 mt-2">
+                    @if (isProductAvailable(prod)) {
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#EAF3FD] text-[#287CD8] border border-blue-200/80">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#287CD8]"></span>
+                        {{ getProductStatus(prod) }}
+                      </span>
+                    } @else {
+                      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200/80">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                        {{ getProductStatus(prod) }}
+                      </span>
+                    }
+
+                    @if (prod.isBestSeller) {
+                      <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#EAF3FD] text-[#287CD8] border border-blue-200/80">
+                        <svg class="w-3.5 h-3.5 text-[#287CD8]" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.527.82-1.144 2.15-1.144 3.447 0 .867.24 1.637.643 2.247.094.143.14.305.14.472 0 .44-.356.796-.796.796-.135 0-.263-.033-.377-.094a4.996 4.996 0 01-1.89-2.003 1 1 0 00-1.785.642C4.85 11.238 6.55 14.25 10 14.25c3.08 0 5.25-2.26 5.25-5.25 0-2.355-1.185-4.49-2.855-6.447z" clip-rule="evenodd" />
+                        </svg>
+                        {{ isArabic() ? 'الأكثر مبيعاً' : 'Best Seller' }}
+                      </span>
+                    }
+
+                    @if (prod.isNewArrival) {
+                      <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#EAF3FD] text-[#287CD8] border border-blue-200/80">
+                        <svg class="w-3.5 h-3.5 text-[#287CD8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        {{ isArabic() ? 'وصل حديثاً' : 'New Arrival' }}
+                      </span>
+                    }
+                  </div>
+                </div>
+
+                <!-- Price Block (Current price in large bold blue, old price struck through, "وفر" in soft badge) -->
+                <div class="bg-slate-50/90 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xm">
+                  <div>
+                    <span class="text-xs font-semibold text-slate-400 block mb-1">
+                      {{ isArabic() ? 'السعر' : 'Price' }}
+                    </span>
+                    <div class="flex items-baseline flex-wrap gap-2.5">
+                      <span class="text-3xl sm:text-4xl font-black text-[#287CD8] tracking-tight">
+                        {{ (prod.newPrice || 0) | number:'1.0-0' }}
+                      </span>
+                      <span class="text-base sm:text-lg font-bold text-[#287CD8]">
+                        {{ isArabic() ? 'ج.م' : 'EGP' }}
+                      </span>
+
+                      @if (prod.oldPrice && prod.oldPrice > (prod.newPrice || 0)) {
+                        <span class="text-sm sm:text-base text-slate-400 line-through font-medium ms-1">
+                          {{ prod.oldPrice | number:'1.0-0' }} {{ isArabic() ? 'ج.م' : 'EGP' }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                  @if (getSavedAmount(prod) > 0) {
+                    <div class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-blue-100/70 text-[#287CD8] text-xs sm:text-sm font-bold border border-blue-200/60">
+                      <span>{{ isArabic() ? 'وفر' : 'Save' }}</span>
+                      <span>{{ getSavedAmount(prod) | number:'1.0-0' }}</span>
+                      <span>{{ isArabic() ? 'ج.م' : 'EGP' }}</span>
+                    </div>
+                  }
+                </div>
+
+                <!-- 2x2 Specs Grid Cards (Brand, Model, Country, Category) -->
+                <div class="grid grid-cols-2 gap-3">
+                  <!-- Brand -->
+                  <div class="p-3.5 bg bg-slate-90 rounded-xl shadow-xs flex flex-col">
+                    <span class="text-slate-400 text-[11px] font-medium mb-1">
+                      {{ isArabic() ? 'الماركة / الشركة' : 'Brand' }}
+                    </span>
+                    <span class="font-bold text-[#0F1115] text-sm">
+                      {{ getProductBrand(prod) || (isArabic() ? 'غير محدد' : 'N/A') }}
+                    </span>
+                  </div>
+
+                  <!-- Model -->
+                  <div class="p-3.5 bg bg-slate-90 rounded-xl shadow-xs flex flex-col">
+                    <span class="text-slate-400 text-[11px] font-medium mb-1">
+                      {{ isArabic() ? 'الموديل' : 'Model' }}
+                    </span>
+                    <span class="font-bold text-[#0F1115] text-sm">
+                      {{ prod.modelName || (isArabic() ? 'غير محدد' : 'N/A') }}
+                    </span>
+                  </div>
+
+                  <!-- Country of Origin -->
+                  <div class="p-3.5 bg bg-slate-90 rounded-xl shadow-xs flex flex-col">
+                    <span class="text-slate-400 text-[11px] font-medium mb-1">
+                      {{ isArabic() ? 'بلد المنشأ' : 'Country of Origin' }}
+                    </span>
+                    <span class="font-bold text-[#0F1115] text-sm">
+                      {{ getProductCountry(prod) || (isArabic() ? 'غير محدد' : 'N/A') }}
+                    </span>
+                  </div>
+
+                  <!-- Category -->
+                  <div class="p-3.5 bg bg-slate-90 rounded-xl shadow-xs flex flex-col">
+                    <span class="text-slate-400 text-[11px] font-medium mb-1">
+                      {{ isArabic() ? 'التصنيف' : 'Category' }}
+                    </span>
+                    <span class="font-bold text-[#0F1115] text-sm">
+                      {{ getProductCategory(prod) || (isArabic() ? 'غير محدد' : 'N/A') }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Description in its own "المواصفات الفنية" card (HTML stripped of color/bg inline styles) -->
+                @if (getProductRawSpecs(prod); as rawSpecs) {
+                  <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs">
+                    <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-100 text-[#0B1524]">
+                      <svg class="w-4 h-4 text-[#287CD8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      </svg>
+                      <h3 class="font-bold text-sm text-[#0B1524]">
+                        {{ isArabic() ? 'المواصفات الفنية' : 'Technical Specifications' }}
+                      </h3>
+                    </div>
+                    <div class="product-description" [innerHTML]="getSanitizedDescription(rawSpecs)"></div>
+                  </div>
+                }
+
+                <!-- Modal Actions (Buttons full width on mobile) -->
+                <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  @if (isProductAvailable(prod)) {
+                    <a
+                      href="https://wa.me/201063917687?text={{ isArabic() ? 'مرحباً، أود الاستفسار عن منتج: ' + getProductName(prod) : 'Hello, I want to inquire about: ' + getProductName(prod) }}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm text-center shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                    >
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.2.662.591 1.221.774 1.394.86.174.086.275.072.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.203c.043.072.043.419-.101.824z" />
+                      </svg>
+                      <span>{{ isArabic() ? 'طلب عبر واتساب' : 'Order via WhatsApp' }}</span>
+                    </a>
+                  } @else {
+                    <button
+                      type="button"
+                      disabled
+                      class="w-full sm:flex-1 py-3.5 px-6 rounded-xl bg-slate-200 text-slate-500 font-bold text-sm flex items-center justify-center gap-2 cursor-not-allowed border border-slate-300"
+                    >
+                      <svg class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                      </svg>
+                      <span>{{ isArabic() ? 'أبلغني عند التوفر' : 'Notify Me When Available' }}</span>
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    (click)="closeModal()"
+                    class="w-full sm:w-auto py-3.5 px-6 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all cursor-pointer"
+                  >
+                    {{ isArabic() ? 'إغلاق' : 'Close' }}
+                  </button>
+                </div>
+
+              </div>
+
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

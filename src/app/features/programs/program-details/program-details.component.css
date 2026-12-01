@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.program-description ::ng-deep h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.program-description ::ng-deep p {
+  margin-bottom: 0.85rem;
+  line-height: 1.85;
+}
+
+.program-description ::ng-deep strong {
+  color: #0f172a;
+  font-weight: 700;
+}
