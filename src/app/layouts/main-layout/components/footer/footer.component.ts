@@ -1,9 +1,9 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { groupWorkingHours, WorkingHoursService } from '../../../../features/contact/services/working-hours.service';
+import { WorkingHour, WorkingHourGroup } from '../../../../features/contact/models/working-hour.model';
 
-import { WorkingHoursService, groupWorkingHours } from '../../../features/contact/services/working-hours.service';
-import { WorkingHour, WorkingHourGroup } from '../../../features/contact/models/working-hour.model';
 
 @Component({
   selector: 'app-footer',
