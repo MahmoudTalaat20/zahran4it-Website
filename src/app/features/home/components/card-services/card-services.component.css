@@ -1,1 +1,32 @@
-/* Card Services Component Styles */
+.service-bento-card {
+  background: #ffffff;
+  border: 1px solid rgba(203, 213, 225, 0.75);
+  box-shadow: 0 4px 16px -8px rgba(11, 21, 36, 0.08);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.service-bento-featured {
+  background: #ffffff;
+  border-color: rgba(40, 124, 216, 0.28);
+}
+
+.service-glow {
+  display: none;
+}
+
+.service-bento-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(40, 124, 216, 0.48);
+  box-shadow:
+    0 20px 40px -18px rgba(40, 124, 216, 0.18),
+    0 6px 14px -8px rgba(11, 21, 36, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-bento-card {
+    transition: none !important;
+  }
+}

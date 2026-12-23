@@ -20,7 +20,7 @@ import { CartService } from '../cart/services/cart.service';
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent],
+  imports: [CommonModule, FormsModule, ProductCardComponent],
   templateUrl: './products.component.html',
   styleUrl: './products.component.scss',
 })
