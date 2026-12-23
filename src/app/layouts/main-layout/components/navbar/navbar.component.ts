@@ -1,6 +1,8 @@
-import { Component, inject, signal, OnDestroy } from '@angular/core';
+import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { CartService } from '../../../../features/cart/services/cart.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-navbar',
@@ -8,8 +10,10 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css',
 })
-export class NavbarComponent implements OnDestroy {
+export class NavbarComponent implements OnInit, OnDestroy {
   private router = inject(Router);
+  cartService = inject(CartService);
+  authService = inject(AuthService);
 
   isMobileMenuOpen = signal(false);
   isSearchOpen = signal(false);
@@ -21,6 +25,10 @@ export class NavbarComponent implements OnDestroy {
 
   private storeTimeout: any = null;
   private categoriesTimeout: any = null;
+
+  ngOnInit(): void {
+    this.cartService.getByUserId(false).subscribe();
+  }
 
   ngOnDestroy(): void {
     this.clearDropdownTimeouts();
@@ -157,5 +165,11 @@ export class NavbarComponent implements OnDestroy {
       this.closeStoreDropdown();
       this.closeCategoriesDropdown();
     }
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.closeMobileMenu();
+    this.router.navigate(['/home']);
   }
 }

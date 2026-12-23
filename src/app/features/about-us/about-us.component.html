@@ -1,0 +1,321 @@
+<div class="about-page min-h-screen bg-[#F8FAFC] font-cairo text-slate-800 relative overflow-hidden" dir="rtl">
+
+  <!-- Soft Ambient Background Shapes & Dot Grids (matching theme) -->
+  <div class="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#287CD8]/10 blur-3xl"></div>
+    <div class="absolute top-1/3 -left-24 w-80 h-80 rounded-full bg-[#EAF3FD] blur-2xl"></div>
+    <div class="absolute -bottom-24 -left-16 w-96 h-96 rounded-full bg-[#287CD8]/15 blur-3xl"></div>
+    <div class="dot-grid absolute top-14 left-8 hidden sm:block"></div>
+    <div class="dot-grid absolute top-52 right-8 hidden sm:block"></div>
+    <div class="dot-grid absolute bottom-14 right-10 hidden sm:block"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SECTION 1: من نحن (About Us)
+       ═══════════════════════════════════════════════════════════ -->
+  <section class="relative z-10 pt-14 pb-12 sm:pt-16 sm:pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200/70 bg-gradient-to-b from-white/90 to-[#F8FAFC]/80">
+    <div class="max-w-4xl mx-auto text-center">
+
+      <!-- Heading with side lines -->
+      <div class="flex items-center justify-center gap-4 mb-4">
+        <span class="h-[2px] w-12 sm:w-20 bg-[#287CD8]/70 rounded-full"></span>
+        <h1 class="text-3xl sm:text-4xl font-black text-[#0B1524] tracking-tight">
+          من نحن
+        </h1>
+        <span class="h-[2px] w-12 sm:w-20 bg-[#287CD8]/70 rounded-full"></span>
+      </div>
+
+      <p class="text-slate-600 text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-10">
+        نحن نعمل على تقديم تجارب مبتكرة ومميزة تلبي احتياجاتك وتساهم في تحسين حياتك اليومية
+      </p>
+
+      <!-- Central Illustration Card -->
+      <div class="relative mx-auto max-w-xs sm:max-w-sm flex flex-col items-center">
+        <div class="relative w-64 h-44 flex items-center justify-center">
+          <!-- Soft blue blob -->
+          <div class="absolute inset-4 rounded-full bg-[#EAF3FD] blur-xl opacity-90"></div>
+
+          <!-- Browser / System Illustration SVG -->
+          <svg class="relative z-10 w-56 h-40 drop-shadow-md" viewBox="0 0 240 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Window Frame -->
+            <rect x="24" y="20" width="186" height="122" rx="14" fill="#FFFFFF" stroke="#DCE8F8" stroke-width="2" />
+            <!-- Top Navy Bar -->
+            <path d="M24 34C24 26.268 30.268 20 38 20H196C203.732 20 210 26.268 210 34V44H24V34Z" fill="#0B1524" />
+            <circle cx="42" cy="32" r="3.5" fill="#94A3B8" />
+            <circle cx="54" cy="32" r="3.5" fill="#94A3B8" />
+            <circle cx="66" cy="32" r="3.5" fill="#94A3B8" />
+
+            <!-- Picture Frame Inside -->
+            <rect x="40" y="56" width="106" height="70" rx="8" fill="#EAF3FD" />
+            <path d="M44 120L76 86L100 108L116 92L142 120H44Z" fill="#287CD8" />
+            <circle cx="122" cy="74" r="8" fill="#F59E0B" />
+
+            <!-- Side Lines -->
+            <rect x="158" y="62" width="36" height="7" rx="3.5" fill="#CBD5E1" />
+            <rect x="158" y="78" width="28" height="7" rx="3.5" fill="#CBD5E1" />
+            <rect x="158" y="94" width="34" height="7" rx="3.5" fill="#CBD5E1" />
+
+            <!-- Decorative Accent Marks -->
+            <path d="M12 42L20 50" stroke="#287CD8" stroke-width="3" stroke-linecap="round" />
+            <path d="M18 28L22 36" stroke="#287CD8" stroke-width="3" stroke-linecap="round" />
+          </svg>
+
+          <!-- Floating Heart Badge -->
+          <div class="absolute bottom-4 right-8 z-20 w-10 h-10 rounded-xl bg-rose-500 text-white shadow-lg shadow-rose-500/30 flex items-center justify-center animate-float-slow">
+            <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+            </svg>
+          </div>
+
+          <!-- Floating Checkmark Badge -->
+          <div class="absolute bottom-3 left-7 z-20 w-11 h-11 rounded-full bg-[#287CD8] text-white shadow-lg shadow-[#287CD8]/35 flex items-center justify-center animate-float-delayed">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Summary Pill -->
+        <div class="mt-3 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white border border-[#287CD8]/20 shadow-sm text-xs sm:text-sm font-bold text-[#0B1524]">
+          <span class="w-5 h-5 rounded-full bg-[#287CD8] text-white inline-flex items-center justify-center shrink-0">
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <span>حلول برمجية وأنظمة متكاملة — شركة زهران ZITS</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SECTION 2: فريق العمل (Our Team Slider)
+       ═══════════════════════════════════════════════════════════ -->
+  <section class="relative z-10 py-14 sm:py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- Section Header -->
+      <div class="text-center mb-10 sm:mb-12">
+        <div class="flex items-center justify-center gap-4 mb-3">
+          <span class="h-[2px] w-12 sm:w-20 bg-[#287CD8]/70 rounded-full"></span>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-[#0B1524]">
+            فريق العمل
+          </h2>
+          <span class="h-[2px] w-12 sm:w-20 bg-[#287CD8]/70 rounded-full"></span>
+        </div>
+        <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          فريقنا المتخصص يعمل بتعاون وابتكار لتقديم حلول تقنية متميزة تلبي احتياجات عملائنا بشكل فعال.
+        </p>
+      </div>
+
+      <!-- Loading Skeleton -->
+      @if (isLoading()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-pulse">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex flex-col items-center">
+              <div class="w-28 h-28 rounded-full bg-slate-200 mb-5"></div>
+              <div class="h-5 w-32 bg-slate-200 rounded mb-2"></div>
+              <div class="h-4 w-20 bg-slate-200 rounded mb-4"></div>
+              <div class="h-8 w-36 bg-slate-100 rounded-full"></div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Error State -->
+      @if (!isLoading() && hasError()) {
+        <div class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm p-8 text-center">
+          <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-red-50 text-red-500 flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-[#0B1524] mb-2">{{ errorMessage() }}</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mb-5">يرجى المحاولة مرة أخرى لتحميل أعضاء الفريق</p>
+          <button
+            type="button"
+            (click)="loadTeamMembers()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#287CD8] hover:bg-[#1f67b8] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+          >
+            إعادة المحاولة
+          </button>
+        </div>
+      }
+
+      <!-- Empty State -->
+      @if (!isLoading() && !hasError() && teamMembers().length === 0) {
+        <div class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm p-8 text-center">
+          <p class="text-sm font-semibold text-slate-500">لا يوجد أعضاء فريق مسجلون حالياً</p>
+        </div>
+      }
+
+      <!-- Animated Team Slider -->
+      @if (!isLoading() && !hasError() && teamMembers().length > 0) {
+        <div
+          class="relative"
+          (mouseenter)="pauseSlider()"
+          (mouseleave)="resumeSlider()"
+          (focusin)="pauseSlider()"
+          (focusout)="resumeSlider()"
+        >
+          <!-- Slider Controls (Arrows when multiple slides exist) -->
+          @if (hasMultipleSlides()) {
+            <button
+              type="button"
+              (click)="prevSlide()"
+              aria-label="الشريحة السابقة"
+              class="slider-arrow slider-arrow-prev"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              (click)="nextSlide()"
+              aria-label="الشريحة التالية"
+              class="slider-arrow slider-arrow-next"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+          }
+
+          <!-- Sliding Viewport (dir="ltr" internally for smooth translate3d track) -->
+          <div
+            class="overflow-hidden py-3 px-1"
+            dir="ltr"
+            (pointerdown)="onPointerDown($event)"
+            (pointerup)="onPointerUp($event)"
+          >
+            <div
+              class="slider-track flex"
+              [style.transform]="trackTransform()"
+            >
+              @for (slide of slides(); track $index; let slideIdx = $index) {
+                <div
+                  class="w-full shrink-0 px-1"
+                  [class.slide-active]="slideIdx === currentSlide()"
+                  [class.slide-inactive]="slideIdx !== currentSlide()"
+                  dir="rtl"
+                >
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    @for (member of slide; track member.id; let cardIdx = $index) {
+                      <article
+                        class="team-card group bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_10px_30px_rgba(11,21,36,0.06)] hover:shadow-[0_18px_40px_rgba(40,124,216,0.14)] text-center flex flex-col items-center justify-between transition-all duration-300 hover:-translate-y-1.5"
+                        [style.animation-delay]="(cardIdx * 75) + 'ms'"
+                      >
+                        <div class="w-full flex flex-col items-center">
+                          <!-- Avatar with #287CD8 Ring -->
+                          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#287CD8] to-sky-400 shadow-md mb-5 transition-transform duration-300 group-hover:scale-105">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-[#EAF3FD] border-2 border-white flex items-center justify-center">
+                              @if (resolvePhoto(member); as photoSrc) {
+                                <img
+                                  [src]="photoSrc"
+                                  [alt]="member.photoTitle || member.name"
+                                  class="w-full h-full object-cover"
+                                  (error)="onPhotoError(member.id)"
+                                />
+                              } @else {
+                                <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EAF3FD] to-[#dcebfa] text-[#0B1524]">
+                                  <span class="text-2xl font-black tracking-wide text-[#287CD8]">
+                                    {{ getInitials(member.name) }}
+                                  </span>
+                                </div>
+                              }
+                            </div>
+                          </div>
+
+                          <!-- Name & Role -->
+                          <h3 class="text-lg font-extrabold text-[#0B1524] leading-snug mb-1">
+                            {{ member.name.trim() }}
+                          </h3>
+                          <p class="text-sm font-medium text-[#287CD8]">
+                            {{ member.title.trim() }}
+                          </p>
+                        </div>
+
+                        <!-- Divider & Social Icons -->
+                        <div class="w-full mt-4">
+                          <div class="w-8 h-[2px] bg-slate-200 mx-auto mb-4 rounded-full group-hover:bg-[#287CD8]/50 transition-colors"></div>
+
+                          <div class="flex items-center justify-center gap-2.5" dir="ltr">
+                            <a
+                              href="javascript:void(0)"
+                              aria-label="Facebook"
+                              class="social-pill"
+                            >
+                              <span class="font-bold text-xs leading-none">f</span>
+                            </a>
+                            <a
+                              href="javascript:void(0)"
+                              aria-label="LinkedIn"
+                              class="social-pill"
+                            >
+                              <span class="font-bold text-xs leading-none">in</span>
+                            </a>
+                            <a
+                              href="javascript:void(0)"
+                              aria-label="GitHub"
+                              class="social-pill"
+                            >
+                              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                              </svg>
+                            </a>
+                            <a
+                              href="mailto:info@zahran4it.com"
+                              aria-label="Email"
+                              class="social-pill"
+                            >
+                              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                              </svg>
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Pagination Dots -->
+          @if (hasMultipleSlides()) {
+            <div class="flex items-center justify-center gap-2 mt-6" role="tablist" aria-label="التنقل بين شرائح الفريق">
+              @for (slide of slides(); track $index; let idx = $index) {
+                <button
+                  type="button"
+                  (click)="goToSlide(idx)"
+                  [attr.aria-label]="'الشريحة ' + (idx + 1)"
+                  [attr.aria-selected]="idx === currentSlide()"
+                  class="h-2.5 rounded-full transition-all duration-300 cursor-pointer"
+                  [class]="idx === currentSlide() ? 'w-8 bg-[#287CD8]' : 'w-2.5 bg-slate-300 hover:bg-[#287CD8]/50'"
+                ></button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Bottom Team Divider Icon (matching reference) -->
+      <div class="flex items-center justify-center gap-4 mt-12">
+        <span class="h-[1px] w-24 sm:w-44 bg-[#287CD8]/40"></span>
+        <span class="text-[#287CD8]">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+          </svg>
+        </span>
+        <span class="h-[1px] w-24 sm:w-44 bg-[#287CD8]/40"></span>
+      </div>
+
+    </div>
+  </section>
+
+</div>

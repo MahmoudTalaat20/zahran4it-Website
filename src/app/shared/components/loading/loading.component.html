@@ -1,1 +1,52 @@
-<p>loading works!</p>
+<div
+  class="loading-overlay fixed inset-0 z-[9999] flex items-center justify-center bg-[#0B1524]/88 backdrop-blur-md select-none"
+  [class.is-active]="loadingService.isLoading()"
+  [attr.aria-hidden]="!loadingService.isLoading()"
+  [attr.aria-busy]="loadingService.isLoading()"
+  role="status"
+  aria-live="polite"
+  dir="rtl"
+>
+  <!-- Ambient Blue Glow -->
+  <div class="pointer-events-none absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-[#287CD8]/20 blur-3xl animate-ambient-glow"></div>
+
+  <!-- Center Loader Card -->
+  <div class="relative flex flex-col items-center justify-center gap-5 px-6 text-center">
+
+    <!-- Logo + Circular Loading Rings -->
+    <div class="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+      <!-- Outer Primary Ring -->
+      <div class="absolute inset-0 rounded-full border-[3px] border-slate-700/40 border-t-[#287CD8] border-r-sky-400/70 animate-spin-ring shadow-[0_0_25px_rgba(40,124,216,0.3)]"></div>
+
+      <!-- Inner Counter-Rotating Ring -->
+      <div class="absolute inset-2.5 rounded-full border-2 border-transparent border-b-blue-400/60 border-l-[#287CD8]/40 animate-spin-reverse"></div>
+
+      <!-- Soft Inner Circle -->
+      <div class="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#111827]/95 border border-blue-500/25 flex items-center justify-center p-3 shadow-inner">
+        <img
+          src="/assets/logos/logo.png"
+          alt="شركة زهران ZITS"
+          class="w-full h-full object-contain animate-logo-pulse"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+    <!-- Loading Text -->
+    <div class="flex flex-col items-center gap-1.5">
+      <div class="flex items-center gap-1.5 text-base sm:text-lg font-extrabold text-white tracking-wide">
+        <span>جاري التحميل</span>
+        <span class="inline-flex items-center gap-1 text-blue-400" aria-hidden="true">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-dot-1"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-dot-2"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-dot-3"></span>
+        </span>
+      </div>
+      <span class="text-[11px] sm:text-xs font-medium text-slate-400">
+        زهران ZITS للبرمجيات والأنظمة المتقدمة
+      </span>
+    </div>
+
+  </div>
+</div>

@@ -1,1 +1,254 @@
-<p>checkout works!</p>
+<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
+
+  <!-- Dark Navy Banner -->
+  <section class="bg-[#0B1524] text-white pt-10 pb-16 px-4 relative overflow-hidden text-center border-b border-slate-800">
+    <div class="max-w-4xl mx-auto relative z-10">
+      <nav class="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-400 mb-4" aria-label="Breadcrumb">
+        <a routerLink="/home" class="hover:text-blue-400 transition-colors">الرئيسية</a>
+        <span class="text-slate-600">/</span>
+        <a routerLink="/cart" class="hover:text-blue-400 transition-colors">سلة المشتريات</a>
+        <span class="text-slate-600">/</span>
+        <span class="text-blue-400 font-semibold">إتمام الطلب</span>
+      </nav>
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-3">
+        إتمام طلب الشراء
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-normal">
+        أدخل بيانات التوصيل والتواصل لتأكيد طلبك وإرساله مباشرة.
+      </p>
+    </div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 blur-3xl pointer-events-none rounded-full"></div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    @if (orderSuccess()) {
+      <!-- Order Success Card -->
+      <div class="bg-white rounded-3xl border border-emerald-200/80 shadow-sm p-10 sm:p-14 text-center max-w-2xl mx-auto checkout-fade-in">
+        <div class="w-20 h-20 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-6 shadow-xs">
+          <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#0B1524] mb-3">
+          تم تأكيد طلبك بنجاح!
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-8 leading-relaxed">
+          {{ successMessage() }}
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a
+            routerLink="/profile"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all"
+          >
+            <span>عرض طلباتي</span>
+          </a>
+          <a
+            routerLink="/products"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all"
+          >
+            <span>متابعة التسوق</span>
+          </a>
+        </div>
+      </div>
+    } @else if (isCartLoading()) {
+      <!-- Loading Skeleton -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-pulse">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 h-96 space-y-4">
+          <div class="h-6 bg-slate-200 rounded w-1/3"></div>
+          <div class="h-11 bg-slate-200 rounded-xl w-full"></div>
+          <div class="h-11 bg-slate-200 rounded-xl w-full"></div>
+          <div class="h-11 bg-slate-200 rounded-xl w-full"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 h-72 space-y-4">
+          <div class="h-6 bg-slate-200 rounded w-1/2"></div>
+          <div class="h-4 bg-slate-200 rounded w-full"></div>
+          <div class="h-12 bg-slate-200 rounded-xl w-full"></div>
+        </div>
+      </div>
+    } @else if (items().length === 0) {
+      <!-- Empty Cart Fallback -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-10 text-center max-w-xl mx-auto checkout-fade-in">
+        <h2 class="text-2xl font-black text-[#0B1524] mb-2">سلة المشتريات فارغة</h2>
+        <p class="text-slate-500 text-sm mb-6">أضف منتجات إلى سلتك أولاً لتتمكن من إتمام طلب الشراء.</p>
+        <a
+          routerLink="/products"
+          class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all"
+        >
+          تصفح المنتجات
+        </a>
+      </div>
+    } @else {
+      <!-- Checkout Form & Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start checkout-fade-in">
+
+        <!-- Shipping & Contact Form -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8">
+          <h2 class="text-xl font-black text-[#0B1524] mb-1">بيانات التوصيل والتواصل</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mb-6 pb-4 border-b border-slate-100">
+            تأكد من صحة رقم الهاتف والعنوان لتسريع عملية التوصيل والتركيب.
+          </p>
+
+          @if (errorMessage(); as err) {
+            <div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold">
+              {{ err }}
+            </div>
+          }
+
+          <form [formGroup]="checkoutForm" (ngSubmit)="onSubmitOrder()" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم الهاتف للتواصل *</label>
+                <input
+                  type="tel"
+                  formControlName="phone"
+                  placeholder="01xxxxxxxxx"
+                  dir="ltr"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all"
+                />
+                @if (checkoutForm.controls.phone.touched && checkoutForm.controls.phone.invalid) {
+                  <p class="mt-1 text-[11px] text-rose-600 font-medium">يرجى إدخال رقم هاتف صحيح</p>
+                }
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم هاتف بديل</label>
+                <input
+                  type="tel"
+                  formControlName="clientMobile2"
+                  placeholder="اختياري"
+                  dir="ltr"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">المحافظة *</label>
+                <select
+                  formControlName="governmentId"
+                  (ngModelChange)="onGovernmentChange($event)"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all"
+                >
+                  <option [ngValue]="0">اختر المحافظة</option>
+                  @for (gov of governments(); track gov.id) {
+                    <option [ngValue]="gov.id">{{ gov.name }}</option>
+                  }
+                </select>
+                @if (checkoutForm.controls.governmentId.touched && checkoutForm.controls.governmentId.invalid) {
+                  <p class="mt-1 text-[11px] text-rose-600 font-medium">يرجى اختيار المحافظة</p>
+                }
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">المدينة / المركز *</label>
+                <select
+                  formControlName="cityId"
+                  [disabled]="isLoadingCities() || cities().length === 0"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all disabled:opacity-60"
+                >
+                  <option [ngValue]="0">{{ isLoadingCities() ? 'جاري التحميل...' : 'اختر المدينة' }}</option>
+                  @for (city of cities(); track city.id) {
+                    <option [ngValue]="city.id">{{ city.name }}</option>
+                  }
+                </select>
+                @if (checkoutForm.controls.cityId.touched && checkoutForm.controls.cityId.invalid) {
+                  <p class="mt-1 text-[11px] text-rose-600 font-medium">يرجى اختيار المدينة</p>
+                }
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">العنوان بالتفصيل *</label>
+              <input
+                type="text"
+                formControlName="address"
+                placeholder="الشارع، رقم العقار، الدور، علامة مميزة"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all"
+              />
+              @if (checkoutForm.controls.address.touched && checkoutForm.controls.address.invalid) {
+                <p class="mt-1 text-[11px] text-rose-600 font-medium">يرجى إدخال عنوان التوصيل</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات إضافية</label>
+              <textarea
+                formControlName="notes"
+                rows="3"
+                placeholder="مواعيد التوصيل المفضلة أو أي ملاحظات أخرى..."
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all resize-none"
+              ></textarea>
+            </div>
+
+            <div class="pt-2">
+              <button
+                type="submit"
+                [disabled]="isSubmitting()"
+                class="w-full py-3.5 px-6 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                @if (isSubmitting()) {
+                  <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  <span>جاري تأكيد الطلب...</span>
+                } @else {
+                  <span>تأكيد وإرسال الطلب</span>
+                  <svg class="w-4 h-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <aside class="lg:sticky lg:top-28 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-5">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <h2 class="text-lg font-black text-[#0B1524]">ملخص الطلب</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#EAF3FD] text-[#287CD8] text-xs font-bold">
+              {{ totalCount() }} قطع
+            </span>
+          </div>
+
+          <div class="space-y-3 max-h-72 overflow-y-auto pe-1">
+            @for (item of items(); track item.id) {
+              <div class="flex items-center justify-between gap-3 text-sm pb-2.5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                <div class="min-w-0">
+                  <p class="font-bold text-[#0B1524] truncate">
+                    {{ cartService.getItemName(item, true) }}
+                  </p>
+                  <p class="text-xs text-slate-500">
+                    الكمية: {{ item.quantity }} × {{ cartService.getUnitPrice(item) | number:'1.0-2' }} ج.م
+                  </p>
+                </div>
+                <span class="font-extrabold text-[#0B1524] shrink-0">
+                  {{ cartService.getItemTotal(item) | number:'1.0-2' }} ج.م
+                </span>
+              </div>
+            }
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-base font-extrabold text-[#0B1524]">الإجمالي الكلي</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-2xl font-black text-[#287CD8]">
+                {{ totalPrice() | number:'1.0-2' }}
+              </span>
+              <span class="text-xs font-bold text-slate-600">ج.م</span>
+            </div>
+          </div>
+
+          <a
+            routerLink="/cart"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm text-center transition-all flex items-center justify-center"
+          >
+            العودة لتعديل السلة
+          </a>
+        </aside>
+
+      </div>
+    }
+
+  </main>
+</div>

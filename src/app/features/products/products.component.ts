@@ -14,7 +14,8 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription, forkJoin } from 'rxjs';
 import { Product, ProductPhoto } from './models/product.model';
 import { ProductService, PRODUCT_PLACEHOLDER } from './services/product.service';
-import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
+import { ProductCardComponent } from './product-card/product-card.component';
+import { CartService } from '../cart/services/cart.service';
 
 @Component({
   selector: 'app-products',
@@ -25,6 +26,7 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
 })
 export class ProductsComponent implements OnInit, OnDestroy {
   productService = inject(ProductService);
+  cartService = inject(CartService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
@@ -58,6 +60,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
   isModalLoading = signal<boolean>(false);
   modalHasError = signal<boolean>(false);
   modalErrorMessage = signal<string>('تعذر تحميل تفاصيل المنتج');
+  isAddingModalToCart = signal<boolean>(false);
+  addedModalToCart = signal<boolean>(false);
+  addModalFailed = signal<boolean>(false);
 
   // مسار الـ Placeholder الثابت
   readonly placeholderImage = PRODUCT_PLACEHOLDER.DEFAULT;
@@ -644,5 +649,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
       return p.oldPrice - p.newPrice;
     }
     return 0;
+  }
+
+  addModalProductToCart(p: Product | null): void {
+    if (!p || !this.isProductAvailable(p) || this.isAddingModalToCart()) {
+      return;
+    }
+    this.isAddingModalToCart.set(true);
+    this.addModalFailed.set(false);
+    this.cartService
+      .addToCart(
+        { productId: p.id, packageId: null },
+        {
+          name_Ar: p.name_Ar,
+          name_En: p.name_En,
+          productURL: p.photoURL,
+          productPrice: p.newPrice ?? p.oldPrice ?? 0,
+        }
+      )
+      .subscribe((ok) => {
+        this.isAddingModalToCart.set(false);
+        if (ok) {
+          this.addedModalToCart.set(true);
+          setTimeout(() => {
+            this.addedModalToCart.set(false);
+          }, 1800);
+        } else {
+          this.addModalFailed.set(true);
+          setTimeout(() => {
+            this.addModalFailed.set(false);
+          }, 2200);
+        }
+      });
   }
 }

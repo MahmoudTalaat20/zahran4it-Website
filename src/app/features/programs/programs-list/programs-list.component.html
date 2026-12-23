@@ -1,39 +1,12 @@
 <div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
 
-  <!-- Header Banner (مطابق للتصميم بلون كحلي غامق) -->
-  <section class="bg-[#0B1524] text-white pt-10 pb-16 px-4 relative overflow-hidden text-center border-b border-slate-800">
-    <div class="max-w-4xl mx-auto relative z-10">
-      
-      <!-- Breadcrumb -->
-      <nav class="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-400 mb-4" aria-label="Breadcrumb">
-        <a routerLink="/home" class="hover:text-blue-400 transition-colors">الرئيسية</a>
-        <span class="text-slate-600">/</span>
-        <span class="text-blue-400 font-semibold">البرامج</span>
-      </nav>
-
-      <!-- Main Title -->
-      <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-3">
-        برامجنا
-      </h1>
-
-      <!-- Subtitle -->
-      <p class="text-slate-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto font-normal">
-        6 أنظمة كاشير ومحاسبة متخصصة، لكل نشاط تجاري نظام يناسبه.
-      </p>
-    </div>
-
-    <!-- Soft glow effect behind title -->
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 blur-3xl pointer-events-none rounded-full"></div>
-  </section>
 
   <!-- Main Section: اختر النظام المناسب لنشاطك -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
 
     <!-- Section Title & Filter Tabs -->
     <div class="text-center mb-12">
-      <span class="inline-block px-3 py-1 bg-blue-50 text-blue-600 border border-blue-100 rounded-full text-xs font-semibold mb-3">
-        أنظمة ZITS
-      </span>
+      
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 mb-6">
         اختر النظام المناسب <span class="text-blue-600">لنشاطك</span>
       </h2>
@@ -113,8 +86,11 @@
         </div>
       } @else {
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          @for (prog of filteredPrograms(); track prog.id) {
-            <div class="group bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-xl hover:border-blue-400/60 transition-all duration-300 p-6 flex flex-col justify-between relative overflow-hidden">
+          @for (prog of filteredPrograms(); track prog.id; let idx = $index) {
+            <div
+              [style.animation-delay]="(idx * 65) + 'ms'"
+              class="zits-fade-up zits-card-hover group bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 flex flex-col justify-between relative overflow-hidden"
+            >
               
               <!-- Top Header: Badge & Illustration -->
               <div>
@@ -142,7 +118,7 @@
                 </div>
 
                 <!-- Program Title -->
-                <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors text-center mb-2">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 transition-colors text-center mb-2">
                   <a [routerLink]="['/programs', prog.id]">
                     {{ prog.name_Ar }}
                   </a>
@@ -168,28 +144,21 @@
               <div class="grid grid-cols-2 gap-2.5 pt-2">
                 <a
                   [routerLink]="['/programs', prog.id]"
-                  class="w-full text-center py-2.5 px-3 rounded-xl border border-slate-200 hover:border-blue-500 text-slate-700 hover:text-blue-600 font-semibold text-xs transition-colors cursor-pointer"
+                  class="w-full text-center py-2.5 px-3 rounded-xl border border-slate-200  text-slate-700 hover:text-blue-600 font-semibold text-xs transition-colors cursor-pointer"
                 >
                   التفاصيل
                 </a>
 
-                @if (prog.downloadLink) {
-                  <a
-                    [href]="prog.downloadLink"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors shadow-xs hover:shadow-md cursor-pointer"
-                  >
-                    تحميل البرنامج
-                  </a>
-                } @else {
+                
+                  
+                 
                   <a
                     href="tel:01063917687"
                     class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors shadow-xs hover:shadow-md cursor-pointer"
                   >
                     اطلب نسخة تجريبية
                   </a>
-                }
+                
               </div>
 
             </div>
@@ -224,57 +193,7 @@
     </div>
 
     <!-- Feature Highlights: كل ما تحتاجه في نظام واحد (مطابق للصورة) -->
-    <section class="mt-20 text-center">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-10">
-        كل ما تحتاجه <span class="text-blue-600">في نظام واحد</span>
-      </h2>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-        <!-- 1. سحابي وآمن -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
-          <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
-            ☁️
-          </div>
-          <h4 class="text-sm font-bold text-slate-900 mb-2">سحابي وآمن</h4>
-          <p class="text-xs text-slate-500 leading-relaxed">
-            بياناتك محفوظة ومحمية من أي عطل، إمكانية الدخول من أي جهاز بأعلى معايير الأمان.
-          </p>
-        </div>
-
-        <!-- 2. ربط الفروع -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
-          <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
-            🔗
-          </div>
-          <h4 class="text-sm font-bold text-slate-900 mb-2">ربط الفروع</h4>
-          <p class="text-xs text-slate-500 leading-relaxed">
-            تابع كل فروعك من شاشة واحدة بكل سهولة، ومزامنة لحظية للمخزون والمبيعات.
-          </p>
-        </div>
-
-        <!-- 3. تقارير دقيقة -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
-          <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
-            📊
-          </div>
-          <h4 class="text-sm font-bold text-slate-900 mb-2">تقارير دقيقة</h4>
-          <p class="text-xs text-slate-500 leading-relaxed">
-            أرباح وخسائر وقوائم لحظة بلحظة تساعدك على اتخاذ قرارات تجارية سليمة.
-          </p>
-        </div>
-
-        <!-- 4. دعم فني -->
-        <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-md transition-all">
-          <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
-            🛟
-          </div>
-          <h4 class="text-sm font-bold text-slate-900 mb-2">دعم فني</h4>
-          <p class="text-xs text-slate-500 leading-relaxed">
-            فريق جاهز للمساعدة والتدريب وضمان سير أعمالك بدون أي توقف على مدار الساعة.
-          </p>
-        </div>
-      </div>
-    </section>
+  
 
   </main>
 </div>

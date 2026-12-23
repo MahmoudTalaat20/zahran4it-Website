@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -45,11 +46,13 @@ export const routes: Routes = [
       },
       {
         path: 'checkout',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
       {
         path: 'profile',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
       },
@@ -82,6 +85,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/contact/contact.component').then((m) => m.ContactComponent),
       },
+      {
+        path: 'about',
+        loadComponent: () =>
+          import('./features/about-us/about-us.component').then((m) => m.AboutUsComponent),
+      },
 
     ],
   },
@@ -91,6 +99,24 @@ export const routes: Routes = [
     children: [
       {
         path: 'auth',
+        loadComponent: () =>
+          import('./features/auth/auth.component').then((m) => m.AuthComponent),
+      },
+      {
+        path: 'auth/login',
+        data: { mode: 'login' },
+        loadComponent: () =>
+          import('./features/auth/auth.component').then((m) => m.AuthComponent),
+      },
+      {
+        path: 'auth/register',
+        data: { mode: 'register' },
+        loadComponent: () =>
+          import('./features/auth/auth.component').then((m) => m.AuthComponent),
+      },
+      {
+        path: 'auth/forgot-password',
+        data: { mode: 'forgot' },
         loadComponent: () =>
           import('./features/auth/auth.component').then((m) => m.AuthComponent),
       },

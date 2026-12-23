@@ -1,7 +1,8 @@
 import { Component, Input, Output, EventEmitter, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Product } from '../../../features/products/models/product.model';
-import { ProductService, PRODUCT_PLACEHOLDER } from '../../../features/products/services/product.service';
+import { Product } from '../models/product.model';
+import { ProductService, PRODUCT_PLACEHOLDER } from '../services/product.service';
+import { CartService } from '../../cart/services/cart.service';
 
 @Component({
   selector: 'app-product-card',
@@ -12,6 +13,7 @@ import { ProductService, PRODUCT_PLACEHOLDER } from '../../../features/products/
 })
 export class ProductCardComponent {
   productService = inject(ProductService);
+  private cartService = inject(CartService);
 
   @Input({ required: true }) product!: Product;
   @Input() isArabic: boolean = true;
@@ -19,6 +21,9 @@ export class ProductCardComponent {
   @Output() viewDetails = new EventEmitter<Product>();
 
   imageFailed = signal<boolean>(false);
+  isAddingToCart = signal<boolean>(false);
+  addedToCart = signal<boolean>(false);
+  addToCartFailed = signal<boolean>(false);
   readonly placeholderPath = PRODUCT_PLACEHOLDER.DEFAULT;
 
   get displayName(): string {
@@ -94,5 +99,39 @@ export class ProductCardComponent {
 
   onCardClick(): void {
     this.viewDetails.emit(this.product);
+  }
+
+  onAddToCart(event: Event): void {
+    event.stopPropagation();
+    if (!this.product || !this.isAvailable || this.isAddingToCart()) {
+      return;
+    }
+
+    this.isAddingToCart.set(true);
+    this.addToCartFailed.set(false);
+    this.cartService
+      .addToCart(
+        { productId: this.product.id, packageId: null },
+        {
+          name_Ar: this.product.name_Ar,
+          name_En: this.product.name_En,
+          productURL: this.product.photoURL,
+          productPrice: this.product.newPrice ?? this.product.oldPrice ?? 0,
+        }
+      )
+      .subscribe((ok) => {
+        this.isAddingToCart.set(false);
+        if (ok) {
+          this.addedToCart.set(true);
+          setTimeout(() => {
+            this.addedToCart.set(false);
+          }, 1600);
+        } else {
+          this.addToCartFailed.set(true);
+          setTimeout(() => {
+            this.addToCartFailed.set(false);
+          }, 2000);
+        }
+      });
   }
 }

@@ -270,7 +270,8 @@
 
         <!-- 7. تواصل معنا -->
         <a 
-          href="#contact" 
+          routerLink="/contact" 
+          routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
           تواصل معنا
@@ -278,7 +279,8 @@
 
         <!-- 8. من نحن -->
         <a 
-          href="#about" 
+          routerLink="/about" 
+          routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
           من نحن
@@ -305,26 +307,80 @@
         <a 
           routerLink="/cart" 
           class="relative p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          aria-label="سلة المشتريات (0 عناصر)"
+          [attr.aria-label]="'سلة المشتريات (' + cartService.totalCount() + ' عناصر)'"
         >
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
-          <span class="absolute -top-1.5 -start-1.5 bg-blue-600 text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#111827]">
-            0
+          <span
+            [class.scale-125]="cartService.badgePulse()"
+            [class.bg-emerald-500]="cartService.badgePulse()"
+            class="absolute -top-1.5 -start-1.5 bg-blue-600 text-white text-[11px] font-bold min-w-5 h-5 px-1 rounded-full flex items-center justify-center border-2 border-[#111827] transition-all duration-300"
+          >
+            {{ cartService.totalCount() }}
           </span>
         </a>
 
-        <!-- User / Account Icon -->
-        <a 
-          routerLink="/profile" 
-          class="p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-          aria-label="الملف الشخصي والحساب"
-        >
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-        </a>
+        <!-- Auth Controls (Reactive to Authentication State) -->
+        @if (!authService.isAuthenticated()) {
+          <div class="hidden sm:flex items-center gap-2">
+            <a
+              routerLink="/auth/login"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800/80 border border-slate-700/80 transition-all duration-200"
+            >
+              تسجيل الدخول
+            </a>
+            <a
+              routerLink="/auth/register"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-sm shadow-blue-600/30 transition-all duration-200"
+            >
+              حساب جديد
+            </a>
+          </div>
+          <a
+            routerLink="/auth/login"
+            class="sm:hidden p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 active:scale-95 transition-all duration-200"
+            aria-label="تسجيل الدخول"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+          </a>
+        } @else {
+          <div class="hidden sm:flex items-center gap-2">
+            <a
+              routerLink="/profile"
+              class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-200 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all duration-200"
+              aria-label="حسابي"
+            >
+              <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span class="max-w-28 truncate">{{ authService.displayName() }}</span>
+              <span class="text-slate-400 font-medium">(حسابي)</span>
+            </a>
+            <button
+              type="button"
+              (click)="logout()"
+              class="p-2.5 rounded-xl text-rose-400 hover:text-white hover:bg-rose-600/80 border border-slate-800 transition-all duration-200 cursor-pointer"
+              title="تسجيل الخروج"
+              aria-label="تسجيل الخروج"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </div>
+          <a
+            routerLink="/profile"
+            class="sm:hidden p-2.5 rounded-xl text-blue-400 hover:text-white hover:bg-slate-800/80 border border-blue-500/40 active:scale-95 transition-all duration-200"
+            aria-label="حسابي"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </a>
+        }
 
         <!-- Mobile / Tablet Menu Toggle Button (< 1280px) -->
         <button 
@@ -532,7 +588,7 @@
 
           <!-- Mobile: تواصل معنا -->
           <a 
-            href="#contact" 
+            routerLink="/contact" 
             (click)="closeMobileMenu()"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
           >
@@ -544,7 +600,7 @@
 
           <!-- Mobile: من نحن -->
           <a 
-            href="#about" 
+            routerLink="/about" 
             (click)="closeMobileMenu()"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
           >
@@ -553,6 +609,45 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
           </a>
+        </div>
+
+        <!-- Mobile Auth Actions -->
+        <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col gap-2 px-1">
+          @if (!authService.isAuthenticated()) {
+            <div class="grid grid-cols-2 gap-2">
+              <a
+                routerLink="/auth/login"
+                (click)="closeMobileMenu()"
+                class="py-2.5 px-4 rounded-xl text-center text-sm font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-800 border border-slate-700"
+              >
+                تسجيل الدخول
+              </a>
+              <a
+                routerLink="/auth/register"
+                (click)="closeMobileMenu()"
+                class="py-2.5 px-4 rounded-xl text-center text-sm font-bold text-white bg-blue-600 hover:bg-blue-500"
+              >
+                حساب جديد
+              </a>
+            </div>
+          } @else {
+            <div class="flex items-center justify-between gap-2 bg-slate-900/70 rounded-xl p-3 border border-slate-800">
+              <a
+                routerLink="/profile"
+                (click)="closeMobileMenu()"
+                class="text-sm font-bold text-blue-400 truncate"
+              >
+                {{ authService.displayName() }} — حسابي
+              </a>
+              <button
+                type="button"
+                (click)="logout()"
+                class="px-3 py-1.5 rounded-lg bg-rose-600/20 text-rose-400 text-xs font-bold cursor-pointer"
+              >
+                خروج
+              </button>
+            </div>
+          }
         </div>
 
         <!-- Mobile Hotline in Drawer -->
