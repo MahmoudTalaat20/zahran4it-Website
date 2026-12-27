@@ -13,7 +13,7 @@ import { CartService } from '../../cart/services/cart.service';
 })
 export class ProductCardComponent {
   productService = inject(ProductService);
-  private cartService = inject(CartService);
+  cartService = inject(CartService);
 
   @Input({ required: true }) product!: Product;
   @Input() isArabic: boolean = true;
@@ -102,6 +102,7 @@ export class ProductCardComponent {
   }
 
   onAddToCart(event: Event): void {
+    event.preventDefault();
     event.stopPropagation();
     if (!this.product || !this.isAvailable || this.isAddingToCart()) {
       return;

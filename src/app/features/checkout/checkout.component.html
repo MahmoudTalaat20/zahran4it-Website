@@ -1,24 +1,6 @@
 <div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
 
-  <!-- Dark Navy Banner -->
-  <section class="bg-[#0B1524] text-white pt-10 pb-16 px-4 relative overflow-hidden text-center border-b border-slate-800">
-    <div class="max-w-4xl mx-auto relative z-10">
-      <nav class="flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-400 mb-4" aria-label="Breadcrumb">
-        <a routerLink="/home" class="hover:text-blue-400 transition-colors">الرئيسية</a>
-        <span class="text-slate-600">/</span>
-        <a routerLink="/cart" class="hover:text-blue-400 transition-colors">سلة المشتريات</a>
-        <span class="text-slate-600">/</span>
-        <span class="text-blue-400 font-semibold">إتمام الطلب</span>
-      </nav>
-      <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-3">
-        إتمام طلب الشراء
-      </h1>
-      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-normal">
-        أدخل بيانات التوصيل والتواصل لتأكيد طلبك وإرساله مباشرة.
-      </p>
-    </div>
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/10 blur-3xl pointer-events-none rounded-full"></div>
-  </section>
+
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
@@ -31,14 +13,14 @@
           </svg>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black text-[#0B1524] mb-3">
-          تم تأكيد طلبك بنجاح!
+          تم تسجيل طلبك
         </h2>
         <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto mb-8 leading-relaxed">
           {{ successMessage() }}
         </p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
           <a
-            routerLink="/profile"
+            routerLink="/my-orders"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all"
           >
             <span>عرض طلباتي</span>
@@ -96,39 +78,35 @@
           }
 
           <form [formGroup]="checkoutForm" (ngSubmit)="onSubmitOrder()" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم الهاتف للتواصل *</label>
-                <input
-                  type="tel"
-                  formControlName="phone"
-                  placeholder="01xxxxxxxxx"
-                  dir="ltr"
-                  class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all"
-                />
-                @if (checkoutForm.controls.phone.touched && checkoutForm.controls.phone.invalid) {
-                  <p class="mt-1 text-[11px] text-rose-600 font-medium">يرجى إدخال رقم هاتف صحيح</p>
+            <fieldset class="space-y-2" [disabled]="loadingPhones() || isSubmitting()">
+              <legend class="text-sm font-bold text-[#0B1524]">رقم الهاتف *</legend>
+              <p class="text-xs text-slate-500">{{ loadingPhones() ? 'جارٍ تحميل الأرقام…' : 'اختر رقمًا موثّقًا أو أضف رقمًا جديدًا' }}</p>
+              <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                @for (phone of phones(); track phone) {
+                  <label class="flex items-center justify-center gap-2 rounded-full border border-slate-200 px-3 py-3 text-sm font-bold cursor-pointer has-checked:bg-blue-50 has-checked:border-[#287CD8]">
+                    <input type="radio" formControlName="clientPhone" [value]="phone" class="accent-[#287CD8]" />
+                    <bdi dir="ltr">{{ phone }}</bdi>
+                    <span class="rounded-full bg-[#287CD8] text-white text-xs px-1" title="رقم موثّق" aria-label="رقم موثّق">✓</span>
+                  </label>
                 }
+                <button type="button" (click)="openPhone(phoneDialog)" class="rounded-full border border-dashed border-[#287CD8] text-[#287CD8] text-sm font-bold py-3 hover:bg-blue-50">
+                  ⊕ إضافة رقم جديد
+                </button>
               </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم هاتف بديل</label>
-                <input
-                  type="tel"
-                  formControlName="clientMobile2"
-                  placeholder="اختياري"
-                  dir="ltr"
-                  class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all"
-                />
-              </div>
-            </div>
+              @if (listError()) {
+                <p role="alert" class="text-xs text-rose-600">{{ listError() }}
+                  <button type="button" class="text-[#287CD8] underline" (click)="loadPhones()">إعادة التحميل</button>
+                </p>
+              } @else if (checkoutForm.controls.clientPhone.touched && !phones().includes(checkoutForm.controls.clientPhone.value)) {
+                <p role="alert" class="text-xs text-rose-600">اختر رقمًا موثّقًا لإتمام الطلب.</p>
+              }
+            </fieldset>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">المحافظة *</label>
                 <select
                   formControlName="governmentId"
-                  (ngModelChange)="onGovernmentChange($event)"
                   class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all"
                 >
                   <option [ngValue]="0">اختر المحافظة</option>
@@ -145,7 +123,6 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">المدينة / المركز *</label>
                 <select
                   formControlName="cityId"
-                  [disabled]="isLoadingCities() || cities().length === 0"
                   class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white transition-all disabled:opacity-60"
                 >
                   <option [ngValue]="0">{{ isLoadingCities() ? 'جاري التحميل...' : 'اختر المدينة' }}</option>
@@ -153,7 +130,12 @@
                     <option [ngValue]="city.id">{{ city.name }}</option>
                   }
                 </select>
-                @if (checkoutForm.controls.cityId.touched && checkoutForm.controls.cityId.invalid) {
+                @if (cityError()) {
+                  <p role="alert" class="mt-1 text-xs text-rose-600">
+                    لا توجد مدن متاحة حاليًا.
+                    <button type="button" class="text-[#287CD8] underline" (click)="retryCities()">إعادة تحميل المدن</button>
+                  </p>
+                } @else if (checkoutForm.controls.cityId.touched && checkoutForm.controls.cityId.invalid) {
                   <p class="mt-1 text-[11px] text-rose-600 font-medium">يرجى اختيار المدينة</p>
                 }
               </div>
@@ -172,6 +154,14 @@
               }
             </div>
 
+            <label class="block text-xs font-bold text-slate-700">موعد التوصيل *
+              <input type="datetime-local" formControlName="deliveryDate" required
+                class="mt-1.5 w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+              @if (checkoutForm.controls.deliveryDate.touched && checkoutForm.controls.deliveryDate.invalid) {
+                <span class="text-rose-600">اختر موعد التوصيل.</span>
+              }
+            </label>
+
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات إضافية</label>
               <textarea
@@ -182,10 +172,40 @@
               ></textarea>
             </div>
 
+            <fieldset class="space-y-3" [disabled]="isSubmitting() || !!orderUncertain()">
+              <legend class="text-sm font-bold text-[#0B1524]">طريقة الدفع *</legend>
+              @if (loadingMethods()) {
+                <p role="status" class="text-xs text-slate-500">جارٍ تحميل طرق الدفع…</p>
+              } @else if (!methods().length) {
+                <p role="alert" class="text-sm text-rose-700">طرق الدفع غير متاحة حاليًا.
+                  <button type="button" class="underline text-[#287CD8]" (click)="loadMethods()">إعادة المحاولة</button>
+                </p>
+              } @else {
+                <div class="grid gap-2 sm:grid-cols-2">
+                  @for (method of methods(); track method.id) {
+                    <label class="flex items-center gap-2 rounded-xl border border-slate-200 p-3 text-sm font-bold cursor-pointer has-checked:border-[#287CD8] has-checked:bg-blue-50">
+                      <input type="radio" formControlName="paymentMethodId" [value]="method.id" class="accent-[#287CD8]" />
+                      {{ methodLabels[method.name] || method.name }}
+                    </label>
+                  }
+                </div>
+                <p class="text-xs text-slate-600">اختيار الطريقة لا يعني تأكيد الدفع. سيخضع الطلب للمراجعة.</p>
+                @if (checkoutForm.controls.paymentMethodId.touched && checkoutForm.controls.paymentMethodId.invalid) {
+                  <p role="alert" class="text-xs text-rose-600">اختر طريقة الدفع.</p>
+                }
+              }
+            </fieldset>
+
             <div class="pt-2">
+              @if (!isSubmitting() && orderUncertain()) {
+                <p role="alert" class="mb-3 text-sm text-rose-700">
+                  {{ orderUncertain() }}
+                  <a routerLink="/my-orders" class="underline text-[#287CD8]">عرض طلباتي</a>
+                </p>
+              }
               <button
                 type="submit"
-                [disabled]="isSubmitting()"
+                [disabled]="isSubmitting() || !!orderUncertain() || loadingMethods() || !methods().length || isLoadingCities() || isCartLoading() || cityError()"
                 class="w-full py-3.5 px-6 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 @if (isSubmitting()) {
@@ -211,7 +231,7 @@
             </span>
           </div>
 
-          <div class="space-y-3 max-h-72 overflow-y-auto pe-1">
+          <div class="space-y-3">
             @for (item of items(); track item.id) {
               <div class="flex items-center justify-between gap-3 text-sm pb-2.5 border-b border-slate-100 last:border-b-0 last:pb-0">
                 <div class="min-w-0">
@@ -252,3 +272,44 @@
 
   </main>
 </div>
+
+<dialog #phoneDialog dir="rtl" aria-labelledby="phoneTitle" (cancel)="busy() && $event.preventDefault()"
+  class="m-auto w-[min(92vw,32rem)] rounded-3xl bg-white text-[#0B1524] font-cairo shadow-xl backdrop:bg-[#0B1524]/40 backdrop:backdrop-blur-[2px]">
+  <form (submit)="$event.preventDefault(); submitPhone(phoneDialog)" class="p-5 sm:p-7 space-y-5" novalidate>
+    <div class="flex items-start gap-3">
+      <div class="rounded-full bg-blue-50 text-[#287CD8] p-3">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path [attr.d]="sentTo() ? 'M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6' : 'M13 3H5v18h12V12 M10 18h2 M18 2v7 M14.5 5.5h7'" />
+        </svg>
+      </div>
+      <div class="flex-1">
+        <h2 id="phoneTitle" class="text-lg font-extrabold">{{ sentTo() ? 'تحقق من رقم الهاتف' : 'إضافة رقم هاتف' }}</h2>
+        <p class="text-sm mt-1">{{ sentTo() ? 'أدخل رمز التحقق المرسل إلى' : 'سيتم إرسال رمز التحقق إلى الرقم لتأكيده.' }}
+          <bdi dir="ltr" class="font-bold">{{ sentTo() }}</bdi>
+        </p>
+      </div>
+      <button type="button" aria-label="إغلاق" [disabled]="busy()" (click)="phoneDialog.close()" class="rounded-full bg-slate-100 size-8 text-xl">×</button>
+    </div>
+    @if (!sentTo()) {
+      <label class="block text-sm font-bold">رقم الهاتف *
+        <input type="tel" autofocus dir="ltr" autocomplete="tel-national" [formControl]="newPhone" [readonly]="busy()"
+          class="mt-2 rounded-xl p-3 border border-slate-300 w-full text-right text-base outline-[#287CD8]" placeholder="01xxxxxxxxx" />
+      </label>
+      <p class="bg-blue-50 text-blue-800 text-sm rounded-xl p-3">تأكد من إمكانية استقبال الرسائل على هذا الرقم.</p>
+    } @else {
+      <p class="bg-blue-50 text-blue-800 text-sm rounded-xl p-3 text-center">رمز التحقق مكوّن من ٦ أرقام</p>
+      <div dir="ltr" class="relative grid grid-cols-6 gap-2">
+        <input #code aria-label="رمز التحقق" autocomplete="one-time-code" inputmode="numeric" [readonly]="busy()"
+          (input)="updateOtp(code)" class="absolute inset-0 w-full h-full opacity-0 cursor-text" />
+        @for (i of [0,1,2,3,4,5]; track i) {
+          <span aria-hidden="true" class="grid place-items-center h-12 rounded-xl border border-slate-200 text-xl font-bold"
+            [style.border-color]="otp().length === i ? '#287CD8' : null">{{ otp()[i] }}</span>
+        }
+      </div>
+    }
+    @if (phoneError()) { <p role="alert" class="text-sm text-rose-600">{{ phoneError() }}</p> }
+    <button type="submit" [disabled]="busy()" class="w-full rounded-xl bg-[#287CD8] text-white py-3 font-bold disabled:opacity-60">
+      {{ busy() ? 'جارٍ التنفيذ…' : sentTo() ? '✓ تأكيد الكود' : 'إرسال رمز التحقق' }}
+    </button>
+  </form>
+</dialog>

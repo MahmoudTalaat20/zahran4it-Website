@@ -16,17 +16,22 @@ import { Product, ProductPhoto } from './models/product.model';
 import { ProductService, PRODUCT_PLACEHOLDER } from './services/product.service';
 import { ProductCardComponent } from './product-card/product-card.component';
 import { CartService } from '../cart/services/cart.service';
+import { ProductRatingService } from './services/product-rating.service';
+import { ProductRatingItem } from './models/product-rating.model';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, ProductCardComponent],
+  imports: [CommonModule, RouterLink, FormsModule, ProductCardComponent],
   templateUrl: './products.component.html',
   styleUrl: './products.component.scss',
 })
 export class ProductsComponent implements OnInit, OnDestroy {
   productService = inject(ProductService);
   cartService = inject(CartService);
+  authService = inject(AuthService);
+  private productRatingService = inject(ProductRatingService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
@@ -63,6 +68,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
   isAddingModalToCart = signal<boolean>(false);
   addedModalToCart = signal<boolean>(false);
   addModalFailed = signal<boolean>(false);
+
+  // تقييمات المنتج
+  productRatings = signal<ProductRatingItem[]>([]);
+  isRatingsLoading = signal<boolean>(false);
+  selectedRatingValue = signal<number>(5);
+  hoveredStar = signal<number>(0);
+  isSubmittingRating = signal<boolean>(false);
+  ratingMessage = signal<string | null>(null);
+  ratingError = signal<string | null>(null);
+
+  averageRating = computed<number>(() => {
+    const list = this.productRatings();
+    if (list.length === 0) return 0;
+    const sum = list.reduce((acc, item) => acc + (item.rating || 0), 0);
+    return Math.round((sum / list.length) * 10) / 10;
+  });
+
+  currentUserRating = computed<ProductRatingItem | null>(() => {
+    const userId = this.authService.getCurrentUserId();
+    if (!userId) return null;
+    return this.productRatings().find((r) => r.userId === userId) || null;
+  });
 
   // مسار الـ Placeholder الثابت
   readonly placeholderImage = PRODUCT_PLACEHOLDER.DEFAULT;
@@ -389,7 +416,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
     // قفل شريط التمرير للصفحة
     this.lockBodyScroll(true);
 
-    // جلب التفاصيل المحدثة والصور بالتوازي من الـ API
+    // جلب التفاصيل المحدثة والصور والتقييمات بالتوازي من الـ API
+    this.loadProductRatings(product.id);
     forkJoin({
       details: this.productService.getProduct(product.id),
       photos: this.productService.getProductPhotos(product.id),
@@ -429,6 +457,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.modalPhotos.set([]);
     this.activePhotoUrl.set(this.placeholderImage);
     this.lockBodyScroll(true);
+    this.loadProductRatings(id);
 
     forkJoin({
       product: this.productService.getProduct(id),
@@ -681,5 +710,82 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }, 2200);
         }
       });
+  }
+
+  loadProductRatings(productId: number): void {
+    this.isRatingsLoading.set(true);
+    this.ratingMessage.set(null);
+    this.ratingError.set(null);
+    this.productRatingService.getRatingsByProduct(productId).subscribe((list) => {
+      this.productRatings.set(list);
+      const mine = this.currentUserRating();
+      this.selectedRatingValue.set(mine ? mine.rating : 5);
+      this.isRatingsLoading.set(false);
+    });
+  }
+
+  submitProductRating(productId: number): void {
+    if (!this.authService.isAuthenticated() || this.isSubmittingRating()) {
+      return;
+    }
+
+    const rating = this.selectedRatingValue();
+    if (rating < 1 || rating > 5) {
+      return;
+    }
+
+    this.isSubmittingRating.set(true);
+    this.ratingMessage.set(null);
+    this.ratingError.set(null);
+
+    const existing = this.currentUserRating();
+    const request$ = existing
+      ? this.productRatingService.updateRating(existing.id, rating)
+      : this.productRatingService.addRating(productId, rating);
+
+    request$.subscribe({
+      next: () => {
+        this.isSubmittingRating.set(false);
+        this.ratingMessage.set(
+          existing
+            ? this.isArabic()
+              ? 'تم تحديث تقييمك بنجاح.'
+              : 'Your rating was updated.'
+            : this.isArabic()
+              ? 'شكراً لك! تم إضافة تقييمك بنجاح.'
+              : 'Thank you! Your rating was submitted.'
+        );
+        this.loadProductRatings(productId);
+      },
+      error: (err: Error) => {
+        this.isSubmittingRating.set(false);
+        this.ratingError.set(err.message);
+      },
+    });
+  }
+
+  deleteMyRating(productId: number): void {
+    const existing = this.currentUserRating();
+    if (!existing || this.isSubmittingRating()) {
+      return;
+    }
+
+    this.isSubmittingRating.set(true);
+    this.ratingMessage.set(null);
+    this.ratingError.set(null);
+
+    this.productRatingService.deleteRating(existing.id).subscribe({
+      next: () => {
+        this.isSubmittingRating.set(false);
+        this.ratingMessage.set(
+          this.isArabic() ? 'تم حذف تقييمك.' : 'Your rating was removed.'
+        );
+        this.loadProductRatings(productId);
+      },
+      error: (err: Error) => {
+        this.isSubmittingRating.set(false);
+        this.ratingError.set(err.message);
+      },
+    });
   }
 }

@@ -36,10 +36,15 @@ export class AuthService {
   readonly appId = AUTH_APP_ID;
   readonly baseUrl = environment.apiBase;
   private readonly authEndpoint = `${this.baseUrl}/api/Auth`;
+  private readonly usersEndpoint = `${this.baseUrl}/api/Users`;
   private readonly commonDataEndpoint = `${this.baseUrl}/api/CommonData`;
 
   currentUser = signal<AuthUserSession | null>(null);
   isAuthenticated = computed<boolean>(() => !!this.currentUser()?.token);
+  readonly isAdmin = computed(() => {
+    const user = this.currentUser();
+    return this.isAuthenticated() && user?.userTypeId === 2 && user.isAdmin === true;
+  });
   displayName = computed<string>(() => {
     const user = this.currentUser();
     if (!user) return '';
@@ -69,7 +74,19 @@ export class AuthService {
   register(payload: RegisterRequest): Observable<AuthApiResponse<unknown>> {
     return this.http
       .post<AuthApiResponse<unknown>>(`${this.authEndpoint}/register`, payload)
-      .pipe(catchError((err) => this.handleError(err)));
+      .pipe(
+        tap((res) => {
+          const session = this.extractSessionFromResponse(res, {
+            mobile: payload.mobile,
+            email: payload.email,
+          });
+          if (session) {
+            this.saveSession(session);
+            this.cartService.syncGuestCartToServer().subscribe();
+          }
+        }),
+        catchError((err) => this.handleError(err))
+      );
   }
 
   /**
@@ -250,6 +267,139 @@ export class AuthService {
     return localStorage.getItem(TOKEN_STORAGE_KEY);
   }
 
+  getCurrentUserId(): number | null {
+    const direct = this.currentUser()?.userId;
+    if (direct && !isNaN(direct)) {
+      return direct;
+    }
+    const token = this.getToken();
+    if (!token || !isPlatformBrowser(this.platformId)) {
+      return null;
+    }
+    try {
+      const parts = token.split('.');
+      if (parts.length < 2) return null;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64)) as Record<string, unknown>;
+      const rawId = payload['uid'] ?? payload['uId'] ?? payload['userId'] ?? payload['nameid'] ?? payload['sub'];
+      const num = Number(rawId);
+      return num && !isNaN(num) ? num : null;
+    } catch {
+      return null;
+    }
+  }
+
+  resolvePhotoUrl(path: string | null | undefined): string | null {
+    if (!path || !path.trim() || path === 'null') {
+      return null;
+    }
+    const trimmed = path.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
+      return trimmed;
+    }
+    const clean = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${this.baseUrl}${clean}`;
+  }
+
+  /**
+   * GET /api/Users/{id}
+   * جلب بيانات المستخدم الحالية بما في ذلك الصورة الشخصية
+   */
+  fetchUserProfile(): Observable<AuthUserSession | null> {
+    const userId = this.getCurrentUserId();
+    if (!userId) {
+      return of(this.currentUser());
+    }
+    return this.http.get<unknown>(`${this.usersEndpoint}/${userId}`).pipe(
+      map((res) => {
+        const root = res && typeof res === 'object' ? (res as Record<string, unknown>) : {};
+        const data =
+          root['result'] && typeof root['result'] === 'object'
+            ? (root['result'] as Record<string, unknown>)
+            : root['data'] && typeof root['data'] === 'object'
+              ? (root['data'] as Record<string, unknown>)
+              : root;
+
+        const existing = this.currentUser();
+        if (!existing) return null;
+
+        const updated: AuthUserSession = {
+          ...existing,
+          userId,
+          fullName: this.pickString(data, ['fullName', 'fullname', 'name']) || existing.fullName,
+          username: this.pickString(data, ['username', 'userName']) || existing.username,
+          email: this.pickString(data, ['email']) || existing.email,
+          mobile: this.pickString(data, ['mobile', 'phone']) || existing.mobile,
+          photoURL: this.pickString(data, ['photoURL', 'photoUrl']) ?? existing.photoURL,
+        };
+        this.saveSession(updated);
+        return updated;
+      }),
+      catchError(() => of(this.currentUser()))
+    );
+  }
+
+  /**
+   * PUT /api/Users/UpdatePhoto/{id}
+   */
+  updateUserPhoto(
+    base64String: string,
+    photoTitle = 'profile-photo',
+    photoDiscription = 'User profile photo'
+  ): Observable<AuthApiResponse<unknown>> {
+    const userId = this.getCurrentUserId();
+    if (!userId) {
+      return throwError(() => new Error('تعذر تحديد معرف المستخدم الحالي.'));
+    }
+
+    const body = {
+      base64String,
+      photoTitle,
+      photoDiscription,
+    };
+
+    return this.http
+      .put<AuthApiResponse<unknown>>(`${this.usersEndpoint}/UpdatePhoto/${userId}`, body)
+      .pipe(
+        tap((res) => {
+          const existing = this.currentUser();
+          if (existing) {
+            const root = res && typeof res === 'object' ? (res as Record<string, unknown>) : {};
+            const payload =
+              root['data'] && typeof root['data'] === 'object'
+                ? (root['data'] as Record<string, unknown>)
+                : root;
+            const returnedPhoto = this.pickString(payload, ['photoURL', 'photoUrl']);
+            const nextPhoto = returnedPhoto || `data:image/jpeg;base64,${base64String}`;
+            this.saveSession({ ...existing, userId, photoURL: nextPhoto });
+          }
+        }),
+        catchError((err) => this.handleError(err))
+      );
+  }
+
+  /**
+   * DELETE /api/Users/DeletePhoto/{id}
+   */
+  deleteUserPhoto(): Observable<AuthApiResponse<unknown>> {
+    const userId = this.getCurrentUserId();
+    if (!userId) {
+      return throwError(() => new Error('تعذر تحديد معرف المستخدم الحالي.'));
+    }
+    return this.http
+      .delete<AuthApiResponse<unknown>>(`${this.usersEndpoint}/DeletePhoto/${userId}`)
+      .pipe(
+        tap(() => {
+          const existing = this.currentUser();
+          if (existing) {
+            const updated: AuthUserSession = { ...existing, photoURL: undefined };
+            this.saveSession(updated);
+          }
+        }),
+        catchError((err) => this.handleError(err))
+      );
+  }
+
   private getStoredDeviceId(): number | null {
     if (!isPlatformBrowser(this.platformId)) {
       return null;
@@ -277,7 +427,7 @@ export class AuthService {
       this.pickString(payload, ['token', 'accessToken', 'access_token', 'jwt', 'jwtToken']) ||
       this.pickString(root, ['token', 'accessToken', 'access_token', 'jwt', 'jwtToken']);
 
-    if (!tokenCandidate) {
+    if (!tokenCandidate || payload['isAuthenticated'] === false) {
       return null;
     }
 
@@ -288,11 +438,14 @@ export class AuthService {
 
     return {
       token: tokenCandidate,
-      fullName: this.pickString(userObj, ['fullName', 'name', 'displayName']),
+      userTypeId: this.pickNumber(userObj, ['userTypeId']),
+      isAdmin: userObj['isAdmin'] === true,
+      fullName: this.pickString(userObj, ['fullName', 'fullname', 'name', 'displayName']),
       username: this.pickString(userObj, ['username', 'userName']),
       mobile: this.pickString(userObj, ['mobile', 'phone', 'phoneNumber']) || fallback?.mobile,
       email: this.pickString(userObj, ['email']) || fallback?.email,
-      userId: this.pickNumber(userObj, ['userId', 'id']),
+      photoURL: this.pickString(userObj, ['photoURL', 'photoUrl']),
+      userId: this.pickNumber(userObj, ['userId', 'uId', 'id']),
       deviceId: this.pickNumber(payload, ['deviceId']),
       raw: res,
     };

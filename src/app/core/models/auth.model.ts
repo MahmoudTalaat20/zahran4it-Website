@@ -88,7 +88,10 @@ export interface AuthUserSession {
   username?: string;
   mobile?: string;
   email?: string;
+  photoURL?: string;
   userId?: number;
+  userTypeId?: number;
+  isAdmin?: boolean;
   deviceId?: number;
   raw?: unknown;
 }

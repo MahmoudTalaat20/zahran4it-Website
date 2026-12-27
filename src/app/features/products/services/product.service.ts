@@ -27,11 +27,11 @@ export class ProductService {
   private http = inject(HttpClient);
 
   readonly baseUrl = environment.apiBase;
-  private readonly endpoint = `${this.baseUrl}/api/UProducts`;
+  private readonly endpoint = `${this.baseUrl}/api/Products`;
+  private readonly productImagesEndpoint = `${this.baseUrl}/api/ProductImages`;
 
   /**
    * جلب قائمة المنتجات مع معالجة الأخطاء
-   * SortField إلزامي في الـ API الخاص بـ UProducts
    */
   getProducts(options?: {
     pageSize?: number;
@@ -64,6 +64,14 @@ export class ProductService {
       params = params.set('SortDirection', options.sortDirection);
     }
 
+    if (options?.categoryId !== undefined) {
+      params = params.set('CategoryId', options.categoryId.toString());
+    }
+
+    if (options?.brandId !== undefined) {
+      params = params.set('BrandId', options.brandId.toString());
+    }
+
     if (options?.statusId !== undefined) {
       params = params.set('StatusId', options.statusId.toString());
     }
@@ -86,9 +94,14 @@ export class ProductService {
       return of(null);
     }
     return this.http
-      .get<ProductResult<Product>>(`${this.endpoint}/${id}`)
+      .get<ProductResult<Product> | Product>(`${this.endpoint}/${id}`)
       .pipe(
-        map((res) => res?.result || null),
+        map((res) => {
+          if (res && typeof res === 'object' && 'result' in res) {
+            return res.result || null;
+          }
+          return (res as Product) || null;
+        }),
         catchError((error) => {
           console.error(`Error fetching product details for id ${id}:`, error);
           return of(null);
@@ -103,11 +116,17 @@ export class ProductService {
     if (!productId || isNaN(productId)) {
       return of([]);
     }
-    const params = new HttpParams().set('productId', productId.toString());
+    const params = new HttpParams().set('ProductId', productId.toString());
     return this.http
-      .get<ProductResult<ProductPhoto[]>>(`${this.endpoint}/GetPhotosByProductId`, { params })
+      .get<{ items?: ProductPhoto[]; result?: ProductPhoto[] } | ProductPhoto[]>(
+        this.productImagesEndpoint,
+        { params }
+      )
       .pipe(
-        map((res) => res?.result || []),
+        map((res) => {
+          if (Array.isArray(res)) return res;
+          return res?.items || res?.result || [];
+        }),
         catchError((error) => {
           console.error(`Error fetching photos for product ${productId}:`, error);
           return of([] as ProductPhoto[]);

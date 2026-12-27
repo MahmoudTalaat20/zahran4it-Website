@@ -1,10 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
-import { OrderService } from '../checkout/services/order.service';
-import { OrderSummary } from '../checkout/models/order.model';
 
 @Component({
   selector: 'app-profile',
@@ -15,7 +13,6 @@ import { OrderSummary } from '../checkout/models/order.model';
 })
 export class ProfileComponent implements OnInit {
   authService = inject(AuthService);
-  private orderService = inject(OrderService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
@@ -23,8 +20,15 @@ export class ProfileComponent implements OnInit {
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
 
-  orders = signal<OrderSummary[]>([]);
-  isOrdersLoading = signal<boolean>(true);
+  isPhotoUpdating = signal<boolean>(false);
+  photoError = signal<string | null>(null);
+  photoSuccess = signal<string | null>(null);
+  photoLoadFailed = signal<boolean>(false);
+
+  profilePhotoUrl = computed<string | null>(() => {
+    if (this.photoLoadFailed()) return null;
+    return this.authService.resolvePhotoUrl(this.authService.currentUser()?.photoURL);
+  });
 
   changePasswordForm = this.fb.nonNullable.group({
     oldPassword: ['', [Validators.required]],
@@ -33,15 +37,84 @@ export class ProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadOrders();
+    this.authService.fetchUserProfile().subscribe();
   }
 
-  loadOrders(): void {
-    this.isOrdersLoading.set(true);
-    this.orderService.getMyOrders().subscribe((list) => {
-      this.orders.set(list);
-      this.isOrdersLoading.set(false);
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    // Reset input so re-selecting the same file still fires change
+    input.value = '';
+
+    if (!file.type.startsWith('image/')) {
+      this.photoError.set('يرجى اختيار ملف صورة صالح (JPG, PNG, WEBP).');
+      this.photoSuccess.set(null);
+      return;
+    }
+
+    const maxBytes = 5 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      this.photoError.set('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.');
+      this.photoSuccess.set(null);
+      return;
+    }
+
+    this.photoError.set(null);
+    this.photoSuccess.set(null);
+    this.isPhotoUpdating.set(true);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const base64String = result.includes(',') ? result.split(',')[1] : result;
+      if (!base64String) {
+        this.isPhotoUpdating.set(false);
+        this.photoError.set('تعذر قراءة ملف الصورة، حاول مرة أخرى.');
+        return;
+      }
+
+      this.authService.updateUserPhoto(base64String, file.name).subscribe({
+        next: (res) => {
+          this.isPhotoUpdating.set(false);
+          this.photoLoadFailed.set(false);
+          this.photoSuccess.set(res?.message || 'تم تحديث الصورة الشخصية بنجاح.');
+        },
+        error: (err: Error) => {
+          this.isPhotoUpdating.set(false);
+          this.photoError.set(err.message);
+        },
+      });
+    };
+    reader.onerror = () => {
+      this.isPhotoUpdating.set(false);
+      this.photoError.set('حدث خطأ أثناء قراءة الصورة.');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  onRemovePhoto(): void {
+    if (this.isPhotoUpdating()) return;
+    this.isPhotoUpdating.set(true);
+    this.photoError.set(null);
+    this.photoSuccess.set(null);
+
+    this.authService.deleteUserPhoto().subscribe({
+      next: (res) => {
+        this.isPhotoUpdating.set(false);
+        this.photoLoadFailed.set(false);
+        this.photoSuccess.set(res?.message || 'تم حذف الصورة الشخصية.');
+      },
+      error: (err: Error) => {
+        this.isPhotoUpdating.set(false);
+        this.photoError.set(err.message);
+      },
     });
+  }
+
+  onPhotoError(): void {
+    this.photoLoadFailed.set(true);
   }
 
   onChangePassword(): void {

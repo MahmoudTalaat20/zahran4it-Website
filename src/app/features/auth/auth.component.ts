@@ -38,6 +38,7 @@ export class AuthComponent implements OnInit {
   resendCooldown = signal<number>(0);
   otpVerified = signal<boolean>(false);
   checkoutNotice = signal<boolean>(false);
+  demoNotice = signal<boolean>(false);
 
   private pendingRegisterData: RegisterRequest | null = null;
   private returnUrl = '/home';
@@ -60,7 +61,7 @@ export class AuthComponent implements OnInit {
     mobile: ['', [Validators.required, Validators.minLength(8)]],
     mobile2: [''],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
     governmentId: [0, [Validators.required, Validators.min(1)]],
     cityId: [0, [Validators.required, Validators.min(1)]],
     address: ['', [Validators.required]],
@@ -91,11 +92,13 @@ export class AuthComponent implements OnInit {
       this.returnUrl = qReturn;
       if (qReturn.includes('checkout')) {
         this.checkoutNotice.set(true);
+      } else if (qReturn.includes('demo-request')) {
+        this.demoNotice.set(true);
       }
     }
 
     if (this.authService.isAuthenticated()) {
-      this.router.navigateByUrl(this.returnUrl);
+      this.router.navigateByUrl(this.authService.isAdmin() ? '/admin' : this.returnUrl);
       return;
     }
 
@@ -147,7 +150,7 @@ export class AuthComponent implements OnInit {
       next: (res) => {
         this.isLoading.set(false);
         if (this.authService.isAuthenticated()) {
-          this.router.navigateByUrl(this.returnUrl);
+          this.router.navigateByUrl(this.authService.isAdmin() ? '/admin' : this.returnUrl);
         } else {
           this.errorMessage.set(
             res?.message || 'لم يتم استلام رمز الدخول من الخادم، يرجى المحاولة مرة أخرى.'
@@ -181,7 +184,7 @@ export class AuthComponent implements OnInit {
           return;
         }
 
-        this.pendingRegisterData = {
+        const registerPayload: RegisterRequest = {
           fullName: raw.fullName.trim(),
           mobile: raw.mobile.trim(),
           mobile2: raw.mobile2.trim() || null,
@@ -189,34 +192,31 @@ export class AuthComponent implements OnInit {
           username: raw.username.trim(),
           email: raw.email.trim(),
           defaultLang: 'ar',
-          photoURL: null,
+          photoURL: '',
           governmentId: Number(raw.governmentId),
           cityId: Number(raw.cityId),
           address: raw.address.trim(),
         };
-        this.otpVerified.set(false);
 
-        this.authService
-          .sendOtp({
-            email: raw.email.trim(),
-            isForRegister: true,
-          })
-          .subscribe({
-            next: (otpRes) => {
-              this.isLoading.set(false);
-              this.otpForm.reset();
-              this.pendingEmail.set(raw.email.trim());
-              this.registerStep.set('otp');
-              this.startResendCooldown();
-              this.successMessage.set(
-                otpRes?.message || 'تم إرسال رمز التحقق (OTP) إلى بريدك الإلكتروني.'
-              );
-            },
-            error: (err: Error) => {
-              this.isLoading.set(false);
-              this.errorMessage.set(err.message);
-            },
-          });
+        this.authService.register(registerPayload).subscribe({
+          next: (regRes) => {
+            this.isLoading.set(false);
+            if (this.authService.isAuthenticated()) {
+              this.router.navigateByUrl(this.authService.isAdmin() ? '/admin' : this.returnUrl);
+              return;
+            }
+            this.loginForm.patchValue({ mobile: registerPayload.username, password: '' });
+            this.mode.set('login');
+            this.registerStep.set('form');
+            this.successMessage.set(
+              regRes?.message || 'تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.'
+            );
+          },
+          error: (err: Error) => {
+            this.isLoading.set(false);
+            this.errorMessage.set(err.message);
+          },
+        });
       },
       error: (err: Error) => {
         this.isLoading.set(false);

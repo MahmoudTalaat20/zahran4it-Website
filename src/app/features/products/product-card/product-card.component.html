@@ -134,18 +134,19 @@
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center gap-1.5">
+      <div class="relative z-10 flex items-center gap-1.5">
         @if (isAvailable) {
           <button
             type="button"
             (click)="onAddToCart($event)"
+            (keyup.enter)="onAddToCart($event)"
             [disabled]="isAddingToCart()"
             [class]="addedToCart()
               ? 'inline-flex items-center justify-center p-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'
               : addToCartFailed()
                 ? 'inline-flex items-center justify-center p-2 rounded-xl text-xs font-bold bg-rose-600 text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'
                 : 'inline-flex items-center justify-center p-2 rounded-xl text-xs font-bold bg-[#287CD8] hover:bg-blue-700 text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'"
-            [title]="addToCartFailed() ? (isArabic ? 'تعذرت الإضافة، حاول مرة أخرى' : 'Failed to add') : (isArabic ? 'أضف إلى السلة' : 'Add to Cart')"
+            [title]="addToCartFailed() ? (cartService.lastActionError() || (isArabic ? 'تعذرت الإضافة، حاول مرة أخرى' : 'Failed to add')) : (isArabic ? 'أضف إلى السلة' : 'Add to Cart')"
             [attr.aria-label]="isArabic ? 'أضف ' + displayName + ' إلى السلة' : 'Add ' + displayName + ' to cart'"
           >
             @if (isAddingToCart()) {

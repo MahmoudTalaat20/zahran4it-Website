@@ -1,8 +1,9 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ProgramService } from '../services/program.service';
 import { Program } from '../models/program.model';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-programs-list',
@@ -13,6 +14,10 @@ import { Program } from '../models/program.model';
 })
 export class ProgramsListComponent implements OnInit {
   programService = inject(ProgramService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
+  showAuthModal = signal<boolean>(false);
 
   programs = signal<Program[]>([]);
   isLoading = signal<boolean>(true);
@@ -124,5 +129,18 @@ export class ProgramsListComponent implements OnInit {
     if (name.includes('cure') || name.includes('صيدلي')) return '💊';
     if (name.includes('wear') || name.includes('ملابس')) return '👕';
     return '💻';
+  }
+
+  onRequestDemo(event: Event): void {
+    event.preventDefault();
+    if (this.authService.isAuthenticated()) {
+      this.router.navigate(['/demo-request']);
+      return;
+    }
+    this.showAuthModal.set(true);
+  }
+
+  closeAuthModal(): void {
+    this.showAuthModal.set(false);
   }
 }

@@ -1,0 +1,32 @@
+.mobile-drawer-backdrop {
+  animation: drawerFadeIn 220ms ease-out both;
+}
+
+.mobile-drawer-panel {
+  animation: drawerSlideIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes drawerFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-drawer-backdrop,
+  .mobile-drawer-panel {
+    animation: none !important;
+  }
+}

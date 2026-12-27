@@ -1,0 +1,310 @@
+@if (auth.isAdmin()) {
+  <div dir="rtl" class="shell font-cairo">
+    <aside>
+      <a class="brand" routerLink="/home" aria-label="زهران ZITS - عرض الموقع">
+        <img src="/logo.png" width="54" height="54" alt="شعار زهران" />
+        <div>زهران <bdi>ZITS</bdi><small>للبرمجيات والأنظمة المتقدمة</small></div>
+      </a>
+      <nav aria-label="لوحة الإدارة">
+        <button [class.active]="home()" (click)="navigate(true)">
+          <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
+          الرئيسية
+        </button>
+        <button [class.active]="!home()" (click)="navigate(false)">
+          <svg viewBox="0 0 24 24"><path d="M5 5h14v16H5zM9 3h6v4H9zM9 11h6M9 15h6" /></svg> الطلبات
+          @if (counts()[3]) {
+            <b>{{ counts()[3] }}</b>
+          }
+        </button>
+      </nav>
+      <a class="site" routerLink="/home"><svg viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M14 4h6v6M20 4l-10 10"/></svg>عرض الموقع</a>
+      <button class="danger" (click)="logout()" [disabled]="api.busy()">تسجيل الخروج</button>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <small>إدارة المتجر</small>
+          <h1>{{ home() ? 'نظرة عامة' : 'إدارة الطلبات' }}</h1>
+        </div>
+        <button (click)="refresh()" [disabled]="loading()"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث البيانات</button>
+      </header>
+      @if (notice()) {
+        <p class="notice" role="status">{{ notice() }}</p>
+      }
+      @if (home()) {
+        <section class="hero">
+          <svg class="art" viewBox="0 0 320 190" aria-hidden="true">
+            <circle cx="158" cy="95" r="88" opacity=".14"/><circle cx="158" cy="95" r="74" opacity=".24"/>
+            <path d="M158 27 222 60 158 94 94 60Z" fill="#478fe6"/>
+            <path d="M94 60v72l64 34V94M222 60v72l-64 34" fill="#1e62b7"/>
+            <path d="M126 44l64 33v26l13-7V70l-64-33M112 114l24 13M112 125l14 8"/>
+            <circle cx="215" cy="134" r="24" fill="#fff"/><path d="m204 134 8 8 14-16" stroke="#1769c1" stroke-width="5"/>
+            <path d="M53 61h14m-7-7v14m198 28h14m-7-7v14M58 132h21M43 144h30M246 52h19M255 40h24" opacity=".65"/>
+          </svg>
+          <small>مركز الطلبات</small>
+          <h2>أهلًا، {{ auth.displayName() }}</h2>
+          <p>راجع الطلبات الجديدة وتابع التحصيل من مكان واحد.</p>
+          <button (click)="navigate(false, 3)">مراجعة الطلبات المعلّقة ←</button>
+        </section>
+        <section class="cards">
+          @for (id of cards; track id) {
+            <button (click)="navigate(false, id)" [attr.data-state]="id">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                @switch (id) {
+                  @case (0) {<path d="M4 6h16v15H4zM8 6V5a4 4 0 0 1 8 0v1M8 10a4 4 0 0 0 8 0"/>}
+                  @case (3) {<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>}
+                  @case (6) {<path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/>}
+                  @default {<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>}
+                }
+              </svg>
+              <span>{{ id ? labels[id] : 'إجمالي الطلبات' }}</span>
+              <strong>{{ counts()[id] ?? '—' }}</strong>
+            </button>
+          }
+        </section>
+      } @else {
+        <form (submit)="$event.preventDefault(); query = search.value; load(1)">
+          <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input
+            #search
+            type="search"
+            aria-label="بحث في الطلبات"
+            placeholder="ابحث في الطلبات"
+            [value]="query"
+          />
+          <button class="primary">بحث</button>
+        </form>
+        <div class="tabs">
+          @for (id of tabs; track id) {
+            <button [class.active]="filter() === id" (click)="filter.set(id); load(1)">
+              {{ labels[id] }}
+            </button>
+          }
+        </div>
+      }
+      <header>
+        <h2>{{ home() ? 'أحدث الطلبات' : query ? 'نتائج البحث' : 'قائمة الطلبات' }}</h2>
+        @if (home()) {
+          <button class="link" (click)="navigate(false)">عرض الكل ←</button>
+        } @else if (!loading() && !failed() && total() != null) {
+          <small>{{ total() }} طلب</small>
+        }
+      </header>
+      @if (loading()) {
+        <div role="status">
+          <span class="sr-only">جارٍ تحميل الطلبات…</span>
+          @for (n of [1,2,3,4,5]; track n) {
+            <article class="skeleton" aria-hidden="true"><i></i><i></i><i class="when"></i><i></i><i></i><i></i></article>
+          }
+        </div>
+      } @else if (failed()) {
+        <p class="empty" role="alert">
+          {{ failed() }} <button (click)="refresh()">إعادة المحاولة</button>
+        </p>
+      } @else {
+        @if (skipped()) {
+          <p role="alert">عدد الطلبات التي تعذّر عرضها لغياب معرّف صالح: {{ skipped() }}</p>
+        }
+        @if (rows().length) {
+          <div class="columns">
+            <span>رقم الطلب</span><span>العميل</span><span class="when">تاريخ الطلب</span>
+            <span>الحالة</span><span>الإجمالي</span><span>الإجراء</span>
+          </div>
+        }
+        @for (row of rows(); track row.id) {
+          <article [attr.data-state]="status(row)">
+            <div>
+              <strong><bdi>#{{ row.orderCode || row.serial || row.id }}</bdi></strong>
+              <small class="compact-date">{{ row.orderDate | date: 'dd/MM/yyyy · HH:mm' }}</small>
+            </div>
+            <div>
+              {{ row.fullName || 'العميل' }}<small dir="ltr">{{ row.clientPhone || row.phone }}</small>
+            </div>
+            <div class="when"><bdi>{{row.orderDate | date:'dd/MM/yyyy'}}</bdi><small>{{row.orderDate | date:'HH:mm'}}</small></div>
+            <span class="badge">{{
+              labels[status(row)] && status(row)
+                ? labels[status(row)]
+                : row.status_Ar || row.status_En || 'غير محدد'
+            }}</span>
+            <strong>
+              @if (amount(row) != null) {
+                {{ amount(row) | number: '1.0-2' }} ج.م
+              } @else {
+                —
+              }
+            </strong>
+            <div class="row-actions">
+              @if (!home() && status(row) === 3 && !api.locked(row.id)) {
+                <button type="button" class="accept" [disabled]="api.busy()"
+                  (click)="inspect(row, panel, 'AcceptOrder')">✓ قبول</button>
+                <button type="button" class="danger" [disabled]="api.busy()"
+                  (click)="inspect(row, panel, 'CancelOrder')">× إلغاء</button>
+              }
+              <button class="active" (click)="inspect(row, panel)">
+              {{ status(row) === 3 ? 'مراجعة الطلب' : 'التفاصيل' }} ←
+            </button>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty">لا توجد طلبات لعرضها.</p>
+        }
+        @if (!home()) {
+          <footer>
+            <button [disabled]="page() === 1" (click)="load(page() - 1)">السابق</button> صفحة {{ page() }}
+            <button
+              [disabled]="total() != null ? page() * 12 >= total()! : rows().length + skipped() < 12"
+              (click)="load(page() + 1)"
+            >
+              التالي
+            </button>
+          </footer>
+        }
+      }
+    </main>
+    <dialog #panel [class.decision]="action() === 'AcceptOrder' || action() === 'CancelOrder'" aria-labelledby="title" (cancel)="api.busy() && $event.preventDefault()">
+      @if (selected(); as o) {
+        <header>
+          <h2 id="title">
+            @if (action() === 'AcceptOrder' || action() === 'CancelOrder') {
+              <span class="decision-icon" [class.reject]="action() === 'CancelOrder'" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path [attr.d]="action() === 'AcceptOrder' ? 'M8 12l3 3 5-6' : 'M9 9l6 6m0-6-6 6'"/>
+                </svg>
+              </span>
+              {{ action() === 'AcceptOrder' ? 'تأكيد قبول الطلب' : 'تأكيد إلغاء الطلب' }}
+            } @else {
+            طلب <bdi>#{{ o.orderCode || o.serial || o.id }}</bdi>
+            }
+          </h2>
+          <button aria-label="إغلاق" [disabled]="api.busy()" (click)="panel.close()">×</button>
+        </header>
+        @if (detailLoading()) {
+          <p role="status">جارٍ مراجعة بيانات الطلب…</p>
+        } @else if (action(); as a) {
+          <section class="ask">
+            @if (a === 'AcceptOrder' || a === 'CancelOrder') {
+              <p>
+                هل أنت متأكد من {{ actions[a] }} رقم <strong><bdi>#{{ o.orderCode || o.serial || o.id }}</bdi></strong>
+                @if (o.fullName || details()?.fullName) {
+                  للعميل <strong><bdi>{{ o.fullName || details()?.fullName }}</bdi></strong>
+                }؟
+              </p>
+            } @else {
+            <h2>{{ actions[a] }}</h2>
+            <p>
+              {{ o.fullName || details()?.fullName }} · <bdi>{{ o.clientPhone || o.phone }}</bdi>
+            </p>
+            @if (a === 'CompletePayment') {
+              <p>
+                هل استلمت بالفعل <strong>{{ payment()?.amount | number: '1.0-2' }} ج.م</strong> للدفعة رقم
+                {{ payment()?.id }}؟ سيتم إكمال الطلب بعد التحقق من الدفع.
+              </p>
+            } @else {
+              <p>هل تريد المتابعة في {{ actions[a] }}؟</p>
+            }
+            }
+            <footer>
+              <button [disabled]="api.busy()" (click)="action.set(null)">{{ a === 'AcceptOrder' ? 'إلغاء' : 'رجوع' }}</button>
+              <button
+                [class]="a === 'CancelOrder' ? 'danger' : 'primary'"
+                [disabled]="api.busy()"
+                (click)="confirm(panel)"
+              >
+                {{ api.busy() ? 'جارٍ التحقق…' : a === 'AcceptOrder' ? '✓ تأكيد' : a === 'CancelOrder' ? 'تأكيد الإلغاء' : actions[a] }}
+              </button>
+            </footer>
+          </section>
+        } @else {
+          <section class="info">
+            <strong>{{ o.fullName || details()?.fullName || 'بيانات العميل' }}</strong>
+            <bdi>{{ o.clientPhone || o.phone || details()?.phone }}</bdi>
+            <p>{{ o.governmentName_Ar }} {{ o.cityName_Ar }} {{ o.address || details()?.address }}</p>
+            @if (o.deliveryDate || details()?.deliveryDate) {
+              <p>التوصيل {{ o.deliveryDate || details()?.deliveryDate | date: 'dd/MM/yyyy HH:mm' }}</p>
+            }
+            <p>{{ o.notes || details()?.notes }}</p>
+          </section>
+          <h3>الأصناف</h3>
+          @for (item of details()?.items; track $index) {
+            <div class="line">
+              <span>{{ item.name || 'صنف' }} × {{ item.quantity ?? '—' }}</span>
+              @if (item.total != null) {
+                <b>{{ item.total | number: '1.0-2' }} ج.م</b>
+              } @else if (item.price != null) {
+                <b>{{ item.price }} ج.م للوحدة</b>
+              }
+            </div>
+          } @empty {
+            <p>{{ details() ? 'لم يُرجع الخادم أصنافًا لهذا الطلب.' : 'تعذّر تحميل تفاصيل الأصناف.' }}</p>
+          }
+          <div class="line">
+            <strong>{{
+              status(o) ? labels[status(o)] : o.status_Ar || o.status_En || 'الحالة غير مؤكدة'
+            }}</strong>
+            @if (amount(o) != null) {
+              <strong>الإجمالي {{ amount(o) | number: '1.0-2' }} ج.م</strong>
+            }
+          </div>
+          <h3 class="mt-4">تفاصيل الدفع</h3>
+          @if (loadingPayments()) {
+            <p role="status">جارٍ تحميل المدفوعات…</p>
+          } @else if (paymentError()) {
+            <p role="alert">{{ paymentError() }}</p>
+          } @else {
+            @for (p of paymentRows(); track $index) {
+              <section class="info">
+                <div class="flex justify-between gap-2 flex-wrap">
+                  <strong>دفعة رقم {{ p.id }}</strong>
+                  <strong>{{ p.status_Ar || (p.paymentStatusId === 1 ? 'بانتظار التحصيل' :
+                    p.paymentStatusId === 2 ? 'تم التحصيل' : p.status_En || 'غير مؤكد') }}</strong>
+                </div>
+                <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 mt-3 text-sm text-slate-700">
+                  <dt>قيمة الدفعة</dt>
+                  <dd class="font-bold">{{ p.amount != null ? (p.amount | number:'1.0-2') + ' ج.م' : 'غير متاح' }}</dd>
+                  <dt>طريقة الدفع</dt>
+                  <dd>{{ p.paymentMethod_Ar || methods[p.paymentMethodId] || p.paymentMethod_En || 'غير محددة' }}</dd>
+                  <dt>تاريخ السجل</dt><dd>{{ paymentDate(p.paymentDate) }}</dd>
+                  <dt>اسم العميل</dt><dd>{{ p.fullName || o.fullName || 'غير متاح' }}</dd>
+                  <dt>مرجع المعاملة</dt>
+                  <dd class="break-all"><bdi>{{ p.transactionID?.trim() && p.transactionID?.trim() !== 'string' ? p.transactionID : 'غير متاح' }}</bdi></dd>
+                </dl>
+              </section>
+            } @empty {
+              <p>لا توجد دفعات مسجّلة في هذه الصفحة.</p>
+            }
+            @if (paymentRows().length && !payment()) {
+              <p role="alert">تعذّر تحديد دفعة واحدة للتحصيل. راجع السجلات.</p>
+            } @else if (payment() && !api.matches(o, payment())) {
+              <p role="alert">بيانات الدفعة لا تطابق الطلب.</p>
+            }
+          }
+          @if ((morePayments() || paymentPage() > 1) && !loadingPayments()) {
+            <div class="flex justify-between">
+              <button [disabled]="paymentPage() === 1" (click)="loadPayments(o.id, paymentPage()-1)">السابق</button>
+              <button [disabled]="!morePayments()" (click)="loadPayments(o.id, paymentPage()+1)">التالي</button>
+            </div>
+          }
+          @if (warning() || api.locked(o.id)) {
+            <p role="alert">{{ warning() || 'نتيجة الإجراء غير مؤكدة. راجع السجل قبل المتابعة.' }}</p>
+          }
+          <footer>
+            <button (click)="inspect(o, panel)">تحديث التفاصيل</button>
+            @if (!warning() && !api.locked(o.id)) {
+              @if (status(o) === 3) {
+                <button class="danger" (click)="action.set('CancelOrder')">إلغاء الطلب</button>
+                <button class="primary" (click)="action.set('AcceptOrder')">قبول الطلب</button>
+              } @else if (status(o) === 6 && api.matches(o, payment())) {
+                @if (payment()?.paymentStatusId === 1) {
+                  <button class="primary" (click)="action.set('CompletePayment')">تأكيد استلام المبلغ</button>
+                } @else if (payment()?.paymentStatusId === 2) {
+                  <button class="primary" (click)="action.set('CompleteOrder')">إكمال الطلب</button>
+                }
+              }
+            }
+          </footer>
+        }
+      }
+    </dialog>
+  </div>
+}

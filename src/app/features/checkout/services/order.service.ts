@@ -1,11 +1,13 @@
-import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, map, tap } from 'rxjs/operators';
+import { defer, concatMap, take, timeout, Observable, of, throwError } from 'rxjs';
+import { catchError, finalize, map, tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import { CartService } from '../../cart/services/cart.service';
-import { CreateOrderRequest, OrderApiResponse, OrderSummary } from '../models/order.model';
+import { AuthService } from "../../../core/services/auth.service";
+import { DropdownItem } from "../../../core/models/auth.model";
+import { CreateOrderRequest, PendingPayment, OrderApiResponse, OrderSummary } from '../models/order.model';
 
 @Injectable({
   providedIn: 'root',
@@ -15,35 +17,139 @@ export class OrderService {
   private platformId = inject(PLATFORM_ID);
   private cartService = inject(CartService);
 
+  private auth = inject(AuthService);
+  private creating = false;
+  private readonly notices = signal(new Map<string, string>());
+
+  private cartKey(): string {
+    const ids = this.cartService.items().map(item => item.id).sort().join(',');
+    return 'checkout:' + (this.auth.currentUser()?.userId ?? 'session') + ':' + ids;
+  }
+
+  private notice(key: string): string {
+    const local = this.notices().get(key);
+    if (local !== undefined) return local;
+    try { return sessionStorage.getItem(key) ?? ''; } catch { return ''; }
+  }
+  readonly orderUncertain = () => this.notice(this.cartKey());
+
+  private remember(key: string, message: string): void {
+    this.notices.update(previous => new Map(previous).set(key, message));
+    try {
+      if (message) sessionStorage.setItem(key, message);
+      else sessionStorage.removeItem(key);
+    } catch { /* In-memory guard remains active when storage is unavailable. */ }
+  }
+
   readonly baseUrl = environment.apiBase;
   private readonly endpoint = `${this.baseUrl}/api/Orders`;
 
-  /**
-   * POST /api/Orders
-   * إنشاء طلب شراء جديد من سلة المستخدم الحالية
-   */
-  createOrder(payload: CreateOrderRequest): Observable<OrderApiResponse<unknown>> {
-    const body: CreateOrderRequest = {
-      id: 0,
-      orderDate: new Date().toISOString(),
-      governmentId: payload.governmentId,
-      cityId: payload.cityId,
-      phone: payload.phone || null,
-      address: payload.address || null,
-      clientPhone: payload.clientPhone || payload.phone || null,
-      clientMobile1: payload.clientMobile1 || payload.phone || null,
-      clientMobile2: payload.clientMobile2 || null,
-      discount: payload.discount ?? 0,
-      deliveryDate: payload.deliveryDate ?? null,
-      notes: payload.notes || null,
-    };
+  private readonly phonesUrl = this.baseUrl + '/api/PhoneVerifications';
 
-    return this.http.post<OrderApiResponse<unknown>>(this.endpoint, body).pipe(
-      tap(() => {
-        this.cartService.getByUserId(false).subscribe();
-      }),
-      catchError((err) => this.handleError(err))
+  verifiedNumbers(): Observable<string[]> {
+    if (!isPlatformBrowser(this.platformId)) return of([]);
+    return this.http.get<{ result: string[] }>(this.phonesUrl + '/GetAllNumbersForUser').pipe(
+      tap(res => this.checkResponse(res)),
+      map(res => [...new Set(res.result.map(phone => phone.trim()).filter(Boolean))]),
+      catchError(err => this.handleError(err))
     );
+  }
+
+  verifyPhone(phone: string, otp?: string) {
+    const action = otp === undefined ? 'RecievePhoneVerification' : 'CheckVerified';
+    const body = otp === undefined ? { phone } : { phone, otp };
+    return this.http.post<unknown>(this.phonesUrl + '/' + action, body).pipe(
+      tap(res => this.checkResponse(res)),
+      catchError(err => this.handleError(err))
+    );
+  }
+
+  private checkResponse(res: unknown): void {
+    const response = res as Record<string, unknown> | null;
+    if (res === false || ['success', 'isSuccess', 'result', 'data', 'isVerified'].some(key => response?.[key] === false)) {
+      throw new HttpErrorResponse({ error: res });
+    }
+  }
+
+  paymentMethods(): Observable<DropdownItem[]> {
+    if (!isPlatformBrowser(this.platformId)) return of([]);
+    return this.http.get<DropdownItem[]>(this.baseUrl + '/api/CommonData/FillPaymentMethodsDropdown').pipe(
+      timeout(15000),
+      map(rows => Array.isArray(rows)
+        ? rows.filter(row => Number.isInteger(row?.id) && row.id > 0 && typeof row.name === 'string' && row.name.trim())
+        : []),
+    );
+  }
+
+  // Swagger documents HTTP 200 but no response schema. Never infer an ID from the latest order.
+  private receipt(value: unknown): Record<string, unknown> {
+    this.checkResponse(value);
+    const wrapper = value as OrderApiResponse | null;
+    const data = wrapper?.result;
+    this.checkResponse(data);
+    return data && typeof data === 'object' ? data as Record<string, unknown> : {};
+  }
+
+  createOrder(payload: CreateOrderRequest, paymentMethodId: number): Observable<number> {
+    return defer(() => {
+      const key = this.cartKey();
+      if (this.creating || this.notice(key) || !Number.isInteger(paymentMethodId) || paymentMethodId <= 0) {
+        return throwError(() => new Error('راجع طريقة الدفع وحالة الطلب السابق.'));
+      }
+      const body: CreateOrderRequest = {
+        id: 0, orderDate: new Date().toISOString(), governmentId: payload.governmentId,
+        cityId: payload.cityId, address: payload.address, clientPhone: payload.clientPhone,
+        deliveryDate: payload.deliveryDate, notes: payload.notes, discount: 0,
+      };
+      this.creating = true;
+      let orderReceived = false;
+      this.remember(key, 'قد يكون الطلب قد سُجّل. راجع طلباتك قبل أي محاولة أخرى.');
+      return this.http.post<unknown>(this.endpoint, body).pipe(
+        timeout(30000), take(1),
+        concatMap(response => {
+          orderReceived = true;
+          const receipt = this.receipt(response);
+          const orderId = receipt['id'];
+          if (typeof orderId !== 'number' || !Number.isSafeInteger(orderId) || orderId <= 0) {
+            throw new Error('Missing explicit orderId');
+          }
+          this.remember(key, 'طلب رقم ' + orderId + ' — تعذّر تأكيد تسجيل طريقة الدفع. راجع الدعم ولا تعِد الطلب.');
+          const status = receipt['orderStutusId'] ?? receipt['orderStatusId'];
+          const amount = receipt['totalAmount'];
+          if (status !== 3 || key !== this.cartKey() ||
+              typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+            throw new Error('Unconfirmed order status or amount');
+          }
+          // No external transaction has taken place at registration.
+          const payment: PendingPayment = {
+            id: 0, orderId, paymentMethodId, paymentStatusId: 1, amount, transactionID: 'string',
+          };
+          return this.http.post<unknown>(this.baseUrl + '/api/Payments', payment).pipe(
+            timeout(30000), take(1),
+            map(result => {
+              const saved = this.receipt(result);
+              const paymentId = saved['id'];
+              if (typeof paymentId !== 'number' || !Number.isSafeInteger(paymentId) || paymentId <= 0 ||
+                  saved['amount'] !== amount || saved['orderId'] !== orderId || saved['paymentMethodId'] !== paymentMethodId ||
+                  saved['paymentStatusId'] !== 1) throw new Error('Unconfirmed payment registration');
+              return orderId;
+            }),
+          );
+        }),
+        tap(id => {
+          this.remember(key, 'تم تسجيل الطلب رقم ' + id + '. راجع طلباتك.');
+          if (key === this.cartKey()) this.cartService.getByUserId(false).subscribe({ error: () => {} });
+        }),
+        catchError((err: HttpErrorResponse) => {
+          if (!orderReceived && [400, 401, 403, 422].includes(err.status)) {
+            this.remember(key, '');
+            return this.handleError(err);
+          }
+          return throwError(() => new Error(this.notice(key)));
+        }),
+        finalize(() => { this.creating = false; }),
+      );
+    });
   }
 
   /**
@@ -62,11 +168,8 @@ export class OrderService {
       .set('SortDirection', 'desc');
 
     return this.http.get<unknown>(`${this.endpoint}/GetMyOrders`, { params }).pipe(
-      map((res) => this.extractOrdersList(res)),
-      catchError((error) => {
-        console.error('Error fetching my orders:', error);
-        return of([] as OrderSummary[]);
-      })
+      tap(res => this.checkResponse(res)),
+      map(res => this.extractOrdersList(res))
     );
   }
 
@@ -85,6 +188,17 @@ export class OrderService {
   deleteOrder(id: number): Observable<OrderApiResponse<unknown>> {
     return this.http
       .delete<OrderApiResponse<unknown>>(`${this.endpoint}/${id}`)
+      .pipe(catchError((err) => this.handleError(err)));
+  }
+
+  /**
+   * POST /api/Orders/CancelOrder?orderId={orderId}
+   * إلغاء الطلب من قِبل العميل
+   */
+  cancelOrder(orderId: number): Observable<OrderApiResponse<unknown>> {
+    const params = new HttpParams().set('orderId', orderId.toString());
+    return this.http
+      .post<OrderApiResponse<unknown>>(`${this.endpoint}/CancelOrder`, null, { params })
       .pipe(catchError((err) => this.handleError(err)));
   }
 

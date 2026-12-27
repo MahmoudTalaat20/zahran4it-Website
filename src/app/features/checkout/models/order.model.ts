@@ -3,14 +3,20 @@ export interface CreateOrderRequest {
   orderDate?: string | null;
   governmentId: number;
   cityId: number;
-  phone: string | null;
   address: string | null;
   clientPhone: string | null;
-  clientMobile1: string | null;
-  clientMobile2: string | null;
   discount?: number | null;
   deliveryDate?: string | null;
   notes: string | null;
+}
+
+export interface PendingPayment {
+  id: 0;
+  paymentStatusId: 1;
+  paymentMethodId: number;
+  orderId: number;
+  amount: number;
+  transactionID: string;
 }
 
 export interface OrderSummary {
@@ -19,6 +25,8 @@ export interface OrderSummary {
   orderDate?: string | null;
   totalPrice?: number | null;
   total?: number | null;
+  orderStatusId?: number | null;
+  statusId?: number | null;
   orderStatusName_Ar?: string | null;
   orderStatusName_En?: string | null;
   statusName?: string | null;
@@ -27,7 +35,11 @@ export interface OrderSummary {
   notes?: string | null;
   governmentName_Ar?: string | null;
   cityName_Ar?: string | null;
+  status_Ar?: string | null;
+  status_En?: string | null;
 }
+
+export type NormalizedOrderStatus = 'pending' | 'accepted' | 'completed' | 'cancelled' | 'other';
 
 export interface OrderApiResponse<T = unknown> {
   message?: string;

@@ -1,0 +1,300 @@
+<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
+
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+
+    <!-- Top Controls: Status Filter Tabs & Refresh -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center flex-wrap gap-2.5">
+        @for (tab of filterTabs; track tab.key) {
+          <button
+            type="button"
+            (click)="selectedFilter.set(tab.key)"
+            [class]="selectedFilter() === tab.key
+              ? 'px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold bg-[#287CD8] text-white shadow-xs transition-all cursor-pointer inline-flex items-center gap-2'
+              : 'px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200/70 text-slate-700 transition-all cursor-pointer inline-flex items-center gap-2'"
+          >
+            <span>{{ tab.label }}</span>
+            <span
+              [class]="selectedFilter() === tab.key
+                ? 'px-2 py-0.5 rounded-full bg-white/20 text-white text-xs'
+                : 'px-2 py-0.5 rounded-full bg-white text-slate-600 text-xs'"
+            >
+              {{ getFilterCount(tab.key) }}
+            </span>
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        (click)="loadOrders()"
+        [disabled]="isOrdersLoading()"
+        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAF3FD] hover:bg-blue-100 text-[#287CD8] text-sm font-bold transition-all cursor-pointer disabled:opacity-50 shrink-0"
+      >
+        <svg class="w-4 h-4" [class.animate-spin]="isOrdersLoading()" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>تحديث</span>
+      </button>
+    </div>
+
+    <!-- Orders List Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-8">
+      @if (isOrdersLoading()) {
+        <div class="space-y-3 animate-pulse">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="h-24 bg-slate-100 rounded-2xl"></div>
+          }
+        </div>
+      } @else if (ordersError()) {
+        <div class="text-center py-8 space-y-3">
+          <p role="alert" class="text-sm text-rose-700 font-semibold">
+            تعذّر تحميل الطلبات. لا تعِد إرسال طلب سابق قبل التأكد من حالته.
+          </p>
+          <button
+            type="button"
+            (click)="loadOrders()"
+            class="px-5 py-2.5 rounded-xl bg-[#287CD8] text-white text-xs font-bold cursor-pointer"
+          >
+            إعادة المحاولة
+          </button>
+        </div>
+      } @else if (filteredOrders().length === 0) {
+        <div class="text-center py-10">
+          <p class="text-sm text-slate-500 mb-4">
+            {{ selectedFilter() === 'all' ? 'لا توجد طلبات مسجلة حتى الآن.' : 'لا توجد طلبات بهذه الحالة.' }}
+          </p>
+          <a
+            routerLink="/products"
+            class="inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white text-xs font-bold transition-all"
+          >
+            تصفح المنتجات
+          </a>
+        </div>
+      } @else {
+        <div class="space-y-4">
+          @for (order of filteredOrders(); track order.id) {
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-hidden transition-all hover:border-blue-200/80">
+              <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="font-black text-base sm:text-lg text-[#0B1524]">
+                      طلب #{{ order.serial || order.id }}
+                    </span>
+                    <span [class]="'px-3 py-1 rounded-full text-xs font-bold border ' + getStatusBadgeClasses(order)">
+                      {{ getStatusLabel(order) }}
+                    </span>
+                  </div>
+
+                  @if (order.address) {
+                    <p class="text-sm text-slate-600">{{ order.address }}</p>
+                  }
+                  @if (order.orderDate) {
+                    <p class="text-xs sm:text-sm text-slate-400">
+                      {{ order.orderDate | date:'medium' }}
+                    </p>
+                  }
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+                  @if (order.totalPrice != null || order.total != null) {
+                    <div class="text-base sm:text-lg font-black text-[#287CD8] me-2">
+                      {{ (order.totalPrice ?? order.total ?? 0) | number:'1.0-2' }} ج.م
+                    </div>
+                  }
+
+                  <button
+                    type="button"
+                    class="rounded-xl bg-[#EAF3FD] px-5 py-2.5 text-sm font-bold text-[#287CD8] hover:bg-blue-100 transition-colors cursor-pointer"
+                    [attr.aria-label]="'عرض تفاصيل الطلب ' + order.id"
+                    (click)="showDetails(order)"
+                  >
+                    عرض التفاصيل
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+  </main>
+
+  <!-- Order Details Modal -->
+  @if (selectedOrder(); as order) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1524]/70 backdrop-blur-xs modal-backdrop-in"
+      (click)="closeDetails()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="order-details-title"
+      dir="rtl"
+    >
+      <div
+        class="modal-panel-in w-full max-w-xl bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#EAF3FD] text-[#287CD8] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <div>
+              <h2 id="order-details-title" class="text-base sm:text-lg font-black text-[#0B1524]">
+                تفاصيل الطلب
+              </h2>
+              <p class="text-xs text-slate-500 font-semibold" dir="ltr">
+                #{{ order.serial || order.id }}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="closeDetails()"
+            class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-[#0B1524] flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="إغلاق"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+          @if (detailsFailed()) {
+            <div class="p-6 rounded-2xl bg-rose-50 border border-rose-200 text-center space-y-3" role="alert">
+              <p class="text-sm font-semibold text-rose-700">تعذّر تحميل تفاصيل الطلب.</p>
+              <button
+                type="button"
+                (click)="showDetails(order)"
+                class="px-5 py-2 rounded-xl bg-[#287CD8] text-white text-xs font-bold cursor-pointer"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
+          } @else if (details(); as detail) {
+            <!-- Top Order Meta Row (Customer / Date + Status) -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-[#EAF3FD] text-[#287CD8] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+                <div>
+                  @if (detail.fullName) {
+                    <p class="font-extrabold text-sm text-[#0B1524]">{{ detail.fullName }}</p>
+                  }
+                  @if (detail.orderDate) {
+                    <p class="text-[11px] text-slate-500">{{ detail.orderDate | date:'medium' }}</p>
+                  }
+                </div>
+              </div>
+
+              <span [class]="'px-3 py-1 rounded-full text-[11px] font-bold border ' + getStatusBadgeClasses(order)">
+                {{ detail.status || getStatusLabel(order) }}
+              </span>
+            </div>
+
+            <!-- 2-Column Info Cards (Only API-available fields) -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/70">
+                <span class="block text-[11px] text-slate-400 font-semibold mb-1">عدد الأصناف</span>
+                <span class="text-sm font-black text-[#0B1524]">{{ detail.items.length }}</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/70">
+                <span class="block text-[11px] text-slate-400 font-semibold mb-1">
+                  {{ detail.deliveryDate ? 'موعد التوصيل' : 'رقم الطلب' }}
+                </span>
+                @if (detail.deliveryDate) {
+                  <span class="text-xs font-bold text-[#0B1524]">{{ detail.deliveryDate | date:'mediumDate' }}</span>
+                } @else {
+                  <span class="text-sm font-black text-[#0B1524]" dir="ltr">#{{ order.serial || order.id }}</span>
+                }
+              </div>
+            </div>
+
+            <!-- Items Container (Single Rounded Card with Dividers matching reference) -->
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-500 mb-2">الأصناف</h3>
+              <div class="rounded-2xl border border-slate-200/80 bg-white divide-y divide-slate-100 overflow-hidden">
+                @for (item of detail.items; track $index) {
+                  <div class="p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-11 h-11 rounded-xl bg-[#EAF3FD] text-[#287CD8] flex items-center justify-center shrink-0 overflow-hidden">
+                        @if (resolveItemPhoto(item.photoURL); as itemImg) {
+                          <img [src]="itemImg" [alt]="item.name" class="w-full h-full object-cover" />
+                        } @else {
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                          </svg>
+                        }
+                      </div>
+                      <div class="min-w-0">
+                        <p class="font-bold text-sm text-[#0B1524] truncate">
+                          {{ item.name || 'صنف ' + ($index + 1) }}
+                        </p>
+                        <p class="text-[11px] text-slate-500">
+                          @if (item.quantity != null && item.price != null) {
+                            {{ item.quantity }} × {{ item.price | number:'1.0-2' }} ج.م
+                          } @else if (item.quantity != null) {
+                            الكمية: {{ item.quantity }}
+                          }
+                        </p>
+                      </div>
+                    </div>
+                    @if (item.total != null) {
+                      <span class="font-black text-sm text-[#0B1524] shrink-0">
+                        {{ item.total | number:'1.0-2' }} ج.م
+                      </span>
+                    }
+                  </div>
+                } @empty {
+                  <p class="text-xs text-slate-500 text-center py-4">تفاصيل الأصناف غير متاحة لهذا الطلب.</p>
+                }
+              </div>
+            </div>
+
+            <!-- Total Summary Bar -->
+            @if (detail.total != null) {
+              <div class="flex items-center justify-between rounded-2xl bg-[#EAF3FD] border border-blue-200/70 px-4 py-3.5">
+                <span class="text-sm font-extrabold text-[#0B1524]">الإجمالي</span>
+                <span class="text-base sm:text-lg font-black text-[#287CD8]">
+                  {{ detail.total | number:'1.0-2' }} ج.م
+                </span>
+              </div>
+            }
+          } @else {
+            <!-- Loading State inside Modal -->
+            <div class="space-y-3 py-4 animate-pulse">
+              <div class="h-12 bg-slate-100 rounded-2xl"></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="h-16 bg-slate-100 rounded-2xl"></div>
+                <div class="h-16 bg-slate-100 rounded-2xl"></div>
+              </div>
+              <div class="h-20 bg-slate-100 rounded-2xl"></div>
+            </div>
+          }
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/70">
+          <button
+            type="button"
+            (click)="closeDetails()"
+            class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#0B1524] border border-slate-200 text-sm font-bold transition-colors cursor-pointer"
+          >
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

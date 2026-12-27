@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../../features/cart/services/cart.service';
@@ -19,9 +19,18 @@ export class NavbarComponent implements OnInit, OnDestroy {
   isSearchOpen = signal(false);
   isStoreDropdownOpen = signal(false);
   isCategoriesDropdownOpen = signal(false);
+  isUserDropdownOpen = signal(false);
   isMobileStoreOpen = signal(false);
   isMobileCategoriesOpen = signal(false);
   searchQuery = signal('');
+
+  userPhotoUrl = computed<string | null>(() =>
+    this.authService.resolvePhotoUrl(this.authService.currentUser()?.photoURL)
+  );
+  userInitial = computed<string>(() => {
+    const name = (this.authService.displayName() || 'Z').trim();
+    return name.charAt(0).toUpperCase();
+  });
 
   private storeTimeout: any = null;
   private categoriesTimeout: any = null;
@@ -32,6 +41,39 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearDropdownTimeouts();
+    this.setBodyScrollLock(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isMobileMenuOpen()) {
+      this.closeMobileMenu();
+    }
+    if (this.isUserDropdownOpen()) {
+      this.closeUserDropdown();
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (!this.isUserDropdownOpen()) return;
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('[data-user-menu]')) {
+      this.closeUserDropdown();
+    }
+  }
+
+  toggleUserDropdown(event: Event): void {
+    event.stopPropagation();
+    this.isUserDropdownOpen.update((open) => !open);
+    if (this.isUserDropdownOpen()) {
+      this.isStoreDropdownOpen.set(false);
+      this.isCategoriesDropdownOpen.set(false);
+    }
+  }
+
+  closeUserDropdown(): void {
+    this.isUserDropdownOpen.set(false);
   }
 
   toggleMobileMenu(): void {
@@ -39,12 +81,20 @@ export class NavbarComponent implements OnInit, OnDestroy {
     if (this.isMobileMenuOpen()) {
       this.isSearchOpen.set(false);
     }
+    this.setBodyScrollLock(this.isMobileMenuOpen());
   }
 
   closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false);
     this.isMobileStoreOpen.set(false);
     this.isMobileCategoriesOpen.set(false);
+    this.setBodyScrollLock(false);
+  }
+
+  private setBodyScrollLock(locked: boolean): void {
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = locked ? 'hidden' : '';
+    }
   }
 
   toggleSearch(): void {
@@ -168,6 +218,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
+    this.closeUserDropdown();
     this.authService.logout();
     this.closeMobileMenu();
     this.router.navigate(['/home']);

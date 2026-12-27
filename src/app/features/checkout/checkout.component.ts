@@ -1,4 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, distinctUntilChanged, finalize, of, Subject, switchMap, timeout } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -26,7 +28,24 @@ export class CheckoutComponent implements OnInit {
 
   isSubmitting = signal<boolean>(false);
   orderSuccess = signal<boolean>(false);
-  successMessage = signal<string>('تم استلام طلبك بنجاح! سيتواصل معك فريق المبيعات قريباً.');
+  successMessage = signal('');
+  readonly methodLabels: Record<string, string> = {
+    'Credit Cards': 'بطاقات الائتمان',
+    'Debit Cards': 'بطاقات الخصم المباشر',
+    'Cash': 'الدفع النقدي',
+    'Online payment platforms': 'منصات الدفع الإلكتروني',
+  };
+  methods = signal<DropdownItem[]>([]);
+  loadingMethods = signal(false);
+
+  loadMethods(): void {
+    if (this.loadingMethods() || this.isSubmitting()) return;
+    this.loadingMethods.set(true);
+    this.orderService.paymentMethods().pipe(finalize(() => this.loadingMethods.set(false))).subscribe({
+      next: rows => this.methods.set(rows),
+      error: () => this.methods.set([]),
+    });
+  }
   errorMessage = signal<string | null>(null);
 
   items = this.cartService.items;
@@ -35,10 +54,11 @@ export class CheckoutComponent implements OnInit {
   isCartLoading = this.cartService.isLoading;
 
   checkoutForm = this.fb.nonNullable.group({
-    phone: ['', [Validators.required, Validators.minLength(8)]],
-    clientMobile2: [''],
+    clientPhone: ['', Validators.required],
+    paymentMethodId: [0, Validators.min(1)],
+    deliveryDate: ['', Validators.required],
     governmentId: [0, [Validators.required, Validators.min(1)]],
-    cityId: [0, [Validators.required, Validators.min(1)]],
+    cityId: [{ value: 0, disabled: true }, [Validators.required, Validators.min(1)]],
     address: ['', [Validators.required]],
     notes: [''],
   });
@@ -49,27 +69,126 @@ export class CheckoutComponent implements OnInit {
       this.governments.set(list);
     });
 
-    const userMobile = this.authService.currentUser()?.mobile;
-    if (userMobile && /^\d{8,}$/.test(userMobile)) {
-      this.checkoutForm.patchValue({ phone: userMobile });
-    }
+    this.loadPhones();
+    this.loadMethods();
   }
 
-  onGovernmentChange(govIdValue: number): void {
-    const govId = Number(govIdValue) || 0;
-    this.checkoutForm.patchValue({ governmentId: govId, cityId: 0 });
-    this.cities.set([]);
-    if (!govId) return;
+  phones = signal<string[]>([]);
+  loadingPhones = signal(false);
+  listError = signal('');
+  phoneError = signal('');
+  busy = signal(false);
+  sentTo = signal('');
+  otp = signal('');
+  pendingPhone = '';
+  newPhone = this.fb.nonNullable.control('', Validators.pattern(/^01[0125]\d{8}$/));
 
-    this.isLoadingCities.set(true);
-    this.authService.getCities(govId).subscribe((list) => {
-      this.cities.set(list);
-      this.isLoadingCities.set(false);
+  loadPhones(): void {
+    if (this.loadingPhones()) return;
+    this.loadingPhones.set(true);
+    this.listError.set('');
+    this.orderService.verifiedNumbers().pipe(finalize(() => this.loadingPhones.set(false))).subscribe({
+      next: phones => {
+        this.phones.set(phones);
+        const control = this.checkoutForm.controls.clientPhone;
+        const preferred = this.pendingPhone || control.value || this.authService.currentUser()?.mobile;
+        if (this.pendingPhone && !phones.includes(this.pendingPhone)) {
+          control.setValue('');
+          this.listError.set('لم يظهر الرقم الجديد في القائمة بعد. أعد تحميل الأرقام.');
+          return;
+        }
+        this.pendingPhone = '';
+        control.setValue(preferred && phones.includes(preferred) ? preferred : phones[0] || '');
+      },
+      error: err => this.listError.set(err.message),
     });
   }
 
+  openPhone(dialog: HTMLDialogElement): void {
+    this.sentTo.set('');
+    this.otp.set('');
+    this.newPhone.reset();
+    this.phoneError.set('');
+    dialog.showModal();
+  }
+
+  submitPhone(dialog: HTMLDialogElement): void {
+    if (this.busy()) return;
+    const checking = !!this.sentTo();
+    const phone = this.sentTo() || this.newPhone.value;
+    if (checking ? this.otp().length !== 6 : !phone || this.newPhone.invalid) {
+      this.phoneError.set(checking ? 'أدخل الرمز المكوّن من ٦ أرقام.' : 'أدخل رقم موبايل مصري صحيحًا.');
+      return;
+    }
+    this.phoneError.set('');
+    this.busy.set(true);
+    this.orderService.verifyPhone(phone, checking ? this.otp() : undefined)
+      .pipe(finalize(() => this.busy.set(false))).subscribe({
+        next: () => {
+          if (!checking) {
+            this.sentTo.set(phone);
+            setTimeout(() => dialog.querySelector<HTMLInputElement>('[autocomplete="one-time-code"]')?.focus());
+            return;
+          }
+          dialog.close();
+          this.pendingPhone = phone;
+          this.checkoutForm.controls.clientPhone.setValue('');
+          this.loadPhones();
+        },
+        error: err => this.phoneError.set(err.message),
+      });
+  }
+
+  updateOtp(input: HTMLInputElement): void {
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    this.otp.set(input.value);
+  }
+
+  private readonly cityRequests = new Subject<number>();
+  cityError = signal(false);
+  orderUncertain = this.orderService.orderUncertain;
+
+  constructor() {
+    const { governmentId, cityId } = this.checkoutForm.controls;
+    this.cityRequests.pipe(
+      switchMap(id => {
+        cityId.reset({ value: 0, disabled: true }, { emitEvent: false });
+        this.cities.set([]);
+        this.cityError.set(false);
+        if (!id) return of(null);
+
+        this.isLoadingCities.set(true);
+        return this.authService.getCities(id).pipe(
+          timeout(15000),
+          catchError(() => of([] as DropdownItem[])),
+          finalize(() => this.isLoadingCities.set(false)),
+        );
+      }),
+      takeUntilDestroyed(),
+    ).subscribe(list => {
+      if (!list) return;
+      this.cities.set(list);
+      this.cityError.set(!list.length);
+      if (list.length) cityId.enable({ emitEvent: false });
+    });
+
+    governmentId.valueChanges.pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe(id => this.cityRequests.next(id));
+  }
+
+  retryCities(): void {
+    if (this.cityError() && !this.isLoadingCities()) {
+      this.cityRequests.next(this.checkoutForm.controls.governmentId.value);
+    }
+  }
+
   onSubmitOrder(): void {
-    if (this.checkoutForm.invalid || this.isSubmitting() || this.items().length === 0) {
+    if (this.orderSuccess() || this.orderUncertain() || this.isCartLoading() ||
+        this.isLoadingCities() || this.checkoutForm.controls.cityId.disabled ||
+        !this.cities().some(city => city.id === this.checkoutForm.controls.cityId.value)) return;
+    if (this.loadingMethods() || !this.methods().some(m => m.id === this.checkoutForm.controls.paymentMethodId.value) ||
+        this.loadingPhones() || !this.phones().includes(this.checkoutForm.controls.clientPhone.value) ||
+        this.checkoutForm.invalid || this.isSubmitting() || this.items().length === 0) {
       this.checkoutForm.markAllAsTouched();
       return;
     }
@@ -78,30 +197,26 @@ export class CheckoutComponent implements OnInit {
     this.errorMessage.set(null);
 
     const raw = this.checkoutForm.getRawValue();
-    const primaryPhone = raw.phone.trim();
+
 
     this.orderService
       .createOrder({
         governmentId: Number(raw.governmentId),
         cityId: Number(raw.cityId),
-        phone: primaryPhone,
-        clientPhone: primaryPhone,
-        clientMobile1: primaryPhone,
-        clientMobile2: raw.clientMobile2.trim() || null,
+        clientPhone: raw.clientPhone,
+        deliveryDate: new Date(raw.deliveryDate).toISOString(),
         address: raw.address.trim(),
-        notes: raw.notes.trim() || null,
-      })
+        notes: raw.notes.trim(),
+      }, raw.paymentMethodId)
       .subscribe({
-        next: (res) => {
+        next: id => {
           this.isSubmitting.set(false);
           this.orderSuccess.set(true);
-          if (res?.message) {
-            this.successMessage.set(res.message);
-          }
+          this.successMessage.set('الطلب رقم ' + id + ' قيد الانتظار. تم تسجيل طريقة الدفع فقط، ولم يتم تأكيد التحصيل.');
         },
         error: (err: Error) => {
           this.isSubmitting.set(false);
-          this.errorMessage.set(err.message);
+          if (!this.orderUncertain()) this.errorMessage.set(err.message);
         },
       });
   }

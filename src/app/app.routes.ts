@@ -1,9 +1,14 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
-import { authGuard } from './core/guards/auth.guard';
+import { adminGuard, authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
+  {
+    path: 'admin',
+    canActivate: [authGuard, adminGuard],
+    loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent),
+  },
   {
     path: '',
     component: MainLayoutComponent,
@@ -57,6 +62,12 @@ export const routes: Routes = [
           import('./features/profile/profile.component').then((m) => m.ProfileComponent),
       },
       {
+        path: 'my-orders',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/my-orders/my-orders.component').then((m) => m.MyOrdersComponent),
+      },
+      {
         path: 'blog',
         loadComponent: () =>
           import('./features/blog/blog-list/blog-list.component').then((m) => m.BlogListComponent),
@@ -78,6 +89,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/programs/program-details/program-details.component').then(
             (m) => m.ProgramDetailsComponent
+          ),
+      },
+      {
+        path: 'demo-request',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/demo-request/demo-request.component').then(
+            (m) => m.DemoRequestComponent
           ),
       },
       {
