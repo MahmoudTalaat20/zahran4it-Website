@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
+<div class="min-h-screen bg-canvas font-cairo text-slate-800" dir="rtl">
 
 
   <!-- Main Section: اختر النظام المناسب لنشاطك -->
@@ -17,7 +17,7 @@
           <button
             type="button"
             (click)="selectedFilter.set(f.key)"
-            [class.bg-blue-600]="selectedFilter() === f.key"
+            [class.bg-action]="selectedFilter() === f.key"
             [class.text-white]="selectedFilter() === f.key"
             [class.shadow-sm]="selectedFilter() === f.key"
             [class.bg-white]="selectedFilter() !== f.key"
@@ -67,7 +67,7 @@
         <button
           type="button"
           (click)="loadPrograms()"
-          class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
+          class="inline-flex items-center gap-2 bg-primary hover:bg-action text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -155,7 +155,7 @@
                   <button
                     type="button"
                     (click)="onRequestDemo($event)"
-                    class="w-full text-center py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors shadow-xs hover:shadow-md cursor-pointer"
+                    class="w-full text-center py-2.5 px-3 rounded-xl bg-primary hover:bg-action text-white font-semibold text-xs transition-colors shadow-xs hover:shadow-md cursor-pointer"
                   >
                     اطلب نسخة تجريبية
                   </button>
@@ -169,7 +169,7 @@
     }
 
     <!-- Promotional QR Banner (المنيو الإلكتروني بتقنية QR من الصورة) -->
-    <div class="mt-14 bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 border border-blue-200/80 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+    <div class="mt-14 bg-gradient-to-r from-blue-50 via-tint to-canvas border border-blue-200/80 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
       <div class="flex items-center gap-4 text-right">
         <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-md shadow-blue-500/20">
           📱
@@ -187,7 +187,7 @@
         href="https://mnuhat.com"
         target="_blank"
         rel="noopener noreferrer"
-        class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all shrink-0 cursor-pointer"
+        class="bg-primary hover:bg-action text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all shrink-0 cursor-pointer"
       >
         mnuhat.com
       </a>

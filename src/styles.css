@@ -12,6 +12,32 @@
   --color-tint:    #EAF3FD;   /* أزرق فاتح جداً للخلفيات */
 }
 
+/* Shared storefront and dashboard palette */
+@theme static {
+  --color-action: #1964b6;
+  --color-canvas: #f5f8fc;
+  --color-divider: #e3ebf4;
+}
+
+@theme {
+  --color-blue-50: var(--color-tint);
+  --color-blue-100: #dce7f3;
+  --color-blue-200: #c5d7eb;
+  --color-blue-300: #acd0f7;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: var(--color-primary);
+  --color-blue-600: var(--color-action);
+  --color-blue-700: #1556a5;
+  --color-blue-800: #125399;
+  --color-blue-900: #102d53;
+  --color-slate-50: var(--color-canvas);
+  --color-slate-100: #f1f5fa;
+  --color-slate-200: var(--color-divider);
+  --color-slate-500: #5c718a;
+  --color-slate-600: #526985;
+  --color-slate-900: var(--color-navy);
+}
+
 @layer base {
   *,
   ::before,

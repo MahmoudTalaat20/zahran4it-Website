@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" [attr.dir]="isArabic() ? 'rtl' : 'ltr'">
+<div class="min-h-screen bg-canvas font-cairo text-slate-800" [attr.dir]="isArabic() ? 'rtl' : 'ltr'">
 
   <!-- Section Header: Dark Navy Banner -->
 
@@ -85,9 +85,9 @@
           <button
             type="button"
             (click)="toggleNewArrivalFilter()"
-            [class.bg-blue-600]="isNewArrivalOnly()"
+            [class.bg-action]="isNewArrivalOnly()"
             [class.text-white]="isNewArrivalOnly()"
-            [class.border-blue-600]="isNewArrivalOnly()"
+            [class.border-action]="isNewArrivalOnly()"
             [class.bg-white]="!isNewArrivalOnly()"
             [class.text-slate-700]="!isNewArrivalOnly()"
             [class.border-slate-200]="!isNewArrivalOnly()"
@@ -128,9 +128,9 @@
           <button
             type="button"
             (click)="selectCategory('الكل')"
-            [class.bg-blue-600]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
+            [class.bg-action]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
             [class.text-white]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
-            [class.border-blue-600]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
+            [class.border-action]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
             [class.shadow-sm]="selectedCategory() === 'الكل' || selectedCategory() === 'All'"
             [class.bg-slate-100]="selectedCategory() !== 'الكل' && selectedCategory() !== 'All'"
             [class.text-slate-600]="selectedCategory() !== 'الكل' && selectedCategory() !== 'All'"
@@ -155,9 +155,9 @@
             <button
               type="button"
               (click)="selectCategory(chip.name)"
-              [class.bg-blue-600]="selectedCategory() === chip.name"
+              [class.bg-action]="selectedCategory() === chip.name"
               [class.text-white]="selectedCategory() === chip.name"
-              [class.border-blue-600]="selectedCategory() === chip.name"
+              [class.border-action]="selectedCategory() === chip.name"
               [class.shadow-sm]="selectedCategory() === chip.name"
               [class.bg-slate-100]="selectedCategory() !== chip.name"
               [class.text-slate-600]="selectedCategory() !== chip.name"
@@ -260,7 +260,7 @@
         <button
           type="button"
           (click)="loadProducts()"
-          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-action text-white font-bold text-sm shadow-md transition-all cursor-pointer"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -355,10 +355,10 @@
                   <button
                     type="button"
                     (click)="goToPage(page)"
-                    [class.bg-blue-600]="currentPage() === page"
+                    [class.bg-action]="currentPage() === page"
                     [class.text-white]="currentPage() === page"
                     [class.font-black]="currentPage() === page"
-                    [class.border-blue-600]="currentPage() === page"
+                    [class.border-action]="currentPage() === page"
                     [class.shadow-sm]="currentPage() === page"
                     [class.bg-white]="currentPage() !== page"
                     [class.text-slate-700]="currentPage() !== page"
@@ -610,7 +610,7 @@
                     <span class="text-slate-400 text-[11px] font-medium mb-1">
                       {{ isArabic() ? 'الماركة / الشركة' : 'Brand' }}
                     </span>
-                    <span class="font-bold text-[#0F1115] text-sm">
+                    <span class="font-bold text-navy text-sm">
                       {{ getProductBrand(prod) || (isArabic() ? 'غير محدد' : 'N/A') }}
                     </span>
                   </div>
@@ -620,7 +620,7 @@
                     <span class="text-slate-400 text-[11px] font-medium mb-1">
                       {{ isArabic() ? 'الموديل' : 'Model' }}
                     </span>
-                    <span class="font-bold text-[#0F1115] text-sm">
+                    <span class="font-bold text-navy text-sm">
                       {{ prod.modelName || (isArabic() ? 'غير محدد' : 'N/A') }}
                     </span>
                   </div>
@@ -630,7 +630,7 @@
                     <span class="text-slate-400 text-[11px] font-medium mb-1">
                       {{ isArabic() ? 'بلد المنشأ' : 'Country of Origin' }}
                     </span>
-                    <span class="font-bold text-[#0F1115] text-sm">
+                    <span class="font-bold text-navy text-sm">
                       {{ getProductCountry(prod) || (isArabic() ? 'غير محدد' : 'N/A') }}
                     </span>
                   </div>
@@ -640,7 +640,7 @@
                     <span class="text-slate-400 text-[11px] font-medium mb-1">
                       {{ isArabic() ? 'التصنيف' : 'Category' }}
                     </span>
-                    <span class="font-bold text-[#0F1115] text-sm">
+                    <span class="font-bold text-navy text-sm">
                       {{ getProductCategory(prod) || (isArabic() ? 'غير محدد' : 'N/A') }}
                     </span>
                   </div>
@@ -685,7 +685,7 @@
 
                   <!-- Interactive Rate Box -->
                   @if (authService.isAuthenticated()) {
-                    <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/70 space-y-3">
+                    <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70 space-y-3">
                       <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-bold text-[#0B1524]">
                           {{ currentUserRating()
@@ -780,7 +780,7 @@
                   } @else {
                     <div class="space-y-2 max-h-48 overflow-y-auto pe-1">
                       @for (item of productRatings(); track item.id) {
-                        <div class="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200/60 flex items-center justify-between gap-3">
+                        <div class="p-2.5 rounded-xl bg-canvas border border-slate-200/60 flex items-center justify-between gap-3">
                           <div class="flex items-center gap-2.5 min-w-0">
                             <span class="w-8 h-8 rounded-lg bg-[#EAF3FD] text-[#287CD8] font-black text-xs flex items-center justify-center shrink-0">
                               {{ (item.fullName || 'U').charAt(0) }}

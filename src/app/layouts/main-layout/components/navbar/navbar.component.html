@@ -1,6 +1,6 @@
-<header class="sticky top-0 z-50 w-full bg-[#111827]/95 backdrop-blur-md border-b border-slate-800/80 transition-all duration-300">
+<header class="sticky top-0 z-50 w-full bg-navy/95 backdrop-blur-md border-b border-slate-800/80 transition-all duration-300">
   <!-- Top Contact / Utility Bar (Responsive for Mobile, Tablet & Desktop) -->
-  <div class="bg-[#0B0F19] text-[11px] sm:text-xs text-slate-400 border-b border-slate-800/60 py-1.5 sm:py-2">
+  <div class="bg-navy text-[11px] sm:text-xs text-slate-400 border-b border-slate-800/60 py-1.5 sm:py-2">
     <div class="container mx-auto px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2">
       <!-- Contact Info: Hotline & Email -->
       <div class="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-3 sm:gap-6">
@@ -67,7 +67,7 @@
             rel="noopener noreferrer"
             aria-label="تيك توك"
             title="تيك توك"
-            class="w-6 h-6 rounded-md bg-slate-800/80 text-slate-300 hover:bg-white hover:text-[#0B0F19] flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5"
+            class="w-6 h-6 rounded-md bg-slate-800/80 text-slate-300 hover:bg-white hover:text-navy flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5"
           >
             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
@@ -168,7 +168,7 @@
               (mouseenter)="openCategoriesDropdown()"
               (mouseleave)="closeCategoriesDropdown()"
             >
-              <div class="w-64 bg-[#111827] border border-slate-700/80 rounded-2xl shadow-2xl p-2 backdrop-blur-xl">
+              <div class="w-64 bg-navy border border-slate-700/80 rounded-2xl shadow-2xl p-2 backdrop-blur-xl">
                 <div class="px-3 py-2 text-xs font-bold text-slate-400 border-b border-slate-800 mb-1">
                   أقسام وتصنيفات المنتجات
                 </div>
@@ -268,7 +268,7 @@
               (mouseenter)="openStoreDropdown()"
               (mouseleave)="closeStoreDropdown()"
             >
-              <div class="w-52 bg-[#111827] border border-slate-700/80 rounded-2xl shadow-2xl p-2 backdrop-blur-xl">
+              <div class="w-52 bg-navy border border-slate-700/80 rounded-2xl shadow-2xl p-2 backdrop-blur-xl">
                 <a 
                   routerLink="/products" 
                   (click)="closeStoreDropdown(0)"
@@ -378,7 +378,7 @@
           <span
             [class.scale-125]="cartService.badgePulse()"
             [class.bg-emerald-500]="cartService.badgePulse()"
-            class="absolute -top-1.5 -start-1.5 bg-blue-600 text-white text-[11px] font-bold min-w-5 h-5 px-1 rounded-full flex items-center justify-center border-2 border-[#111827] transition-all duration-300"
+            class="absolute -top-1.5 -start-1.5 bg-blue-600 text-white text-[11px] font-bold min-w-5 h-5 px-1 rounded-full flex items-center justify-center border-2 border-navy transition-all duration-300"
           >
             {{ cartService.totalCount() }}
           </span>
@@ -589,15 +589,15 @@
   <div class="xl:hidden fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="القائمة الرئيسية" dir="rtl">
     <!-- Backdrop Overlay -->
     <div
-      class="mobile-drawer-backdrop fixed inset-0 bg-[#0B0F19]/70 backdrop-blur-xs"
+      class="mobile-drawer-backdrop fixed inset-0 bg-navy/70 backdrop-blur-xs"
       (click)="closeMobileMenu()"
       aria-hidden="true"
     ></div>
 
     <!-- Side Panel (Slides in from right in RTL) -->
-    <aside class="mobile-drawer-panel fixed top-0 right-0 bottom-0 w-[86%] max-w-sm bg-[#111827] border-l border-slate-800/90 shadow-2xl flex flex-col">
+    <aside class="mobile-drawer-panel fixed top-0 right-0 bottom-0 w-[86%] max-w-sm bg-navy border-l border-slate-800/90 shadow-2xl flex flex-col">
       <!-- Drawer Header: Logo + Close Button -->
-      <div class="flex items-center justify-between px-4 py-4 bg-[#0B0F19] border-b border-slate-800/80 shrink-0">
+      <div class="flex items-center justify-between px-4 py-4 bg-navy border-b border-slate-800/80 shrink-0">
         <a routerLink="/home" (click)="closeMobileMenu()" class="flex items-center gap-2.5">
           <img src="/logo.png" alt="شعار شركة زهران ZITS" class="h-9 w-auto object-contain" />
           <div class="flex flex-col leading-none">
@@ -839,7 +839,7 @@
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
               </a>
-              <a href="https://www.tiktok.com/@zahran4itsolutions?_t=8qOyeNUzVAI&_r=1" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" title="تيك توك" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-white hover:text-[#0B0F19] flex items-center justify-center transition-colors">
+              <a href="https://www.tiktok.com/@zahran4itsolutions?_t=8qOyeNUzVAI&_r=1" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" title="تيك توك" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-white hover:text-navy flex items-center justify-center transition-colors">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
                 </svg>

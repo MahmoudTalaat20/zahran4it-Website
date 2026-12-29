@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
+<div class="min-h-screen bg-canvas font-cairo text-slate-800" dir="rtl">
 
 
 
@@ -117,26 +117,26 @@
       </h3>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-        <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/70">
+        <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
           <span class="block text-[11px] font-semibold text-slate-400 mb-1">الاسم بالكامل</span>
           <span class="font-bold text-[#0B1524]">{{ authService.displayName() }}</span>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/70">
+        <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
           <span class="block text-[11px] font-semibold text-slate-400 mb-1">اسم المستخدم</span>
           <span class="font-bold text-[#0B1524]" dir="ltr">
             {{ authService.currentUser()?.username || '—' }}
           </span>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/70">
+        <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
           <span class="block text-[11px] font-semibold text-slate-400 mb-1">البريد الإلكتروني</span>
           <span class="font-bold text-[#0B1524]" dir="ltr">
             {{ authService.currentUser()?.email || '—' }}
           </span>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/70">
+        <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
           <span class="block text-[11px] font-semibold text-slate-400 mb-1">رقم الهاتف</span>
           <span class="font-bold text-[#0B1524]" dir="ltr">
             {{ authService.currentUser()?.mobile || '—' }}

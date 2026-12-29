@@ -25,13 +25,13 @@
 
 /* Product Description Container */
 .product-description {
-  color: #0F1115;
+  color: var(--color-navy);
   line-height: 1.8;
   font-family: 'Cairo', sans-serif;
   font-size: 0.95rem;
 
   * {
-    color: #0F1115 !important;
+    color: var(--color-navy) !important;
     background-color: transparent !important;
     line-height: 1.8 !important;
     font-family: 'Cairo', sans-serif !important;
@@ -39,7 +39,7 @@
 
   p {
     margin-bottom: 0.75rem;
-    color: #0F1115;
+    color: var(--color-navy);
     line-height: 1.8;
 
     &:last-child {
@@ -54,7 +54,7 @@
 
   strong, b {
     font-weight: 700;
-    color: #0F1115;
+    color: var(--color-navy);
   }
 
   ul, ol {
@@ -83,12 +83,12 @@
 
     td, th {
       padding: 0.5rem 0.75rem;
-      border: 1px solid #e2e8f0;
-      color: #0F1115;
+      border: 1px solid var(--color-divider);
+      color: var(--color-navy);
     }
 
     th {
-      background-color: #f8fafc !important;
+      background-color: var(--color-canvas) !important;
       font-weight: 700;
     }
   }

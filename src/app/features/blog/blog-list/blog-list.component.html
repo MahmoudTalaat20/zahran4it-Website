@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#F8FAFC] font-cairo text-slate-800" dir="rtl">
+<div class="min-h-screen bg-canvas font-cairo text-slate-800" dir="rtl">
 
   <!-- Header Banner (مطابق للتصميم باللون الكحلي الغامق) -->
 
@@ -39,7 +39,7 @@
         <button
           type="button"
           (click)="loadArticles()"
-          class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
+          class="inline-flex items-center gap-2 bg-primary hover:bg-action text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -165,7 +165,7 @@
                 <div class="pt-2">
                   <a
                     [routerLink]="['/blog', featured.id]"
-                    class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
+                    class="inline-block bg-primary hover:bg-action text-white font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer"
                   >
                     اقرأ المقال
                   </a>
@@ -286,7 +286,7 @@
                 <button
                   type="button"
                   (click)="goToPage(page)"
-                  [class.bg-blue-600]="currentPage() === page"
+                  [class.bg-action]="currentPage() === page"
                   [class.text-white]="currentPage() === page"
                   [class.font-bold]="currentPage() === page"
                   [class.shadow-xs]="currentPage() === page"
