@@ -23,6 +23,33 @@ describe('Home API', () => {
       content: TestBed.inject(HomeContentService),
     };
   }
+  it('uses result slides when the settings image fails and skips null URLs', () => {
+    const { fixture, http, request, el } = setup();
+    request('GetHomeSettings').flush({ lpImagePath: '/HomeSettings/unavailable.png' });
+    request('GetAllCurrentServices').flush({ result: [] });
+    fixture.detectChanges();
+    el.querySelector('figure img')!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    request('GetLandSectionPhotos').flush({
+      result: [
+        { photoUrl: '/LandSectionPhotos/first.png' },
+        { photoUrl: null },
+        { photoUrl: '/LandSectionPhotos/last.png' },
+      ],
+    });
+    fixture.detectChanges();
+    const src = () => el.querySelector('figure img')?.getAttribute('src');
+    expect(src()).toContain('/LandSectionPhotos/first.png');
+    const next = el.querySelector<HTMLButtonElement>('figcaption button:last-child')!;
+    next.click();
+    fixture.detectChanges();
+    expect(src()).toContain('/LandSectionPhotos/last.png');
+    next.click();
+    fixture.detectChanges();
+    expect(src()).toContain('/LandSectionPhotos/first.png');
+    http.verify();
+  });
+
   it('renders the three response formats and skips missing photos', () => {
     const { fixture, http, request, el, content } = setup();
     request('GetHomeSettings').flush({

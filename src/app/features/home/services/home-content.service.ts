@@ -84,8 +84,11 @@ export class HomeContentService {
       );
   }
   photos() {
-    return this.read<{ items: LandingPhoto[] }>('GetLandSectionPhotos').pipe(
-      map((r) => (Array.isArray(r?.items) ? r.items : [])),
+    return this.read<{ result?: LandingPhoto[]; items?: LandingPhoto[] }>('GetLandSectionPhotos').pipe(
+      map((r) => {
+        if (Array.isArray(r?.result)) return r.result;
+        return Array.isArray(r?.items) ? r.items : [];
+      }),
     );
   }
   services() {
