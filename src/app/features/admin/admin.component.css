@@ -677,3 +677,9 @@ dialog.decision {
   main { padding: 0; }
   .order-view section, .line { break-inside: avoid; }
 }
+
+@media (max-width: 1020px) {
+  nav { flex-wrap: wrap; flex-basis: 100%; }
+  nav button { flex: 1 1 140px; }
+  nav svg { flex-shrink: 0; }
+}

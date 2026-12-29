@@ -13,6 +13,11 @@ export const routes: Routes = [
         canActivate: [authGuard, adminGuard],
         loadComponent: () => import('./features/admin/demo-requests.component').then(m => m.DemoRequestsComponent),
       },
+      {
+        path: 'contact-messages',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/admin/contact-messages.component').then(m => m.ContactMessagesComponent),
+      },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],
     canActivate: [authGuard, adminGuard],

@@ -1,0 +1,99 @@
+<header>
+  <div>
+    <small>إدارة المتجر</small>
+    <h1>رسائل تواصل معنا</h1>
+  </div>
+  <button (click)="load(page())" [disabled]="loading()">↻ تحديث البيانات</button>
+</header>
+<form (submit)="$event.preventDefault(); load(1, term.value)">
+  <input
+    #term
+    type="search"
+    aria-label="البحث في الرسائل"
+    placeholder="ابحث في الرسائل"
+    [disabled]="loading()"
+  />
+  @if (query) {
+    <button type="button" (click)="term.value = ''; load(1, '')" [disabled]="loading()">مسح</button>
+  }
+  <button class="primary" [disabled]="loading()">بحث</button>
+</form>
+<header>
+  <h2>{{ query ? 'نتائج البحث' : 'الرسائل الواردة' }}</h2>
+  @if (!loading() && total() !== null) {
+    <small>الإجمالي {{ total() }}</small>
+  }
+</header>
+@if (loading()) {
+  <p role="status">جارٍ تحميل الرسائل…</p>
+} @else if (error()) {
+  <p role="alert">تعذّر تحميل الرسائل. <button (click)="load(page())">إعادة المحاولة</button></p>
+} @else {
+  <div class="columns">
+    <span>الرقم</span><span>المرسل</span><span>الهاتف</span><span>الرسالة</span><span>الإجراء</span>
+  </div>
+  @for (row of rows(); track row.id) {
+    <article>
+      <bdi>#{{ row.id }}</bdi>
+      <div>
+        <strong>{{ row.name || 'بدون اسم' }}</strong
+        ><small
+          ><bdi>{{ row.email || '—' }}</bdi></small
+        >
+      </div>
+      <bdi>{{ row.phone || '—' }}</bdi>
+      <span class="preview">{{ row.message || '—' }}</span>
+      <button (click)="open(row.id, panel)" [attr.aria-label]="'عرض الرسالة رقم ' + row.id">
+        عرض الرسالة ←
+      </button>
+    </article>
+  } @empty {
+    <p role="status">{{ query ? 'لا توجد رسائل مطابقة.' : 'لا توجد رسائل في هذه الصفحة.' }}</p>
+  }
+  <footer>
+    <button [disabled]="page() === 1" (click)="load(page() - 1)">السابق</button>صفحة {{ page()
+    }}<button [disabled]="!more()" (click)="load(page() + 1)">التالي</button>
+  </footer>
+}
+<dialog #panel aria-labelledby="contact-title">
+  <header>
+    <h2 id="contact-title">
+      تفاصيل الرسالة
+      @if (selected(); as msg) {
+        <bdi>#{{ msg.id }}</bdi>
+      }
+    </h2>
+    <button aria-label="إغلاق" (click)="panel.close()">×</button>
+  </header>
+  @if (reading()) {
+    <p role="status">جارٍ تحميل الرسالة…</p>
+  } @else if (detailError()) {
+    <p role="alert">تعذّر التحقق من تفاصيل الرسالة. أغلق النافذة وحاول مرة أخرى.</p>
+  } @else if (selected(); as msg) {
+    <dl>
+      <dt>المرسل</dt>
+      <dd>{{ msg.name || 'بدون اسم' }}</dd>
+      <dt>الهاتف</dt>
+      <dd>
+        <bdi>{{ msg.phone || '—' }}</bdi>
+      </dd>
+      <dt>البريد الإلكتروني</dt>
+      <dd>
+        <bdi>{{ msg.email || '—' }}</bdi>
+      </dd>
+    </dl>
+    <h3>نص الرسالة</h3>
+    <div class="message" dir="auto">{{ msg.message || 'لا يوجد نص للرسالة.' }}</div>
+    <footer>
+      @if (phone(msg.phone); as number) {
+        <a [href]="'tel:' + number">اتصال</a>
+      }
+      @if (whatsapp(msg.phone); as wa) {
+        <a [href]="'https://wa.me/' + wa" target="_blank" rel="noopener noreferrer">واتساب</a>
+      }
+      @if (mail(msg.email); as href) {
+        <a class="primary" [href]="href">رد بالبريد الإلكتروني</a>
+      }
+    </footer>
+  }
+</dialog>

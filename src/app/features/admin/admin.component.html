@@ -6,19 +6,23 @@
         <div>زهران <bdi>ZITS</bdi><small>للبرمجيات والأنظمة المتقدمة</small></div>
       </a>
       <nav aria-label="لوحة الإدارة">
-        <button [class.active]="!demos() && home() && detailId() === null" (click)="navigate(true)">
+        <button [class.active]="!section() && home() && detailId() === null" (click)="navigate(true)">
           <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
           الرئيسية
         </button>
-        <button [class.active]="!demos() && (!home() || detailId() !== null)" (click)="navigate(false)">
+        <button [class.active]="!section() && (!home() || detailId() !== null)" (click)="navigate(false)">
           <svg viewBox="0 0 24 24"><path d="M5 5h14v16H5zM9 3h6v4H9zM9 11h6M9 15h6" /></svg> الطلبات
           @if (counts()[3]) {
             <b>{{ counts()[3] }}</b>
           }
         </button>
-        <button routerLink="/admin/demo-requests" [class.active]="demos()">
+        <button routerLink="/admin/demo-requests" [class.active]="section() === 'demo-requests'">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M10 8l5 3-5 3z"/></svg>
           طلبات النسخ التجريبية
+        </button>
+        <button routerLink="/admin/contact-messages" [class.active]="section() === 'contact-messages'">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+          رسائل التواصل
         </button>
       </nav>
       <a class="site" routerLink="/home"><svg viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M14 4h6v6M20 4l-10 10"/></svg>عرض الموقع</a>
@@ -26,8 +30,8 @@
     </aside>
     <main>
       <router-outlet />
-      @if (demos()) {
-        <!-- The child route owns the demo request list. -->
+      @if (section()) {
+        <!-- The child route renders this section. -->
       } @else if (detailId() !== null) {
         <header class="order-heading">
           <div><small>إدارة المتجر / الطلبات</small><h1>تفاصيل الطلب</h1></div>

@@ -3,6 +3,7 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
 export const serverRoutes: ServerRoute[] = [
   { path: 'admin/orders/:id', renderMode: RenderMode.Client },
   { path: 'admin/demo-requests', renderMode: RenderMode.Client },
+  { path: 'admin/contact-messages', renderMode: RenderMode.Client },
   { path: 'admin', renderMode: RenderMode.Client },
   // Parameterised routes cannot be prerendered without getPrerenderParams — use SSR instead
   { path: 'products/:id', renderMode: RenderMode.Server },

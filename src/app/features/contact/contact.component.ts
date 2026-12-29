@@ -1,12 +1,11 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { ContactService } from './services/contact.service';
 import { finalize } from 'rxjs/operators';
 
 import { WorkingHoursService, groupWorkingHours } from './services/working-hours.service';
 import { WorkingHourGroup } from './models/working-hour.model';
-import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-contact',
@@ -17,7 +16,7 @@ import { environment } from '../../../environments/environment';
 })
 export class ContactComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly http = inject(HttpClient);
+  private readonly contact = inject(ContactService);
   private readonly workingHoursService = inject(WorkingHoursService);
 
   // ── Language (ar is default for this project) ──────────────────────────────
@@ -37,7 +36,7 @@ export class ContactComponent implements OnInit {
   hoursGroups  = signal<WorkingHourGroup[]>([]);
 
   // ── Contact form ───────────────────────────────────────────────────────────
-  form = this.fb.group({
+  form = this.fb.nonNullable.group({
     name:    ['', [Validators.required, Validators.minLength(2)]],
     phone:   ['', [Validators.required, Validators.pattern(/^01[0-9]{9}$/)]],
     email:   ['', [Validators.required, Validators.email]],
@@ -82,17 +81,17 @@ export class ContactComponent implements OnInit {
 
   // ── Form submit ────────────────────────────────────────────────────────────
   onSubmit(): void {
-    this.form.markAllAsTouched();
-    if (this.form.invalid || this.submitting()) return;
-
-    this.submitting.set(true);
+    if (this.submitting()) return;
     this.submitted.set(false);
     this.submitError.set(false);
+    for (const control of Object.values(this.form.controls)) {
+      control.setValue(control.value.trim());
+    }
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
 
-    const payload = this.form.value;
-
-    this.http
-      .post(`${environment.apiBase}/api/Contact`, payload)
+    this.submitting.set(true);
+    this.contact.send(this.form.getRawValue())
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => {
@@ -101,7 +100,11 @@ export class ContactComponent implements OnInit {
         },
         error: (err) => {
           this.submitError.set(true);
-          this.submitErrMsg.set(err?.error?.message ?? 'حدث خطأ أثناء الإرسال، حاول مرة أخرى.');
+          const uncertain = err?.name === 'TimeoutError' || err?.status === 0 || err?.status >= 500;
+          const message = err?.error?.message;
+          this.submitErrMsg.set(uncertain
+            ? 'تعذّر تأكيد وصول الرسالة. احتفظنا بالنص، تحقّق قبل إعادة الإرسال.'
+            : typeof message === 'string' && message.trim() ? message : 'تعذّر إرسال الرسالة. راجع البيانات.');
         },
       });
   }

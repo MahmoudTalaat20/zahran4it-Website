@@ -39,7 +39,7 @@ export class AdminComponent {
   failed = signal('');
   skipped = signal(0);
   home = signal(true);
-  demos = signal(false);
+  section = signal<string | null>(null);
   filter = signal(0);
   page = signal(1);
   query = '';
@@ -70,9 +70,10 @@ export class AdminComponent {
 
   private syncPage() {
     const child = this.route.snapshot.firstChild;
-    const demos = child?.routeConfig?.path === 'demo-requests';
-    const raw = demos ? 'demo-requests' : child?.paramMap.get('id') ?? null;
-    this.demos.set(demos);
+    const path = child?.routeConfig?.path;
+    const section = path === 'demo-requests' || path === 'contact-messages' ? path : null;
+    const raw = section ?? child?.paramMap.get('id') ?? null;
+    this.section.set(section);
     if (this.activePath === raw) return;
     const initial = this.activePath === undefined;
     this.activePath = raw;
@@ -83,7 +84,7 @@ export class AdminComponent {
     this.warning.set('');
     this.notice.set('');
     this.detailLoading.set(false);
-    if (demos) {
+    if (section) {
       this.detailId.set(null);
       return;
     }
@@ -138,7 +139,7 @@ export class AdminComponent {
     this.home.set(home);
     this.filter.set(status);
     this.query = '';
-    if (this.demos() || this.detailId() !== null) {
+    if (this.section() || this.detailId() !== null) {
       this.page.set(1);
       void this.router.navigateByUrl('/admin');
       return;
