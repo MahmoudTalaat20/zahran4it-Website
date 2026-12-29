@@ -22,6 +22,21 @@ export class ContactMessagesComponent {
   query = '';
   private version = 0;
 
+  copyNotice = signal('');
+  private copyVersion = 0;
+
+  async copy(value: string, label: string) {
+    const attempt = ++this.copyVersion;
+    this.copyNotice.set('');
+    try {
+      await navigator.clipboard.writeText(value);
+      if (attempt === this.copyVersion) this.copyNotice.set('تم نسخ ' + label);
+    } catch {
+      if (attempt === this.copyVersion)
+        this.copyNotice.set('تعذّر النسخ. حدّد ' + label + ' وانسخه يدويًا.');
+    }
+  }
+
   ngOnInit() {
     void this.load(1);
   }
@@ -47,6 +62,8 @@ export class ContactMessagesComponent {
 
   async open(id: number, panel: HTMLDialogElement) {
     const version = ++this.version;
+    ++this.copyVersion;
+    this.copyNotice.set('');
     this.selected.set(null);
     this.reading.set(true);
     this.detailError.set(false);

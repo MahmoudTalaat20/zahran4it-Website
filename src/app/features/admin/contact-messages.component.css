@@ -80,12 +80,14 @@ input {
 article,
 .columns {
   display: grid;
-  grid-template-columns: 0.55fr 1.45fr 1fr 2fr 145px;
+  grid-template-columns: minmax(78px, 0.6fr) minmax(0, 1.5fr) minmax(135px, 1fr) minmax(0, 2fr) 150px;
   align-items: center;
-  gap: 16px;
+  gap: clamp(18px, 2vw, 36px);
   overflow-wrap: anywhere;
 }
 .columns {
+  border-inline: 1px solid transparent;
+  border-inline-start-width: 4px;
   padding: 12px 22px;
   font-weight: 700;
 }
@@ -93,7 +95,7 @@ article {
   margin-bottom: 12px;
   border-inline-start: 4px solid var(--blue);
 }
-article > bdi:first-child {
+article > span:first-child {
   color: var(--blue);
   font-weight: 800;
 }
@@ -142,6 +144,92 @@ dl {
   white-space: pre-wrap;
   text-align: start;
   padding-block: 12px;
+}
+
+.columns span:last-child {
+  text-align: center;
+}
+article > * {
+  min-width: 0;
+}
+article button,
+dialog button,
+dialog a,
+dialog h2,
+dd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+dialog h2 svg {
+  color: var(--blue);
+  width: 26px;
+  height: 26px;
+}
+dialog h2 bdi {
+  color: var(--blue);
+  font-size: 16px;
+}
+dialog button {
+  padding: 9px;
+}
+dl {
+  align-items: center;
+  margin-bottom: 0;
+}
+dd {
+  justify-content: space-between;
+  min-width: 0;
+  font-weight: 600;
+}
+dd bdi {
+  user-select: all;
+  min-width: 0;
+}
+.notice {
+  color: var(--blue);
+  font-size: 14px;
+}
+h3 {
+  margin-top: 18px;
+}
+.message {
+  line-height: 1.9;
+  user-select: text;
+}
+dialog footer {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 10px;
+}
+dialog a {
+  flex: auto;
+}
+@media (max-width: 540px) {
+  dialog {
+    padding: 16px;
+  }
+  dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  dt:not(:first-child) {
+    margin-top: 8px;
+  }
+  dialog h2 {
+    font-size: 17px;
+  }
 }
 @media (max-width: 1150px) {
   .columns {
