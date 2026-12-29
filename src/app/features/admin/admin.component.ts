@@ -6,7 +6,8 @@ import { firstValueFrom, timeout } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { OrderService } from '../checkout/services/order.service';
 import { parseDetails } from '../checkout/models/order-details';
-import { Action, AdminOrdersService, Order, Payment, amountOf, statusOf } from './admin-orders.service';
+import { AdminOrdersService, amountOf, statusOf } from './services/admin-orders.service';
+import { Action, Order, Payment } from './models/admin-order.model';
 
 @Component({
   selector: 'app-admin',

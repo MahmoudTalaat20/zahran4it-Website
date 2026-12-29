@@ -1,42 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
-import { OrderService } from '../checkout/services/order.service';
-import { AuthService } from '../../core/services/auth.service';
-import { OrderSummary } from '../checkout/models/order.model';
-
-export interface Order extends OrderSummary {
-  orderCode?: number;
-  orderStutusId?: number;
-  fullName?: string;
-  clientPhone?: string;
-  totalAmount?: number;
-  deliveryDate?: string;
-}
-export interface Payment {
-  id: number;
-  orderId: number;
-  amount: number;
-  paymentStatusId: number;
-  paymentMethodId: number;
-  paymentMethod_Ar?: string | null;
-  paymentMethod_En?: string | null;
-  status_Ar?: string | null;
-  status_En?: string | null;
-  fullName?: string | null;
-  paymentDate?: string | null;
-  transactionID?: string | null;
-}
-export type Action = 'AcceptOrder' | 'CancelOrder' | 'CompletePayment' | 'CompleteOrder';
-interface Page<T> {
-  items?: T[];
-  itemsCount?: number;
-  totalPages?: number;
-  result?: T[] | { items?: T[]; totalCount?: number };
-  totalCount?: number | { result: number };
-  success?: boolean;
-  isSuccess?: boolean;
-}
+import { OrderService } from '../../checkout/services/order.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { Action, Order, Payment, Page } from '../models/admin-order.model';
 export const statusOf = (o: Order) => o.orderStutusId ?? o.orderStatusId ?? o.statusId ?? 0;
 export const amountOf = (o: Order) => o.totalAmount ?? o.totalPrice ?? o.total;
 const validId = (n: number) => Number.isSafeInteger(n) && n > 0;

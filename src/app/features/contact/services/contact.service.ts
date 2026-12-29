@@ -3,15 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { map, timeout } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
-export interface ContactPayload {
-  name: string;
-  phone: string;
-  email: string;
-  message: string;
-}
-export interface ContactMessage extends ContactPayload {
-  id: number;
-}
+import { ContactMessage, ContactPayload } from '../models/contact.model';
 
 function record(v: unknown): Record<string, unknown> {
   return v && typeof v === 'object' ? (v as Record<string, unknown>) : {};

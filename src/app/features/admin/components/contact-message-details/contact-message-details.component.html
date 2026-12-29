@@ -1,0 +1,84 @@
+<header>
+  <div>
+    <small>إدارة المتجر</small>
+    <h1>
+      تفاصيل الرسالة
+      @if (id) {
+        <bdi>#{{ id }}</bdi>
+      }
+    </h1>
+  </div>
+  <a routerLink="..">العودة إلى الرسائل ←</a>
+</header>
+@if (reading()) {
+  <p role="status">جارٍ تحميل الرسالة…</p>
+} @else if (detailError()) {
+  <p role="alert">
+    تعذّر التحقق من
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7" /></svg> تفاصيل
+    الرسالة. <button (click)="reload()">إعادة المحاولة</button>
+  </p>
+} @else if (selected(); as msg) {
+  <div class="cards">
+    <section>
+      <h2>بيانات المرسل</h2>
+      <dl>
+        <dt>المرسل</dt>
+        <dd>{{ msg.name || 'بدون اسم' }}</dd>
+        <dt>الهاتف</dt>
+        <dd>
+          <bdi>{{ msg.phone || '—' }}</bdi>
+          @if (msg.phone) {
+            <button
+              aria-label="نسخ رقم الهاتف"
+              title="نسخ رقم الهاتف"
+              (click)="copy(msg.phone, 'رقم الهاتف')"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h12v12H9z M6 15H3V3h12v3" /></svg>
+            </button>
+          }
+        </dd>
+        <dt>البريد الإلكتروني</dt>
+        <dd>
+          <bdi>{{ msg.email || '—' }}</bdi>
+          @if (msg.email) {
+            <button
+              aria-label="نسخ البريد الإلكتروني"
+              title="نسخ البريد الإلكتروني"
+              (click)="copy(msg.email, 'البريد الإلكتروني')"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h12v12H9z M6 15H3V3h12v3" /></svg>
+            </button>
+          }
+        </dd>
+      </dl>
+      <div class="notice" role="status">{{ copyNotice() }}</div>
+    </section>
+    <section>
+      <h2>نص الرسالة</h2>
+      <div class="message" dir="auto">{{ msg.message || 'لا يوجد نص للرسالة.' }}</div>
+    </section>
+  </div>
+  <footer>
+    @if (phone(msg.phone); as number) {
+      <a [href]="'tel:' + number"
+        ><svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q5 18 3 6q0-3 1-3Z" /></svg
+        >اتصال</a
+      >
+    }
+    @if (whatsapp(msg.phone); as wa) {
+      <a [href]="'https://wa.me/' + wa" target="_blank" rel="noopener noreferrer"
+        ><svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 17a10 10 0 1 1 4 4l-6 1z M8 8q1 6 8 8l1-2-3-1-1 1-3-3 1-1-1-3z" /></svg
+        >واتساب</a
+      >
+    }
+    @if (mail(msg.email); as href) {
+      <a class="primary" [href]="href"
+        ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7" /></svg>رد
+        بالبريد الإلكتروني</a
+      >
+    }
+  </footer>
+}

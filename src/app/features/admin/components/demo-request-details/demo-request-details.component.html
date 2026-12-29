@@ -1,0 +1,76 @@
+<header>
+  <div>
+    <small>إدارة المتجر</small>
+    <h1>
+      تفاصيل طلب النسخة التجريبية
+      @if (id) {
+        <bdi>#{{ id }}</bdi>
+      }
+    </h1>
+  </div>
+  <a routerLink="..">العودة إلى الطلبات ←</a>
+</header>
+@if (checking()) {
+  <p role="status">جارٍ التحقق…</p>
+} @else if (selected(); as row) {
+  @if (notice()) {
+    <p role="status">{{ notice() }}</p>
+  }
+  <div class="cards">
+    <section>
+      <h2>بيانات العميل</h2>
+      <dl>
+        <dt>العميل</dt>
+        <dd>{{ row.name || '—' }}</dd>
+        <dt>رقم الهاتف</dt>
+        <dd>
+          <bdi>{{ row.phone || '—' }}</bdi>
+        </dd>
+        <dt>البريد الإلكتروني</dt>
+        <dd>
+          <bdi>{{ row.email || '—' }}</bdi>
+        </dd>
+      </dl>
+    </section>
+    <section>
+      <h2>بيانات الطلب</h2>
+      <dl>
+        <dt>الشركة</dt>
+        <dd>{{ row.companyName || '—' }}</dd>
+        <dt>النشاط</dt>
+        <dd>{{ row.activityType || '—' }}</dd>
+        <dt>الحالة</dt>
+        <dd>{{ list.filters[list.state(row)] }}</dd>
+      </dl>
+    </section>
+  </div>
+  <section>
+    @if (warning()) {
+      <p role="alert">{{ warning() }}</p>
+    }
+    @if (confirming()) {
+      <p>هل تواصلت بالفعل مع العميل وتريد إنهاء متابعة الطلب؟</p>
+      <footer>
+        <button [disabled]="saving()" (click)="confirming.set(false)">رجوع</button>
+        <button class="primary" [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'جارٍ التحقق…' : 'تأكيد التواصل' }}
+        </button>
+      </footer>
+    } @else {
+      <footer>
+        @if (phone(row.phone); as number) {
+          <a [href]="'tel:' + number">اتصال</a>
+        }
+        @if (whatsapp(row.phone); as wa) {
+          <a [href]="'https://wa.me/' + wa" target="_blank" rel="noopener noreferrer">واتساب</a>
+        }
+        <button (click)="reload()">تحديث التفاصيل</button>
+        @if (canMark(row) && !warning()) {
+          <button class="primary" (click)="confirming.set(true)">تم التواصل</button>
+        }
+      </footer>
+    }
+  </section>
+} @else {
+  <p role="alert">{{ warning() }} <button (click)="reload()">إعادة المحاولة</button></p>
+}

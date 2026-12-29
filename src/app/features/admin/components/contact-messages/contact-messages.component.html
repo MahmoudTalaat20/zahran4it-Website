@@ -1,0 +1,63 @@
+<router-outlet (activate)="showingDetails.set(true)" (deactivate)="showingDetails.set(false)" />
+<div [hidden]="showingDetails()">
+  <header>
+    <div>
+      <small>إدارة المتجر</small>
+      <h1>رسائل تواصل معنا</h1>
+    </div>
+    <button (click)="load(page())" [disabled]="loading()">↻ تحديث البيانات</button>
+  </header>
+  <form (submit)="$event.preventDefault(); load(1, term.value)">
+    <input
+      #term
+      type="search"
+      aria-label="البحث في الرسائل"
+      placeholder="ابحث في الرسائل"
+      [disabled]="loading()"
+    />
+    @if (query) {
+      <button type="button" (click)="term.value = ''; load(1, '')" [disabled]="loading()">مسح</button>
+    }
+    <button class="primary" [disabled]="loading()">بحث</button>
+  </form>
+  <header>
+    <h2>{{ query ? 'نتائج البحث' : 'الرسائل الواردة' }}</h2>
+    @if (!loading() && total() !== null) {
+      <small>الإجمالي {{ total() }}</small>
+    }
+  </header>
+  @if (loading()) {
+    <p role="status">جارٍ تحميل الرسائل…</p>
+  } @else if (error()) {
+    <p role="alert">تعذّر تحميل الرسائل. <button (click)="load(page())">إعادة المحاولة</button></p>
+  } @else {
+    <div class="columns">
+      <span>الرقم</span><span>المرسل</span><span>الهاتف</span><span>الرسالة</span><span>الإجراء</span>
+    </div>
+    @for (row of rows(); track row.id) {
+      <article>
+        <span
+          ><bdi>#{{ row.id }}</bdi></span
+        >
+        <div>
+          <strong>{{ row.name || 'بدون اسم' }}</strong><small
+            ><bdi>{{ row.email || '—' }}</bdi></small
+          >
+        </div>
+        <span
+          ><bdi dir="ltr">{{ row.phone || '—' }}</bdi></span
+        >
+        <span class="preview">{{ row.message || '—' }}</span>
+        <button [routerLink]="[row.id]" [attr.aria-label]="'عرض الرسالة رقم ' + row.id">
+          عرض الرسالة ←
+        </button>
+      </article>
+    } @empty {
+      <p role="status">{{ query ? 'لا توجد رسائل مطابقة.' : 'لا توجد رسائل في هذه الصفحة.' }}</p>
+    }
+    <footer>
+      <button [disabled]="page() === 1" (click)="load(page() - 1)">السابق</button>صفحة {{ page()
+      }}<button [disabled]="!more()" (click)="load(page() + 1)">التالي</button>
+    </footer>
+  }
+</div>

@@ -1,0 +1,71 @@
+<router-outlet (activate)="showingDetails.set(true)" (deactivate)="showingDetails.set(false)" />
+<div [hidden]="showingDetails()">
+  <header>
+    <div>
+      <small>إدارة المتجر</small>
+      <h1>طلبات النسخ التجريبية</h1>
+    </div>
+    <button [disabled]="loading()" (click)="load(page())">↻ تحديث البيانات</button>
+  </header>
+  @if (notice()) {
+    <p role="status">{{ notice() }}</p>
+  }
+  <form (submit)="$event.preventDefault(); filter.set(0); load(1, term.value)">
+    <input
+      #term
+      type="search"
+      aria-label="بحث في الطلبات"
+      placeholder="ابحث في طلبات النسخ التجريبية"
+      [disabled]="loading()"
+    />
+    <button class="primary" [disabled]="loading()">بحث</button>
+  </form>
+  <div class="tabs">
+    <small>حالة الطلب في الصفحة الحالية</small>
+    @for (label of filters; track label) {
+      <button
+        [class.primary]="filter() === $index"
+        [attr.aria-pressed]="filter() === $index"
+        (click)="filter.set($index)"
+      >
+        {{ label }}
+      </button>
+    }
+  </div>
+  @if (loading()) {
+    <p role="status">جارٍ تحميل الطلبات…</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }} <button (click)="load(page())">إعادة المحاولة</button></p>
+  } @else {
+    <header>
+      <h2>قائمة الطلبات</h2>
+      @if (total() !== null) {
+        <small>إجمالي نتائج البحث {{ total() }}</small>
+      }
+    </header>
+    <div class="columns">
+      <span>رقم الطلب</span><span>العميل</span><span>الشركة</span><span>النشاط</span><span>الحالة</span
+      ><span>الإجراء</span>
+    </div>
+    @for (row of visible(); track row.id) {
+      <article [attr.data-state]="state(row)">
+        <bdi>#{{ row.id }}</bdi>
+        <div>
+          <strong>{{ row.name || 'غير متاح' }}</strong><small
+            ><bdi>{{ row.phone }}</bdi></small
+          >
+        </div>
+        <span>{{ row.companyName || '—' }}</span><span>{{ row.activityType || '—' }}</span>
+        <b>{{ filters[state(row)] }}</b>
+        <button [routerLink]="[row.id]">التفاصيل ←</button>
+      </article>
+    } @empty {
+      <p>لا توجد طلبات مطابقة في هذه الصفحة.</p>
+    }
+    <footer>
+      <button [disabled]="page() <= 1" (click)="load(page() - 1)">السابق</button>
+      صفحة {{ page() }}
+      <button [disabled]="!more()" (click)="load(page() + 1)">التالي</button>
+    </footer>
+  }
+</div>

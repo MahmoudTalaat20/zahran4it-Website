@@ -11,12 +11,22 @@ export const routes: Routes = [
       {
         path: 'demo-requests',
         canActivate: [authGuard, adminGuard],
-        loadComponent: () => import('./features/admin/demo-requests.component').then(m => m.DemoRequestsComponent),
+        loadComponent: () => import('./features/admin/components/demo-requests/demo-requests.component').then(m => m.DemoRequestsComponent),
+        children: [{
+          path: ':id',
+          canActivate: [authGuard, adminGuard],
+          loadComponent: () => import('./features/admin/components/demo-request-details/demo-request-details.component').then(m => m.DemoRequestDetailsComponent),
+        }],
       },
       {
         path: 'contact-messages',
         canActivate: [authGuard, adminGuard],
-        loadComponent: () => import('./features/admin/contact-messages.component').then(m => m.ContactMessagesComponent),
+        loadComponent: () => import('./features/admin/components/contact-messages/contact-messages.component').then(m => m.ContactMessagesComponent),
+        children: [{
+          path: ':id',
+          canActivate: [authGuard, adminGuard],
+          loadComponent: () => import('./features/admin/components/contact-message-details/contact-message-details.component').then(m => m.ContactMessageDetailsComponent),
+        }],
       },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],

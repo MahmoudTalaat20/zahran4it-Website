@@ -1,0 +1,6 @@
+footer {
+  justify-content: flex-start;
+}
+p[role='status'] {
+  color: #08765b;
+}

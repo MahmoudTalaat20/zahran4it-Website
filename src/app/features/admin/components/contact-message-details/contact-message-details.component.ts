@@ -1,26 +1,23 @@
 import { Component, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ContactMessage, ContactService } from '../contact/services/contact.service';
+import { ContactMessage } from '../../../contact/models/contact.model';
+import { ContactService } from '../../../contact/services/contact.service';
 
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ContactMessagesComponent } from '../contact-messages/contact-messages.component';
 @Component({
-  selector: 'app-contact-messages',
+  selector: 'app-contact-message-details',
   standalone: true,
-  templateUrl: './contact-messages.component.html',
-  styleUrl: './contact-messages.component.css',
+  imports: [RouterLink],
+  styleUrls: ['../details.css', './contact-message-details.component.css'],
+  templateUrl: './contact-message-details.component.html',
 })
-export class ContactMessagesComponent {
+export class ContactMessageDetailsComponent {
   private api = inject(ContactService);
-  rows = signal<ContactMessage[]>([]);
   selected = signal<ContactMessage | null>(null);
-  page = signal(1);
-  total = signal<number | null>(null);
-  more = signal(false);
-  loading = signal(false);
-  error = signal(false);
   reading = signal(false);
   detailError = signal(false);
-  query = '';
-  private version = 0;
 
   copyNotice = signal('');
   private copyVersion = 0;
@@ -37,38 +34,32 @@ export class ContactMessagesComponent {
     }
   }
 
-  ngOnInit() {
-    void this.load(1);
+  readonly list = inject(ContactMessagesComponent);
+  private version = 0;
+  id = 0;
+  constructor() {
+    inject(ActivatedRoute)
+      .paramMap.pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        const raw = params.get('id') ?? '';
+        this.id = /^[1-9]\d*$/.test(raw) && Number.isSafeInteger(+raw) ? +raw : 0;
+        void this.reload();
+      });
   }
-
-  async load(page: number, query = this.query) {
-    if (this.loading()) return;
-    this.query = query.trim();
-    this.page.set(page);
-    this.loading.set(true);
-    this.error.set(false);
-    try {
-      const result = await firstValueFrom(this.api.list(page, this.query));
-      this.rows.set(result.rows);
-      this.total.set(result.total);
-      this.more.set(result.more);
-    } catch {
-      this.error.set(true);
-      this.total.set(null);
-    } finally {
-      this.loading.set(false);
-    }
+  ngOnDestroy() {
+    ++this.version;
   }
-
-  async open(id: number, panel: HTMLDialogElement) {
+  async reload() {
+    const id = this.id;
     const version = ++this.version;
     ++this.copyVersion;
     this.copyNotice.set('');
     this.selected.set(null);
     this.reading.set(true);
     this.detailError.set(false);
-    if (!panel.open) panel.showModal();
+
     try {
+      if (!id) throw Error();
       const message = await firstValueFrom(this.api.detail(id));
       if (version === this.version) this.selected.set(message);
     } catch {

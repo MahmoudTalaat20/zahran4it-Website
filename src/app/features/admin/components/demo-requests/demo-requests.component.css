@@ -60,8 +60,7 @@ a:hover {
 }
 form,
 article,
-p,
-dialog {
+p {
   background: white;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -108,8 +107,7 @@ article {
 [data-state='3'] {
   --tone: #526985;
 }
-article button,
-dl {
+article button {
   background: var(--color-tint);
 }
 article > bdi {
@@ -127,29 +125,6 @@ b {
 footer {
   justify-content: center;
   margin-top: 22px;
-}
-dialog {
-  margin: auto;
-  width: min(94vw, 590px);
-  max-height: 90dvh;
-  color: var(--ink);
-  padding: 24px;
-  overflow-wrap: anywhere;
-}
-dialog::backdrop {
-  background: #07193280;
-  backdrop-filter: blur(4px);
-}
-dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px 20px;
-  padding: 18px;
-  border-radius: 14px;
-}
-dd {
-  font-weight: 700;
-  min-width: 0;
 }
 p {
   text-align: center;
