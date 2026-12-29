@@ -37,6 +37,8 @@
       <dl>
         <dt>الشركة</dt>
         <dd>{{ row.companyName || '—' }}</dd>
+        <dt>البرنامج</dt>
+        <dd><bdi>{{ row.programName || "غير محدد" }}</bdi></dd>
         <dt>النشاط</dt>
         <dd>{{ row.activityType || '—' }}</dd>
         <dt>الحالة</dt>
@@ -49,10 +51,20 @@
       <p role="alert">{{ warning() }}</p>
     }
     @if (confirming()) {
+      @if (options().length) {
+        <label>البرنامج المطلوب
+          <select class="rounded-xl border border-slate-200 p-2" [disabled]="saving()" (change)="programId.set(+$any($event.target).value)">
+            <option value="0" disabled [selected]="!programId()">اختر البرنامج</option>
+            @for (p of options(); track p.id) {
+              <option [value]="p.id" [selected]="p.id === programId()">{{ p.name_Ar || p.name_En }}</option>
+            }
+          </select>
+        </label>
+      }
       <p>هل تواصلت بالفعل مع العميل وتريد إنهاء متابعة الطلب؟</p>
       <footer>
         <button [disabled]="saving()" (click)="confirming.set(false)">رجوع</button>
-        <button class="primary" [disabled]="saving()" (click)="save()">
+        <button class="primary" [disabled]="saving() || !programId()" (click)="save()">
           {{ saving() ? 'جارٍ التحقق…' : 'تأكيد التواصل' }}
         </button>
       </footer>
@@ -66,7 +78,7 @@
         }
         <button (click)="reload()">تحديث التفاصيل</button>
         @if (canMark(row) && !warning()) {
-          <button class="primary" (click)="confirming.set(true)">تم التواصل</button>
+          <button class="primary" (click)="confirmContact(row)">تم التواصل</button>
         }
       </footer>
     }

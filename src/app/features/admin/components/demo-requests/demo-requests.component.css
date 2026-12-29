@@ -85,7 +85,7 @@ input {
 .columns,
 article {
   display: grid;
-  grid-template-columns: 0.8fr 1.3fr 1.2fr 1fr 1fr 130px;
+  grid-template-columns: 0.8fr 1.3fr 1fr 1fr 1.4fr 1fr 130px;
   align-items: center;
   gap: 12px;
   padding: 18px 24px;
@@ -135,6 +135,7 @@ p {
   background: #fff0f3;
 }
 @media (max-width: 1050px) {
+  .program::before { content: "البرنامج — "; }
   .columns {
     display: none;
   }

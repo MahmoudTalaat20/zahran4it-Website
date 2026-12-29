@@ -131,10 +131,13 @@ export class ProgramsListComponent implements OnInit {
     return '💻';
   }
 
-  onRequestDemo(event: Event): void {
+  readonly demoUrl = signal('/demo-request');
+
+  onRequestDemo(event: Event, programId: number): void {
+    this.demoUrl.set(this.router.serializeUrl(this.router.createUrlTree(['/demo-request'], { queryParams: { programId } })));
     event.preventDefault();
     if (this.authService.isAuthenticated()) {
-      this.router.navigate(['/demo-request']);
+      this.router.navigateByUrl(this.demoUrl());
       return;
     }
     this.showAuthModal.set(true);

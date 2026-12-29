@@ -77,6 +77,28 @@
 
         <form [formGroup]="demoForm" (ngSubmit)="onSubmit()" class="space-y-4" novalidate>
 
+          <div>
+            <label for="demo-program" class="block text-xs font-bold text-slate-700 mb-1.5">
+              {{ isArabic() ? 'البرنامج المطلوب *' : 'Program *' }}
+            </label>
+            @if (loadingPrograms()) {
+              <p role="status">{{ isArabic() ? 'جارٍ تحميل البرامج…' : 'Loading programs…' }}</p>
+            } @else if (!programs().length) {
+              <p role="alert">{{ isArabic() ? 'لا توجد برامج متاحة حاليًا.' : 'No programs available.' }}</p>
+              <button type="button" class="text-blue-700" (click)="loadPrograms()">{{ isArabic() ? 'إعادة المحاولة' : 'Retry' }}</button>
+            } @else {
+              <select id="demo-program" formControlName="programId" required
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:ring-2 focus:ring-[#287CD8]">
+                <option [ngValue]="0" disabled>{{ isArabic() ? 'اختر البرنامج' : 'Select a program' }}</option>
+                @for (p of programs(); track p.id) {
+                  <option [ngValue]="p.id">{{ isArabic() ? p.name_Ar || p.name_En : p.name_En || p.name_Ar }}</option>
+                }
+              </select>
+              @if (demoForm.controls.programId.touched && demoForm.controls.programId.invalid) {
+                <p class="text-xs text-rose-600">{{ isArabic() ? 'اختر البرنامج المطلوب.' : 'Choose a program.' }}</p>
+              }
+            }
+          </div>
           <!-- Full Name -->
           <div>
             <label for="demo-name" class="block text-xs font-bold text-slate-700 mb-1.5">
@@ -194,7 +216,7 @@
           <div class="pt-3">
             <button
               type="submit"
-              [disabled]="isSubmitting()"
+              [disabled]="isSubmitting() || !programs().length"
               class="w-full py-3.5 px-6 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               @if (isSubmitting()) {

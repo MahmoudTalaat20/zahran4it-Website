@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, expand, EMPTY, reduce } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   Program,
@@ -24,9 +24,13 @@ export class ProgramService {
    * جلب جميع البرامج مرتبة حسب rowNo
    */
   getPrograms(): Observable<Program[]> {
-    return this.http.get<ProgramsResponse>(this.endpoint).pipe(
-      map((res) => {
-        const list = res?.items || [];
+    const page = (PageNumber: number) => this.http.get<ProgramsResponse>(this.endpoint, {
+      params: { PageNumber, PageSize: 50, SortField: 'Id', SortDirection: 'asc' },
+    });
+    return page(1).pipe(
+      expand((res, index) => index + 1 < (res.totalPages ?? 1) && res.items?.length ? page(index + 2) : EMPTY),
+      reduce((list, res) => list.concat(res.items || []), [] as Program[]),
+      map((list) => {
         return [...list].sort((a, b) => (a.rowNo ?? a.id) - (b.rowNo ?? b.id));
       })
     );

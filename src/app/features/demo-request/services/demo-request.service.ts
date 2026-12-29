@@ -59,8 +59,8 @@ export class DemoRequestService {
     );
   }
 
-  markDone(id: number) {
-    return this.http.put<unknown>(this.endpoint + '/' + id, { isDone: true }).pipe(timeout(15000));
+  markDone(id: number, programId: number) {
+    return this.http.put<unknown>(this.endpoint + '/' + id, { isDone: true, programId }).pipe(timeout(15000));
   }
 
   /**
@@ -75,6 +75,7 @@ export class DemoRequestService {
       phone: payload.phone.trim(),
       activityType: payload.activityType.trim(),
       companyName: payload.companyName.trim(),
+      programId: payload.programId,
     };
 
     return this.http.post<unknown>(this.endpoint, body).pipe(
@@ -117,6 +118,8 @@ function parseRequest(value: unknown): DemoRequest {
     phone: field('phone'),
     activityType: field('activityType'),
     companyName: field('companyName'),
+    programName: field('programName'),
+    programId: typeof row['programId'] === 'number' && Number.isSafeInteger(row['programId']) && row['programId'] > 0 ? row['programId'] : undefined,
     isDone: row['isDone'] === null || typeof row['isDone'] === 'boolean' ? row['isDone'] : undefined,
   };
 }

@@ -1,5 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { ProgramService } from '../../../programs/services/program.service';
+import { Program } from '../../../programs/models/program.model';
+import { firstValueFrom, timeout } from 'rxjs';
 import { DemoRequest } from '../../../demo-request/models/demo-request.model';
 import { DemoRequestService } from '../../../demo-request/services/demo-request.service';
 
@@ -35,6 +37,32 @@ export class DemoRequestDetailsComponent {
     const n = this.phone(raw);
     if (/^01[0125]\d{8}$/.test(n)) return '2' + n;
     return /^(?:\+|00|20)[1-9]\d{7,13}$/.test(n) ? n.replace(/^(\+|00)/, '') : '';
+  }
+
+  private programsApi = inject(ProgramService);
+  options = signal<Program[]>([]);
+  programId = signal(0);
+  async confirmContact(row: DemoRequest) {
+    const version = this.version;
+    this.programId.set(row.programId ?? 0);
+    this.options.set([]);
+    if (!row.programId) {
+      this.checking.set(true);
+      try {
+        const options = await firstValueFrom(this.programsApi.getPrograms().pipe(timeout(15000)));
+        if (version !== this.version) return;
+        if (!options.length) throw Error('No programs');
+        this.options.set(options);
+        const matches = options.filter(p => row.programName && [p.name_Ar?.trim(), p.name_En?.trim()].includes(row.programName));
+        if (matches.length === 1) this.programId.set(matches[0].id);
+      } catch {
+        if (version === this.version) this.warning.set('تعذر تحميل البرامج. حدّث التفاصيل وأعد المحاولة.');
+        return;
+      } finally {
+        if (version === this.version) this.checking.set(false);
+      }
+    }
+    this.confirming.set(true);
   }
 
   readonly list = inject(DemoRequestsComponent);
@@ -81,6 +109,8 @@ export class DemoRequestDetailsComponent {
   }
 
   private update(row: DemoRequest) {
+    const known = this.list.rows().find(item => item.id === row.id);
+    if (!row.programName && known?.programName) row = { ...row, programName: known.programName };
     this.selected.set(row);
     this.list.rows.update((rows) => rows.map((item) => (item.id === row.id ? row : item)));
   }
@@ -102,11 +132,14 @@ export class DemoRequestDetailsComponent {
       const current = await firstValueFrom(this.api.detail(row.id));
       if (version !== this.version) return;
       this.update(current);
-      if (current.isDone !== row.isDone || current.phone !== row.phone || current.name !== row.name) {
+      if ((current.programId && current.programId !== this.programId()) ||
+          (current.programName && current.programName !== row.programName) ||
+          current.isDone !== row.isDone || current.phone !== row.phone || current.name !== row.name) {
         this.warning.set('تغيّرت بيانات الطلب. راجع التفاصيل قبل المتابعة.');
         return;
       }
-      await firstValueFrom(this.api.markDone(row.id));
+      if (!this.programId()) return;
+      await firstValueFrom(this.api.markDone(row.id, this.programId()));
       const verified = await firstValueFrom(this.api.detail(row.id));
       if (version !== this.version) return;
       if (verified.isDone !== true) throw Error('Unconfirmed');

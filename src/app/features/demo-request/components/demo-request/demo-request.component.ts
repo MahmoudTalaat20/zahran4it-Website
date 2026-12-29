@@ -1,7 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ProgramService } from '../../../programs/services/program.service';
+import { Program } from '../../../programs/models/program.model';
+import { timeout } from 'rxjs';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DemoRequestService } from '../../services/demo-request.service';
 
 @Component({
@@ -12,6 +15,26 @@ import { DemoRequestService } from '../../services/demo-request.service';
   styleUrl: './demo-request.component.css',
 })
 export class DemoRequestComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private programService = inject(ProgramService);
+  programs = signal<Program[]>([]);
+  loadingPrograms = signal(false);
+
+  loadPrograms(): void {
+    if (this.loadingPrograms()) return;
+    this.loadingPrograms.set(true);
+    this.programService.getPrograms().pipe(timeout(15000)).subscribe({
+      next: rows => {
+        const options = rows.filter(p => Number.isSafeInteger(p.id) && (p.id) > 0);
+        this.programs.set(options);
+        const id = Number(this.route.snapshot.queryParamMap.get('programId'));
+        if (options.some(p => (p.id) === id)) this.demoForm.controls.programId.setValue(id);
+        this.loadingPrograms.set(false);
+      },
+      error: () => this.loadingPrograms.set(false),
+    });
+  }
+
   private fb = inject(FormBuilder);
   private demoRequestService = inject(DemoRequestService);
 
@@ -34,6 +57,7 @@ export class DemoRequestComponent implements OnInit {
   ];
 
   demoForm = this.fb.nonNullable.group({
+    programId: [0, [Validators.min(1)]],
     name: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
     phone: [
@@ -45,6 +69,7 @@ export class DemoRequestComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loadPrograms();
     if (typeof document !== 'undefined') {
       const lang = document.documentElement.lang?.toLowerCase();
       this.isArabic.set(!lang || !lang.startsWith('en'));
@@ -52,7 +77,7 @@ export class DemoRequestComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.demoForm.invalid || this.isSubmitting()) {
+    if (!this.programs().some(p => (p.id) === this.demoForm.controls.programId.value) || this.demoForm.invalid || this.isSubmitting()) {
       this.demoForm.markAllAsTouched();
       return;
     }

@@ -44,7 +44,7 @@
       }
     </header>
     <div class="columns">
-      <span>رقم الطلب</span><span>العميل</span><span>الشركة</span><span>النشاط</span><span>الحالة</span
+      <span>رقم الطلب</span><span>العميل</span><span>الشركة</span><span>النشاط</span><span>البرنامج</span><span>الحالة</span
       ><span>الإجراء</span>
     </div>
     @for (row of visible(); track row.id) {
@@ -56,6 +56,7 @@
           >
         </div>
         <span>{{ row.companyName || '—' }}</span><span>{{ row.activityType || '—' }}</span>
+        <span class="program"><bdi>{{ row.programName || "غير محدد" }}</bdi></span>
         <b>{{ filters[state(row)] }}</b>
         <button [routerLink]="[row.id]">التفاصيل ←</button>
       </article>
