@@ -8,6 +8,11 @@ export const routes: Routes = [
     path: 'admin',
     // Keep the shell and its list filters alive while viewing a single order.
     children: [
+      {
+        path: 'demo-requests',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/admin/demo-requests.component').then(m => m.DemoRequestsComponent),
+      },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],
     canActivate: [authGuard, adminGuard],

@@ -6,3 +6,7 @@ export interface DemoRequestPayload {
   activityType: string;
   companyName: string;
 }
+
+export interface DemoRequest extends DemoRequestPayload {
+  isDone: boolean | null;
+}

@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map, timeout } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
-import { DemoRequestPayload } from '../models/demo-request.model';
+import { DemoRequest, DemoRequestPayload } from '../models/demo-request.model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +11,57 @@ import { DemoRequestPayload } from '../models/demo-request.model';
 export class DemoRequestService {
   private http = inject(HttpClient);
   private readonly endpoint = `${environment.apiBase}/api/DemoRequests`;
+
+  list(page: number, search: string) {
+    const size = 12;
+    const params = {
+      PageNumber: page,
+      PageSize: size,
+      SortField: 'Id',
+      SortDirection: 'desc',
+      ...(search ? { SearchValue: search } : {}),
+    };
+    return this.http.get<unknown>(this.endpoint, { params }).pipe(
+      timeout(15000),
+      map((raw) => {
+        const body = record(raw);
+        const result = body['result'] ?? body['data'] ?? raw;
+        const nested = record(result);
+        const items = Array.isArray(result) ? result : nested['items'];
+        if (!Array.isArray(items)) throw Error('Invalid list');
+        const rows = items.map(parseRequest);
+        if (new Set(rows.map((r) => r.id)).size !== rows.length) throw Error('Duplicate IDs');
+        const count =
+          nested['itemsCount'] ?? nested['totalCount'] ?? body['itemsCount'] ?? body['totalCount'];
+        const pages = nested['totalPages'] ?? body['totalPages'];
+        const total =
+          typeof count === 'number' && Number.isSafeInteger(count) && count >= 0 ? count : null;
+        const more =
+          typeof pages === 'number'
+            ? page < pages
+            : total !== null
+              ? page * size < total
+              : rows.length === size;
+        return { rows, total, more };
+      }),
+    );
+  }
+
+  detail(id: number) {
+    return this.http.get<unknown>(this.endpoint + '/' + id).pipe(
+      timeout(15000),
+      map((raw) => {
+        const body = record(raw);
+        const row = parseRequest(body['result'] ?? body['data'] ?? raw);
+        if (row.id !== id) throw Error('Mismatched request');
+        return row;
+      }),
+    );
+  }
+
+  markDone(id: number) {
+    return this.http.put<unknown>(this.endpoint + '/' + id, { isDone: true }).pipe(timeout(15000));
+  }
 
   /**
    * POST /api/DemoRequests
@@ -42,7 +93,30 @@ export class DemoRequestService {
           message = 'تعذر الاتصال بالخادم، تحقق من اتصال الشبكة.';
         }
         return throwError(() => new Error(message));
-      })
+      }),
     );
   }
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+}
+
+function parseRequest(value: unknown): DemoRequest {
+  const row = record(value);
+  const id = row['id'];
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id < 1) throw Error('Invalid request ID');
+  const field = (key: string) => {
+    const v = row[key];
+    return typeof v === 'string' ? v.trim() : '';
+  };
+  return {
+    id,
+    name: field('name'),
+    email: field('email'),
+    phone: field('phone'),
+    activityType: field('activityType'),
+    companyName: field('companyName'),
+    isDone: typeof row['isDone'] === 'boolean' ? row['isDone'] : null,
+  };
 }

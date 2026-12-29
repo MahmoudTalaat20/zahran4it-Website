@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { firstValueFrom, timeout } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { OrderService } from '../checkout/services/order.service';
@@ -11,7 +11,7 @@ import { Action, AdminOrdersService, Order, Payment, amountOf, statusOf } from '
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, RouterOutlet],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.css',
 })
@@ -39,6 +39,7 @@ export class AdminComponent {
   failed = signal('');
   skipped = signal(0);
   home = signal(true);
+  demos = signal(false);
   filter = signal(0);
   page = signal(1);
   query = '';
@@ -68,7 +69,10 @@ export class AdminComponent {
   }
 
   private syncPage() {
-    const raw = this.route.snapshot.firstChild?.paramMap.get('id') ?? null;
+    const child = this.route.snapshot.firstChild;
+    const demos = child?.routeConfig?.path === 'demo-requests';
+    const raw = demos ? 'demo-requests' : child?.paramMap.get('id') ?? null;
+    this.demos.set(demos);
     if (this.activePath === raw) return;
     const initial = this.activePath === undefined;
     this.activePath = raw;
@@ -79,6 +83,10 @@ export class AdminComponent {
     this.warning.set('');
     this.notice.set('');
     this.detailLoading.set(false);
+    if (demos) {
+      this.detailId.set(null);
+      return;
+    }
     if (raw === null) {
       this.detailId.set(null);
       this.refresh();
@@ -130,7 +138,7 @@ export class AdminComponent {
     this.home.set(home);
     this.filter.set(status);
     this.query = '';
-    if (this.detailId() !== null) {
+    if (this.demos() || this.detailId() !== null) {
       this.page.set(1);
       void this.router.navigateByUrl('/admin');
       return;
