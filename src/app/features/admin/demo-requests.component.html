@@ -116,7 +116,7 @@
             <a [href]="'https://wa.me/' + wa" target="_blank" rel="noopener noreferrer">واتساب</a>
           }
           <button (click)="open(row, panel)">تحديث التفاصيل</button>
-          @if (row.isDone === false && !warning()) {
+          @if (canMark(row) && !warning()) {
             <button class="primary" (click)="confirming.set(true)">تم التواصل</button>
           }
         </footer>

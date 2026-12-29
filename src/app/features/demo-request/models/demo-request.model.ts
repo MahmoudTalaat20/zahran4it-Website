@@ -8,5 +8,5 @@ export interface DemoRequestPayload {
 }
 
 export interface DemoRequest extends DemoRequestPayload {
-  isDone: boolean | null;
+  isDone: boolean | null | undefined;
 }

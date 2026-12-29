@@ -35,8 +35,13 @@ export class DemoRequestsComponent {
     void this.load(1);
   }
 
+  canMark(row: DemoRequest) {
+    // Explicit null is an unset status. Missing or malformed fields must stay read-only.
+    return row.isDone === false || row.isDone === null;
+  }
+
   state(row: DemoRequest) {
-    return row.isDone === null ? 3 : row.isDone ? 2 : 1;
+    return row.isDone == null ? 3 : row.isDone ? 2 : 1;
   }
 
   phone(raw: string) {
@@ -101,20 +106,20 @@ export class DemoRequestsComponent {
       this.saving() ||
       this.warning() ||
       this.checking() ||
-      row?.isDone !== false
+      !row || !this.canMark(row)
     )
       return;
     this.saving.set(true);
     try {
       const current = await firstValueFrom(this.api.detail(row.id));
       this.update(current);
-      if (current.isDone !== false || current.phone !== row.phone || current.name !== row.name) {
+      if (current.isDone !== row.isDone || current.phone !== row.phone || current.name !== row.name) {
         this.warning.set('تغيّرت بيانات الطلب. راجع التفاصيل قبل المتابعة.');
         return;
       }
       await firstValueFrom(this.api.markDone(row.id));
       const verified = await firstValueFrom(this.api.detail(row.id));
-      if (!verified.isDone) throw Error('Unconfirmed');
+      if (verified.isDone !== true) throw Error('Unconfirmed');
       this.update(verified);
       this.notice.set('تم تسجيل التواصل مع العميل للطلب رقم ' + row.id);
       dialog.close();

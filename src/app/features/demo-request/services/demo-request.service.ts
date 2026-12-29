@@ -117,6 +117,6 @@ function parseRequest(value: unknown): DemoRequest {
     phone: field('phone'),
     activityType: field('activityType'),
     companyName: field('companyName'),
-    isDone: typeof row['isDone'] === 'boolean' ? row['isDone'] : null,
+    isDone: row['isDone'] === null || typeof row['isDone'] === 'boolean' ? row['isDone'] : undefined,
   };
 }
