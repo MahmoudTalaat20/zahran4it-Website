@@ -49,6 +49,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   // فلاتر البحث والتصنيف
   searchQuery = signal<string>('');
   selectedCategory = signal<string>('الكل');
+  brandId = signal<number | null>(null);
   isOfferOnly = signal<boolean>(false);
   isBestSellerOnly = signal<boolean>(false);
   isNewArrivalOnly = signal<boolean>(false);
@@ -124,6 +125,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     const list = this.products();
     const query = this.searchQuery().trim().toLowerCase();
     const cat = this.selectedCategory();
+    const brand = this.brandId();
     const offer = this.isOfferOnly();
     const best = this.isBestSellerOnly();
     const arrival = this.isNewArrivalOnly();
@@ -131,6 +133,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     return list.filter((p) => {
       // فلتر التصنيف
+      if (brand && p.brandId !== brand) return false;
       if (cat !== 'الكل' && cat !== 'All') {
         const productCat = isAr
           ? p.categoryName_Ar || 'غير مصنف'
@@ -227,6 +230,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     return (
       this.selectedCategory() !== 'الكل' && this.selectedCategory() !== 'All' ||
       this.searchQuery().trim() !== '' ||
+      !!this.brandId() ||
       this.isOfferOnly() ||
       this.isBestSellerOnly() ||
       this.isNewArrivalOnly()
@@ -249,6 +253,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       } else if (params['filter'] === 'new') {
         this.isNewArrivalOnly.set(true);
       }
+      this.brandId.set(Number(params['brand']) || null);
       if (params['category']) {
         this.selectedCategory.set(params['category']);
       }
@@ -347,6 +352,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
    * إعادة ضبط كافة الفلاتر مع إعادة الصفحة للأولى
    */
   resetFilters(): void {
+    this.brandId.set(null);
     this.selectedCategory.set('الكل');
     this.searchQuery.set('');
     this.isOfferOnly.set(false);

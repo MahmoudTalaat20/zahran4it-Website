@@ -1,3 +1,4 @@
+import { CatalogComponent } from '../catalog/catalog.component';
 import { inject, Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HomeContentService } from '../../services/home-content.service';
 import type { PillarItem, StepItem } from '../../models/home.model';
@@ -8,7 +9,7 @@ import { CardServicesComponent } from '../card-services/card-services.component'
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, HeroComponent, CardServicesComponent],
+  imports: [RouterLink, HeroComponent, CardServicesComponent, CatalogComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',

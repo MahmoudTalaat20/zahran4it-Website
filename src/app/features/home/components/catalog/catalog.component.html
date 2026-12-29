@@ -1,0 +1,115 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  @if (programs().length) {
+    <section>
+      <header>
+        <h2>برامجنا وأنظمتنا</h2>
+        <a routerLink="/programs">كل البرامج ←</a>
+      </header>
+      <div class="tiles">
+        @for (p of programs(); track p.programId) {
+          <article class="tile">
+            @if (image(p.photoURL)) {
+              <img
+                [src]="image(p.photoURL)"
+                alt=""
+                loading="lazy"
+                (error)="$any($event.target).hidden = true"
+              />
+            }
+            <h3 class="text-xl font-bold">{{ name(p) }}</h3>
+            <div class="flex flex-wrap gap-3">
+              <a class="pill primary" routerLink="/demo-request">اطلب نسخة تجريبية</a>
+              <a class="pill" [routerLink]="['/programs', p.programId]">التفاصيل ←</a>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+  @if (categories().length) {
+    <section>
+      <header>
+        <h2>تسوّق حسب القسم</h2>
+        <a routerLink="/products">كل المنتجات ←</a>
+      </header>
+      <div class="tiles compact">
+        @for (c of categories(); track c.id) {
+          <a class="tile" routerLink="/products" [queryParams]="{ category: name(c) }">
+            @if (image(c.photoURL)) {
+              <img
+                [src]="image(c.photoURL)"
+                alt=""
+                loading="lazy"
+                (error)="$any($event.target).hidden = true"
+              />
+            }
+            {{ name(c) }} <span aria-hidden="true">←</span></a
+          >
+        }
+      </div>
+    </section>
+  }
+  @if (active(); as current) {
+    <section>
+      <header>
+        <h2>منتجات مختارة</h2>
+        <a routerLink="/products" [queryParams]="{ filter: current.key }">عرض الكل ←</a>
+      </header>
+      <div class="flex flex-wrap gap-2 mb-6">
+        @for (tab of visible(); track tab.key) {
+          <button
+            class="pill"
+            [class.primary]="current === tab"
+            [attr.aria-pressed]="current === tab"
+            (click)="selected.set(tab.key)"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        @for (p of current.rows(); track p.id) {
+          <app-product-card [product]="p" (viewDetails)="router.navigate(['/products', $event.id])" />
+        }
+      </div>
+    </section>
+  }
+  @if (brands().length) {
+    <section>
+      <header>
+        <h2>العلامات التجارية</h2>
+        @if (brands().length > 6) {
+          <button [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+            {{ expanded() ? 'عرض أقل' : 'عرض الكل' }}
+          </button>
+        }
+      </header>
+      <div class="tiles compact">
+        @for (b of brands().slice(0, expanded() ? brands().length : 6); track b.id) {
+          <a class="tile brand" routerLink="/products" [queryParams]="{ brand: b.id }">
+            @if (image(b.photoURL)) {
+              <img
+                [src]="image(b.photoURL)"
+                alt=""
+                loading="lazy"
+                (error)="$any($event.target).hidden = true"
+              />
+            }
+            {{ name(b) }}</a
+          >
+        }
+      </div>
+    </section>
+  }
+  @if (pending()) {
+    <div
+      role="status"
+      aria-label="جارٍ تحميل الأقسام"
+      class="grid grid-cols-3 gap-4 py-8 motion-safe:animate-pulse"
+    >
+      @for (i of [1, 2, 3]; track i) {
+        <div class="rounded-2xl h-24 bg-slate-100"></div>
+      }
+    </div>
+  }
+</div>

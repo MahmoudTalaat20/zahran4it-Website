@@ -47,6 +47,7 @@ describe('Home API', () => {
     next.click();
     fixture.detectChanges();
     expect(src()).toContain('/LandSectionPhotos/first.png');
+    flushCatalog(http);
     http.verify();
   });
 
@@ -78,6 +79,7 @@ describe('Home API', () => {
     expect(el.querySelectorAll('.service-bento-card').length).toBe(1);
     expect(el.querySelector('.service-bento-card')?.getAttribute('href')).toBe('/products');
     expect(el.querySelector('.service-bento-card img')).toBeNull();
+    flushCatalog(http);
     http.verify();
   });
   it('isolates network failures and hides empty services', () => {
@@ -90,6 +92,72 @@ describe('Home API', () => {
     expect(el.querySelector('figure')).toBeNull();
     expect(el.querySelector('#services')).toBeNull();
     expect(el.querySelector('a[href="#services"]')).toBeNull();
+    flushCatalog(http);
+    http.verify();
+  });
+  function flushCatalog(http: HttpTestingController) {
+    http
+      .match((r) =>
+        /\/Home\/Get(Programs|Brands|Categories|All(Offer|BestSeller|NewArrival)Products)(\?|$)/.test(
+          r.url,
+        ),
+      )
+      .forEach((r) => r.flush({ result: [] }));
+  }
+  it('renders featured categories, preferred program and product tabs independently', () => {
+    const { fixture, http, request, el } = setup();
+    request('GetHomeSettings').flush({ defaultProgrammId: 1 });
+    request('GetAllCurrentServices').flush({ result: [] });
+    request('GetLandSectionPhotos').flush({ result: [] });
+    fixture.detectChanges();
+    request('GetPrograms').flush({
+      result: [
+        { programId: 2, name_Ar: 'second' },
+        { programId: 1, name_Ar: 'first' },
+      ],
+    });
+    http
+      .expectOne((r) => r.url.includes('/GetCategories?'))
+      .flush({
+        items: [
+          { id: 1, name_EN: 'POS', isInTop5: true },
+          { id: 2, name_Ar: 'Other', isInTop5: false },
+        ],
+      });
+    request('GetBrands').flush(null, { status: 500, statusText: 'Error' });
+    for (const [i, path] of ['Offer', 'NewArrival', 'BestSeller'].entries()) {
+      request('GetAll' + path + 'Products').flush({
+        result: [
+          { id: i + 1, name_Ar: path, photoURL: 'string', oldPrice: 10, newPrice: 20, isOffer: true },
+        ],
+      });
+    }
+    fixture.detectChanges();
+    const root = el.querySelector('app-home-catalog')!;
+    expect(root.querySelector('h3')?.textContent).toContain('first');
+    expect(root.querySelectorAll('a[href*="category="]').length).toBe(1);
+    expect(root.querySelector('img')).toBeNull();
+    expect(root.querySelector('app-product-card')?.textContent).toContain('Offer');
+    root.querySelectorAll<HTMLButtonElement>('button')[2].click();
+    fixture.detectChanges();
+    expect(root.querySelector('app-product-card')?.textContent).toContain('BestSeller');
+    http.verify();
+  });
+  it('skips disabled groups and hides empty sections', () => {
+    const { fixture, http, request, el } = setup();
+    request('GetHomeSettings').flush({
+      showOurProgrammesInHome: false,
+      showTodayOffer: false,
+      showBestSeller: false,
+      showRecentlyArrived: false,
+    });
+    request('GetAllCurrentServices').flush({ result: [] });
+    request('GetLandSectionPhotos').flush({ result: [] });
+    fixture.detectChanges();
+    request('GetBrands').flush({ result: [] });
+    http.expectOne((r) => r.url.includes('/GetCategories?')).flush({ items: [] });
+    fixture.detectChanges();
+    expect(el.querySelector('app-home-catalog section')).toBeNull();
     http.verify();
   });
 });

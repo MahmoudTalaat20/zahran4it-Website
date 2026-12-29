@@ -34,6 +34,7 @@ function social(value: unknown, fallback: string, hosts: string[]) {
 export class HomeContentService {
   private http = inject(HttpClient);
   private config = signal<HomeSettings>({});
+  readonly ready = signal(false);
   readonly settings = this.config.asReadonly();
   readonly address = computed(
     () => textValue(this.settings().address) || 'المنطقة 12، بجوار سيتي مول، مدينة السادات، المنوفية',
@@ -66,10 +67,11 @@ export class HomeContentService {
       this.read<HomeSettings & { isDeleted?: boolean }>('GetHomeSettings').subscribe((s) => {
         if (s && !s.isDeleted) {
           const clean = Object.fromEntries(
-            Object.entries(s).filter(([, v]) => textValue(v) || typeof v === 'boolean'),
+            Object.entries(s).filter(([, v]) => textValue(v) || typeof v === 'boolean' || typeof v === 'number'),
           );
           this.config.set(clean);
         }
+        this.ready.set(true);
       }),
     );
   }
@@ -94,6 +96,14 @@ export class HomeContentService {
   services() {
     return this.read<{ result: CurrentService[] }>('GetAllCurrentServices').pipe(
       map((r) => (Array.isArray(r?.result) ? r.result : null)),
+    );
+  }
+  catalog<T>(path: string) {
+    return this.read<{result?: T[]; items?: T[]}>(path).pipe(
+      map(r => {
+        const rows = r?.result ?? r?.items;
+        return Array.isArray(rows) ? rows.filter(Boolean) : [];
+      }),
     );
   }
 }

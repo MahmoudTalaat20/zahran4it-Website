@@ -1,4 +1,9 @@
 export interface HomeSettings {
+  showOurProgrammesInHome?: boolean;
+  defaultProgrammId?: number;
+  showTodayOffer?: boolean;
+  showRecentlyArrived?: boolean;
+  showBestSeller?: boolean;
   lpTitle_Ar?: string;
   lpSubTitle_Ar?: string;
   lpImagePath?: string;
@@ -26,4 +31,16 @@ export interface CurrentService {
   subTitle_En?: string;
   iconUrl?: string;
   url?: string;
+}
+
+export interface CatalogItem {
+  id: number;
+  name_Ar?: string;
+  name_En?: string | null;
+  name_EN?: string;
+  photoURL?: string | null;
+  isInTop5?: boolean;
+}
+export interface HomeProgram extends Omit<CatalogItem, 'id'> {
+  programId: number;
 }
