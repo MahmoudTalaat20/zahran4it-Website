@@ -1,11 +1,6 @@
+import type { HeroStat } from '../../models/hero.model';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
-interface HeroStat {
-  value: string;
-  label: string;
-  sub: string;
-}
 
 @Component({
   selector: 'app-hero',

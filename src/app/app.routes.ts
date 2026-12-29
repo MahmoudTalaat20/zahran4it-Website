@@ -41,77 +41,77 @@ export const routes: Routes = [
       {
         path: 'home',
         loadComponent: () =>
-          import('./features/home/home.component').then((m) => m.HomeComponent),
+          import('./features/home/components/home/home.component').then((m) => m.HomeComponent),
       },
       {
         path: 'products',
         loadComponent: () =>
-          import('./features/products/products.component').then((m) => m.ProductsComponent),
+          import('./features/products/components/products/products.component').then((m) => m.ProductsComponent),
       },
       {
         path: 'products/:id',
         loadComponent: () =>
-          import('./features/products/products.component').then((m) => m.ProductsComponent),
+          import('./features/products/components/products/products.component').then((m) => m.ProductsComponent),
       },
       {
         path: 'categories',
         loadComponent: () =>
-          import('./features/categories/categories.component').then((m) => m.CategoriesComponent),
+          import('./features/categories/components/categories/categories.component').then((m) => m.CategoriesComponent),
       },
       {
         path: 'brands',
         loadComponent: () =>
-          import('./features/brands/brands.component').then((m) => m.BrandsComponent),
+          import('./features/brands/components/brands/brands.component').then((m) => m.BrandsComponent),
       },
       {
         path: 'cart',
         loadComponent: () =>
-          import('./features/cart/cart.component').then((m) => m.CartComponent),
+          import('./features/cart/components/cart/cart.component').then((m) => m.CartComponent),
       },
       {
         path: 'wishlist',
         loadComponent: () =>
-          import('./features/wishlist/wishlist.component').then((m) => m.WishlistComponent),
+          import('./features/wishlist/components/wishlist/wishlist.component').then((m) => m.WishlistComponent),
       },
       {
         path: 'checkout',
         canActivate: [authGuard],
         loadComponent: () =>
-          import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent),
+          import('./features/checkout/components/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
       {
         path: 'profile',
         canActivate: [authGuard],
         loadComponent: () =>
-          import('./features/profile/profile.component').then((m) => m.ProfileComponent),
+          import('./features/profile/components/profile/profile.component').then((m) => m.ProfileComponent),
       },
       {
         path: 'my-orders',
         canActivate: [authGuard],
         loadComponent: () =>
-          import('./features/my-orders/my-orders.component').then((m) => m.MyOrdersComponent),
+          import('./features/my-orders/components/my-orders/my-orders.component').then((m) => m.MyOrdersComponent),
       },
       {
         path: 'blog',
         loadComponent: () =>
-          import('./features/blog/blog-list/blog-list.component').then((m) => m.BlogListComponent),
+          import('./features/blog/components/blog-list/blog-list.component').then((m) => m.BlogListComponent),
       },
       {
         path: 'blog/:id',
         loadComponent: () =>
-          import('./features/blog/blog-details/blog-details.component').then((m) => m.BlogDetailsComponent),
+          import('./features/blog/components/blog-details/blog-details.component').then((m) => m.BlogDetailsComponent),
       },
       {
         path: 'programs',
         loadComponent: () =>
-          import('./features/programs/programs-list/programs-list.component').then(
+          import('./features/programs/components/programs-list/programs-list.component').then(
             (m) => m.ProgramsListComponent
           ),
       },
       {
         path: 'programs/:id',
         loadComponent: () =>
-          import('./features/programs/program-details/program-details.component').then(
+          import('./features/programs/components/program-details/program-details.component').then(
             (m) => m.ProgramDetailsComponent
           ),
       },
@@ -119,19 +119,19 @@ export const routes: Routes = [
         path: 'demo-request',
         canActivate: [authGuard],
         loadComponent: () =>
-          import('./features/demo-request/demo-request.component').then(
+          import('./features/demo-request/components/demo-request/demo-request.component').then(
             (m) => m.DemoRequestComponent
           ),
       },
       {
         path: 'contact',
         loadComponent: () =>
-          import('./features/contact/contact.component').then((m) => m.ContactComponent),
+          import('./features/contact/components/contact/contact.component').then((m) => m.ContactComponent),
       },
       {
         path: 'about',
         loadComponent: () =>
-          import('./features/about-us/about-us.component').then((m) => m.AboutUsComponent),
+          import('./features/about-us/components/about-us/about-us.component').then((m) => m.AboutUsComponent),
       },
 
     ],
@@ -143,25 +143,25 @@ export const routes: Routes = [
       {
         path: 'auth',
         loadComponent: () =>
-          import('./features/auth/auth.component').then((m) => m.AuthComponent),
+          import('./features/auth/components/auth/auth.component').then((m) => m.AuthComponent),
       },
       {
         path: 'auth/login',
         data: { mode: 'login' },
         loadComponent: () =>
-          import('./features/auth/auth.component').then((m) => m.AuthComponent),
+          import('./features/auth/components/auth/auth.component').then((m) => m.AuthComponent),
       },
       {
         path: 'auth/register',
         data: { mode: 'register' },
         loadComponent: () =>
-          import('./features/auth/auth.component').then((m) => m.AuthComponent),
+          import('./features/auth/components/auth/auth.component').then((m) => m.AuthComponent),
       },
       {
         path: 'auth/forgot-password',
         data: { mode: 'forgot' },
         loadComponent: () =>
-          import('./features/auth/auth.component').then((m) => m.AuthComponent),
+          import('./features/auth/components/auth/auth.component').then((m) => m.AuthComponent),
       },
     ],
   },

@@ -1,18 +1,6 @@
+import type { ServiceItem } from '../../models/card-services.model';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
-export interface ServiceItem {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  ctaLabel: string;
-  route: string;
-  tags: string[];
-  icon: 'pos' | 'restaurant' | 'erp' | 'code' | 'hardware' | 'support';
-  spanClass: string;
-  featured?: boolean;
-}
 
 @Component({
   selector: 'app-card-services',
@@ -100,3 +88,5 @@ export class CardServicesComponent {
     },
   ];
 }
+
+export type { ServiceItem } from '../../models/card-services.model';
