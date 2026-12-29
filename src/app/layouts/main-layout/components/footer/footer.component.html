@@ -7,10 +7,10 @@
       id="cta-heading"
       class="text-white font-bold text-xl sm:text-2xl leading-snug mb-3"
     >
-      هل أنت مستعد لبدء مشروعك التقني القادم معنا؟
+      {{content.settings().fsTitle_Ar || 'هل أنت مستعد لبدء مشروعك التقني القادم معنا؟'}}
     </h2>
     <p class="text-slate-400 text-sm leading-relaxed mb-6 max-w-lg mx-auto">
-      فريقنا المتخصص مستعد لتحويل أفكارك إلى حلول برمجية واقعية ومتكاملة تفوق التوقعات.
+      {{content.settings().fsSubTitle_Ar || 'فريقنا المتخصص مستعد لتحويل أفكارك إلى حلول برمجية واقعية ومتكاملة تفوق التوقعات.'}}
     </p>
     <a
       routerLink="/contact"
@@ -39,7 +39,7 @@
         </h3>
         <p class="text-slate-400 text-xs leading-relaxed mb-4">
           نقدم أنظمة كاشير وبرامج محاسبة متخصصة لكل نشاط، مع أجهزة نقاط البيع والدعم الفني.
-          ندعم أكثر من 20,000 عميل.
+
         </p>
 
         <!-- Social Media Links -->
@@ -47,7 +47,7 @@
           <span class="text-white font-bold text-[11px] uppercase tracking-wide">تابعنا على</span>
           <div class="flex items-center gap-2" aria-label="روابط التواصل الاجتماعي">
             <a
-              href="https://www.facebook.com/Zahran4it/"
+              [href]="content.links().facebook"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="فيسبوك"
@@ -59,7 +59,7 @@
               </svg>
             </a>
             <a
-              href="https://www.instagram.com/zahran.it/"
+              [href]="content.links().instagram"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="إنستجرام"
@@ -73,7 +73,7 @@
               </svg>
             </a>
             <a
-              href="https://www.tiktok.com/@zahran4itsolutions?_t=8qOyeNUzVAI&_r=1"
+              [href]="content.links().tiktok"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="تيك توك"
@@ -85,7 +85,7 @@
               </svg>
             </a>
             <a
-              href="https://www.youtube.com/@zahran4ti"
+              [href]="content.links().youtube"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="يوتيوب"
@@ -97,7 +97,7 @@
               </svg>
             </a>
             <a
-              href="https://wa.me/201063917687"
+              [href]="content.links().whatsapp"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="واتساب"
@@ -147,7 +147,7 @@
               <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
               <circle cx="12" cy="10" r="3"/>
             </svg>
-            <span>المنطقة 12، بجوار سيتي مول، مدينة السادات، المنوفية</span>
+            <span>{{content.address()}}</span>
           </li>
 
           <!-- Phone -->
@@ -157,7 +157,7 @@
                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.47 2 2 0 0 1 3.59 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/>
             </svg>
-            <span>الخط الساخن: 687-917-01063</span>
+            <span>الخط الساخن: <a dir="ltr" [href]="'tel:' + content.phones()[0]">{{content.phones()[0]}}</a></span>
           </li>
 
           <!-- Hours (live from API, shared with contact page) -->

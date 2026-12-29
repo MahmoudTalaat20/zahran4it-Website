@@ -1,4 +1,5 @@
 export interface ServiceItem {
+  image?: string;
   id: number;
   title: string;
   description: string;

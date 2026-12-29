@@ -1,3 +1,4 @@
+import { HomeContentService } from '../../../../features/home/services/home-content.service';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -13,6 +14,7 @@ import { WorkingHour, WorkingHourGroup } from '../../../../features/contact/mode
   styleUrl: './footer.component.css',
 })
 export class FooterComponent implements OnInit {
+  readonly content = inject(HomeContentService);
   private readonly workingHoursService = inject(WorkingHoursService);
 
   readonly isAr = true; // flip when i18n is wired

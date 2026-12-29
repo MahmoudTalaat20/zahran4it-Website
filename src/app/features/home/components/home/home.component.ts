@@ -1,5 +1,6 @@
+import { inject, Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { HomeContentService } from '../../services/home-content.service';
 import type { PillarItem, StepItem } from '../../models/home.model';
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HeroComponent } from '../hero/hero.component';
 import { CardServicesComponent } from '../card-services/card-services.component';
@@ -13,6 +14,7 @@ import { CardServicesComponent } from '../card-services/card-services.component'
   styleUrl: './home.component.css',
 })
 export class HomeComponent {
+  readonly content = inject(HomeContentService);
   readonly pillars: PillarItem[] = [
     {
       title: 'أمان وحماية بياناتك',
