@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { firstValueFrom, timeout } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { OrderService } from '../checkout/services/order.service';
@@ -51,11 +52,69 @@ export class AdminComponent {
   private listVersion = 0;
   private detailVersion = 0;
 
-  ngOnInit() {
-    this.refresh();
+  private panel = viewChild<ElementRef<HTMLDialogElement>>('panel');
+  private route = inject(ActivatedRoute);
+  detailId = signal<number | null>(null);
+  private activePath?: string | null;
+
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (event instanceof NavigationEnd) this.syncPage();
+    });
   }
 
-  refresh() {
+  ngOnInit() {
+    this.syncPage();
+  }
+
+  private syncPage() {
+    const raw = this.route.snapshot.firstChild?.paramMap.get('id') ?? null;
+    if (this.activePath === raw) return;
+    const initial = this.activePath === undefined;
+    this.activePath = raw;
+    this.panel()?.nativeElement.close();
+    ++this.detailVersion;
+    this.action.set(null);
+    this.selected.set(null);
+    this.warning.set('');
+    this.notice.set('');
+    this.detailLoading.set(false);
+    if (raw === null) {
+      this.detailId.set(null);
+      this.refresh();
+      return;
+    }
+    if (initial) this.home.set(false);
+    const id = /^[1-9]\d*$/.test(raw) ? Number(raw) : 0;
+    this.detailId.set(Number.isSafeInteger(id) ? id : 0);
+    this.reloadDetail();
+  }
+
+  reloadDetail() {
+    const id = this.detailId();
+    if (!id) {
+      this.warning.set('رقم الطلب غير صالح.');
+      return;
+    }
+    if (this.api.busy()) {
+      this.warning.set('انتظر انتهاء الإجراء الحالي ثم حدّث التفاصيل.');
+      return;
+    }
+    void this.inspect({ id });
+  }
+
+  printOrder() {
+    window.print();
+  }
+
+  ask(a: Action, dialog: HTMLDialogElement) {
+    if (this.api.busy() || this.detailLoading() || this.warning()) return;
+    this.action.set(a);
+    dialog.showModal();
+  }
+
+  refresh(clearWarning = true) {
+    if (clearWarning) this.warning.set('');
     if (!this.auth.isAdmin()) return;
     void this.load(this.page());
     for (const status of this.cards) {
@@ -67,9 +126,15 @@ export class AdminComponent {
   }
 
   navigate(home: boolean, status = 0) {
+    this.warning.set('');
     this.home.set(home);
     this.filter.set(status);
     this.query = '';
+    if (this.detailId() !== null) {
+      this.page.set(1);
+      void this.router.navigateByUrl('/admin');
+      return;
+    }
     void this.load(1);
   }
 
@@ -130,7 +195,7 @@ export class AdminComponent {
     }
   }
 
-  async inspect(row: Order, dialog: HTMLDialogElement, quick?: 'AcceptOrder' | 'CancelOrder') {
+  async inspect(row: Order, dialog?: HTMLDialogElement, quick?: 'AcceptOrder' | 'CancelOrder') {
     if (this.api.busy()) return;
     const version = ++this.detailVersion;
     this.selected.set(row);
@@ -139,7 +204,7 @@ export class AdminComponent {
     this.warning.set('');
     this.action.set(null);
     this.detailLoading.set(true);
-    if (!dialog.open) dialog.showModal();
+    if (dialog && !dialog.open) dialog.showModal();
     const [header, lines] = await Promise.allSettled([
       this.api.order(row.id),
       firstValueFrom(this.orders.getOrderDetails(row.id).pipe(timeout(15000))).then((res) =>
@@ -163,9 +228,12 @@ export class AdminComponent {
       this.warning.set(reasons[error?.message] ?? ('تعذّر التحقق من الطلب. ' +
         (error?.status ? 'HTTP ' + error.status : 'حدّث التفاصيل.')));
     }
-    if (quick && dialog.open && header.status === 'fulfilled' && current.id === row.id &&
+    if (quick && dialog?.open && header.status === 'fulfilled' && current.id === row.id &&
         statusOf(current) === 3 && !this.api.locked(current.id) && !this.warning()) {
       this.action.set(quick);
+    } else if (quick && dialog?.open) {
+      dialog.close();
+      if (!this.warning()) this.warning.set('تغيّرت حالة الطلب. حدّث القائمة وراجع التفاصيل.');
     }
     this.detailLoading.set(false);
   }
@@ -174,18 +242,29 @@ export class AdminComponent {
     const action = this.action(),
       order = this.selected();
     if (!action || !order || this.api.busy() || this.detailLoading() || this.warning()) return;
+    const version = this.detailVersion;
     this.notice.set('');
     try {
       const updated = await this.api.perform(action, order, this.payment());
+      if (version !== this.detailVersion) return;
+      this.selected.set(updated);
       this.notice.set(
         'حالة الطلب ' + (order.orderCode ?? order.id) + ' الآن «' + this.labels[statusOf(updated)] + '»',
       );
       dialog.close();
     } catch {
+      if (version !== this.detailVersion) return;
+      dialog.close();
       this.warning.set('تعذّر تأكيد النتيجة. حدّث التفاصيل وراجع حالة الدفع قبل أي إجراء آخر.');
     } finally {
-      this.action.set(null);
-      this.refresh();
+      if (version === this.detailVersion) {
+        this.action.set(null);
+        if (this.detailId() === null) {
+          this.refresh(false);
+        } else if (!this.warning()) {
+          this.reloadDetail();
+        }
+      }
     }
   }
 

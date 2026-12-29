@@ -6,6 +6,10 @@ import { adminGuard, authGuard } from './core/guards/auth.guard';
 export const routes: Routes = [
   {
     path: 'admin',
+    // Keep the shell and its list filters alive while viewing a single order.
+    children: [
+      { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
+    ],
     canActivate: [authGuard, adminGuard],
     loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent),
   },
