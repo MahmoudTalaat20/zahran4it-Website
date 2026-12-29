@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 import {
   Program,
   ProgramPhoto,
@@ -16,7 +17,7 @@ import {
 export class ProgramService {
   private http = inject(HttpClient);
 
-  readonly baseUrl = 'http://192.168.1.150:500';
+  readonly baseUrl = environment.apiBase;
   private readonly endpoint = `${this.baseUrl}/api/UPrograms`;
 
   /**

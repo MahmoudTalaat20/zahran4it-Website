@@ -16,7 +16,7 @@ describe('AboutUsComponent', () => {
   const mockTeamsService = {
     getTeamMembers: () => of(MOCK_MEMBERS),
     photoUrl: (path: string | null | undefined) =>
-      path ? `http://192.168.1.150:500${path}` : null,
+      path ? `http://192.168.1.150:560${path}` : null,
   };
 
   beforeEach(async () => {
@@ -63,7 +63,7 @@ describe('AboutUsComponent', () => {
     fixture.detectChanges();
 
     expect(component.resolvePhoto(MOCK_MEMBERS[0])).toBeNull();
-    expect(component.resolvePhoto(MOCK_MEMBERS[2])).toBe('http://192.168.1.150:500/Team/lotfi.jpg');
+    expect(component.resolvePhoto(MOCK_MEMBERS[2])).toBe('http://192.168.1.150:560/Team/lotfi.jpg');
 
     component.onPhotoError(7);
     expect(component.resolvePhoto(MOCK_MEMBERS[2])).toBeNull();

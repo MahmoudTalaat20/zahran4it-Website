@@ -333,9 +333,9 @@
             >
               @if (isLoading()) {
                 <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                <span>جاري إنشاء الحساب...</span>
+                <span>جاري إرسال رمز التحقق...</span>
               } @else {
-                <span>إنشاء الحساب</span>
+                <span>متابعة وإرسال رمز التحقق</span>
               }
             </button>
           </form>
@@ -437,14 +437,22 @@
           </form>
         } @else {
           <form [formGroup]="forgotResetForm" (ngSubmit)="onForgotResetSubmit()" class="space-y-4">
+            <p class="text-xs text-slate-500">
+              تم إرسال الرمز إلى
+              <span class="font-bold text-[#0B1524]" dir="ltr">{{ pendingEmail() }}</span>
+            </p>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">رمز التحقق (OTP)</label>
               <input
                 type="text"
                 formControlName="otp"
+                placeholder="أدخل الرمز"
                 dir="ltr"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-center text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white"
               />
+              @if (forgotResetForm.controls.otp.touched && forgotResetForm.controls.otp.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">أدخل رمز التحقق (4 أرقام على الأقل).</p>
+              }
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور الجديدة</label>
@@ -453,6 +461,9 @@
                 formControlName="newPassword"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white"
               />
+              @if (forgotResetForm.controls.newPassword.touched && forgotResetForm.controls.newPassword.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.</p>
+              }
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">تأكيد كلمة المرور</label>
@@ -461,6 +472,9 @@
                 formControlName="confirmPass"
                 class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white"
               />
+              @if (forgotResetForm.controls.confirmPass.touched && forgotResetForm.controls.confirmPass.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">يرجى تأكيد كلمة المرور الجديدة.</p>
+              }
             </div>
 
             <button
@@ -475,6 +489,28 @@
                 <span>تعيين كلمة المرور</span>
               }
             </button>
+
+            <div class="flex items-center justify-between pt-2 text-xs font-bold">
+              <button
+                type="button"
+                (click)="resendForgotOtp()"
+                [disabled]="isLoading() || resendCooldown() > 0"
+                class="text-[#287CD8] hover:underline cursor-pointer disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
+              >
+                @if (resendCooldown() > 0) {
+                  <span>إعادة الإرسال بعد {{ resendCooldown() }} ث</span>
+                } @else {
+                  <span>إعادة إرسال الرمز</span>
+                }
+              </button>
+              <button
+                type="button"
+                (click)="forgotStep.set('email')"
+                class="text-slate-500 hover:text-slate-700 cursor-pointer"
+              >
+                تعديل البريد الإلكتروني
+              </button>
+            </div>
           </form>
         }
 

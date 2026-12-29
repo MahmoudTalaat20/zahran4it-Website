@@ -111,8 +111,11 @@ export class AuthComponent implements OnInit {
     this.successMessage.set(null);
     if (nextMode === 'register') {
       this.registerStep.set('form');
+      this.otpVerified.set(false);
+      this.otpForm.reset();
     } else if (nextMode === 'forgot') {
       this.forgotStep.set('email');
+      this.forgotResetForm.reset();
     }
   }
 
@@ -198,25 +201,29 @@ export class AuthComponent implements OnInit {
           address: raw.address.trim(),
         };
 
-        this.authService.register(registerPayload).subscribe({
-          next: (regRes) => {
-            this.isLoading.set(false);
-            if (this.authService.isAuthenticated()) {
-              this.router.navigateByUrl(this.authService.isAdmin() ? '/admin' : this.returnUrl);
-              return;
-            }
-            this.loginForm.patchValue({ mobile: registerPayload.username, password: '' });
-            this.mode.set('login');
-            this.registerStep.set('form');
-            this.successMessage.set(
-              regRes?.message || 'تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.'
-            );
-          },
-          error: (err: Error) => {
-            this.isLoading.set(false);
-            this.errorMessage.set(err.message);
-          },
-        });
+        this.authService
+          .sendOtp({
+            email: registerPayload.email,
+            isForRegister: true,
+          })
+          .subscribe({
+            next: (otpRes) => {
+              this.isLoading.set(false);
+              this.pendingRegisterData = registerPayload;
+              this.pendingEmail.set(registerPayload.email);
+              this.otpVerified.set(false);
+              this.otpForm.reset();
+              this.registerStep.set('otp');
+              this.startResendCooldown();
+              this.successMessage.set(
+                otpRes?.message || 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.'
+              );
+            },
+            error: (err: Error) => {
+              this.isLoading.set(false);
+              this.errorMessage.set(err.message);
+            },
+          });
       },
       error: (err: Error) => {
         this.isLoading.set(false);
@@ -258,6 +265,11 @@ export class AuthComponent implements OnInit {
         this.isLoading.set(false);
         this.pendingRegisterData = null;
         this.otpVerified.set(false);
+        this.otpForm.reset();
+        if (this.authService.isAuthenticated()) {
+          this.router.navigateByUrl(this.authService.isAdmin() ? '/admin' : this.returnUrl);
+          return;
+        }
         this.loginForm.patchValue({ mobile: registerPayload.username, password: '' });
         this.mode.set('login');
         this.registerStep.set('form');
@@ -338,8 +350,31 @@ export class AuthComponent implements OnInit {
     this.authService.sendOtp({ email, isForRegister: false }).subscribe({
       next: (res) => {
         this.isLoading.set(false);
+        this.pendingEmail.set(email.trim());
+        this.forgotResetForm.reset();
         this.forgotStep.set('reset');
+        this.startResendCooldown();
         this.successMessage.set(res?.message || 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.');
+      },
+      error: (err: Error) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(err.message);
+      },
+    });
+  }
+
+  resendForgotOtp(): void {
+    const email = this.forgotEmailForm.getRawValue().email.trim();
+    if (!email || this.isLoading() || this.resendCooldown() > 0) return;
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    this.authService.sendOtp({ email, isForRegister: false }).subscribe({
+      next: (res) => {
+        this.isLoading.set(false);
+        this.startResendCooldown();
+        this.successMessage.set(res?.message || 'تم إعادة إرسال رمز التحقق إلى بريدك الإلكتروني.');
       },
       error: (err: Error) => {
         this.isLoading.set(false);
@@ -354,7 +389,7 @@ export class AuthComponent implements OnInit {
       return;
     }
 
-    const { otp, newPassword, confirmPass } = this.forgotResetForm.getRawValue();
+    const { otp: rawOtp, newPassword, confirmPass } = this.forgotResetForm.getRawValue();
     if (newPassword !== confirmPass) {
       this.errorMessage.set('كلمتا المرور غير متطابقتين.');
       return;
@@ -364,7 +399,8 @@ export class AuthComponent implements OnInit {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    const email = this.forgotEmailForm.getRawValue().email;
+    const email = this.forgotEmailForm.getRawValue().email.trim();
+    const otp = this.normalizeOtp(rawOtp);
     this.authService
       .forgetPassword({
         email,
@@ -375,6 +411,7 @@ export class AuthComponent implements OnInit {
       .subscribe({
         next: (res) => {
           this.isLoading.set(false);
+          this.forgotResetForm.reset();
           this.forgotStep.set('email');
           this.mode.set('login');
           this.successMessage.set(
