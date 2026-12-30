@@ -28,6 +28,11 @@ export const routes: Routes = [
           loadComponent: () => import('./features/admin/components/contact-message-details/contact-message-details.component').then(m => m.ContactMessageDetailsComponent),
         }],
       },
+      {
+        path: 'categories',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/admin/components/categories/categories.component').then(m => m.AdminCategoriesComponent),
+      },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],
     canActivate: [authGuard, adminGuard],

@@ -24,6 +24,13 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
           رسائل التواصل
         </button>
+        <details class="store-menu" [open]="section() === 'categories'">
+          <summary class="store-label">إدارة المتجر</summary>
+        <button routerLink="/admin/categories" [class.active]="section() === 'categories'">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          الأقسام
+        </button>
+        </details>
       </nav>
       <a class="site" routerLink="/home"><svg viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M14 4h6v6M20 4l-10 10"/></svg>عرض الموقع</a>
       <button class="danger" (click)="logout()" [disabled]="api.busy()">تسجيل الخروج</button>

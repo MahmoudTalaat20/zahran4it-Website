@@ -683,3 +683,6 @@ dialog.decision {
   nav button { flex: 1 1 140px; }
   nav svg { flex-shrink: 0; }
 }
+
+.store-label { padding: 16px 14px 4px; color: #526985; font-size: 13px; font-weight: 800; }
+.store-label { cursor: pointer; }

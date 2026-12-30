@@ -1,0 +1,99 @@
+<header class="heading">
+  <div><small>إدارة المتجر</small><h1>إدارة الأقسام</h1><p>تنظيم أقسام المنتجات والتحكم في ظهورها في الصفحة الرئيسية.</p></div>
+  @if (!editing()) {
+    <div class="actions">
+      <button (click)="refresh()" [disabled]="loading() || busy()">↻ تحديث البيانات</button>
+      <button class="primary" (click)="add()" [disabled]="busy() || uncertain() || loading()">＋ إضافة قسم</button>
+    </div>
+  } @else { <button (click)="close()" [disabled]="busy()">العودة إلى الأقسام ←</button> }
+</header>
+@if (notice()) { <p role="status" class="notice">{{ notice() }}</p> }
+@if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+
+@if (editing()) {
+  <section class="editor">
+    <form (ngSubmit)="save()" #categoryForm="ngForm">
+      <h2>{{ selected() ? 'تعديل بيانات القسم' : 'إضافة قسم جديد' }}</h2>
+      <div class="fields">
+        <label>اسم القسم بالعربية <span>*</span>
+          <input name="nameAr" [(ngModel)]="nameAr" required [disabled]="busy() || uncertain()" placeholder="مثال: أجهزة الكمبيوتر" />
+        </label>
+        <label>اسم القسم بالإنجليزية <span>*</span>
+          <input name="nameEn" [(ngModel)]="nameEn" required dir="ltr" [disabled]="busy() || uncertain()" placeholder="Computers" />
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" name="top" [(ngModel)]="top" [disabled]="busy() || uncertain()" />
+        <span><strong>عرض ضمن الأقسام المميزة</strong><small>Top 5 — إظهار القسم ضمن الأقسام المميزة في الموقع.</small></span>
+      </label>
+      @if (!selected()) {
+        <ng-container [ngTemplateOutlet]="photoFields" />
+      }
+      <div class="actions">
+        <button class="primary" type="submit" [disabled]="categoryForm.invalid || !nameAr.trim() || !nameEn.trim() || busy() || uncertain() || reading()">{{ busy() ? 'جارٍ الحفظ…' : 'حفظ القسم' }}</button>
+        <button type="button" (click)="close()" [disabled]="busy()">إلغاء</button>
+      </div>
+    </form>
+    @if (selected(); as row) {
+      <section class="photo-panel">
+        <h2>صورة القسم</h2>
+        <p class="hint">يمكن تحديث الصورة بشكل مستقل عن بيانات القسم.</p>
+        <ng-container [ngTemplateOutlet]="photoFields" />
+        <div class="actions">
+          <button class="primary" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain()">حفظ الصورة</button>
+          @if (row.photoURL) { <button class="danger" (click)="askDelete(row,'photo')" [disabled]="busy() || uncertain()">حذف الصورة</button> }
+        </div>
+      </section>
+    }
+  </section>
+} @else {
+  <form class="search" (ngSubmit)="load(1, search)">
+    <input name="search" type="search" [(ngModel)]="search" placeholder="ابحث باسم القسم..." aria-label="البحث في الأقسام" />
+    <button class="primary" type="submit" [disabled]="loading() || busy()">بحث</button>
+  </form>
+  <div class="list-heading"><h2>قائمة الأقسام</h2><small>{{ total() ?? rows().length }} قسم</small></div>
+  @if (loading()) { <p class="empty" role="status">جارٍ تحميل الأقسام…</p> }
+  @else if (rows().length) {
+    <div class="columns" aria-hidden="true"><span>القسم</span><span>الاسم بالإنجليزية</span><span>الظهور في الرئيسية</span><span>الإجراء</span></div>
+    @for (row of rows(); track row.id) {
+      <article>
+        <div class="identity">
+          <div class="thumb">
+            @if (api.imageUrl(row.photoURL); as img) {
+              <img [src]="img" alt="" loading="lazy" (error)="$any($event.target).hidden = true" />
+            }
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <div><strong>{{ row.name_Ar || '—' }}</strong><small>رقم القسم <bdi>#{{ row.id }}</bdi></small></div>
+        </div>
+        <bdi class="english">{{ row.name_EN || '—' }}</bdi>
+        <span class="badge" [class.featured]="row.isInTop5">{{ row.isInTop5 ? 'مميز' : 'غير مميز' }}</span>
+        <div class="actions"><button class="edit" (click)="edit(row)" [disabled]="busy() || uncertain()">تعديل</button><button class="danger" (click)="askDelete(row,'category')" [disabled]="busy() || uncertain()">حذف</button></div>
+      </article>
+    }
+    <footer><button (click)="load(page()-1)" [disabled]="page() <= 1 || loading() || busy()">السابق</button><span>صفحة {{ page() }}</span><button (click)="load(page()+1)" [disabled]="!more() || loading() || busy()">التالي</button></footer>
+  } @else { <p class="empty">{{ error() ? 'لم يتم تحميل الأقسام.' : 'لا توجد أقسام لعرضها.' }}</p> }
+}
+
+<ng-template #photoFields>
+  <div class="photo-fields">
+    <div class="photo-preview">
+      @if (preview() || api.imageUrl(selected()?.photoURL ?? null); as src) {
+        <img [src]="src" alt="معاينة صورة القسم" (error)="$any($event.target).hidden = true" />
+      }
+      <span>صورة القسم</span>
+    </div>
+    <div>
+      <label>رفع صورة <input type="file" accept="image/jpeg,image/png,image/webp" (change)="choosePhoto($event)" [disabled]="busy() || reading() || uncertain()" /></label>
+      <small>JPG، PNG، WebP — حتى 5 ميجابايت.</small>
+      <label>عنوان الصورة <input [(ngModel)]="photoTitle" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>
+      <label>وصف الصورة <input [(ngModel)]="photoDescription" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>
+    </div>
+  </div>
+</ng-template>
+
+<dialog #confirm>
+  <h2>{{ action() === 'photo' ? 'حذف صورة القسم' : 'حذف القسم' }}</h2>
+  <p>هل تريد {{ action() === 'photo' ? 'حذف صورة' : 'حذف' }} «{{ deleteTarget()?.name_Ar }}»؟</p>
+  <p class="hint">{{ action() === 'category' ? 'قد يمنع الخادم الحذف إذا كان القسم مرتبطًا بمنتجات.' : 'ستتم إزالة الصورة الحالية.' }}</p>
+  <div class="actions"><button (click)="confirm.close()">رجوع</button><button class="danger filled" (click)="deleteConfirmed()" [disabled]="busy()">تأكيد الحذف</button></div>
+</dialog>

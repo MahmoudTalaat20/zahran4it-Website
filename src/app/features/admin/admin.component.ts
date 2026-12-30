@@ -72,7 +72,7 @@ export class AdminComponent {
   private syncPage() {
     const child = this.route.snapshot.firstChild;
     const path = child?.routeConfig?.path;
-    const section = path === 'demo-requests' || path === 'contact-messages' ? path : null;
+    const section = path === 'demo-requests' || path === 'contact-messages' || path === 'categories' ? path : null;
     const raw = section ?? child?.paramMap.get('id') ?? null;
     this.section.set(section);
     if (this.activePath === raw) return;
