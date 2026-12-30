@@ -2,6 +2,9 @@ import { Component, inject, signal, computed, OnInit, OnDestroy, HostListener } 
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CartService } from '../../../../features/cart/services/cart.service';
+import { CatalogEntry, catalogQuery } from '../../../../features/products/models/catalog-directory.model';
+import { CatalogDirectoryService } from '../../../../features/products/services/catalog-directory.service';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
@@ -14,6 +17,26 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   cartService = inject(CartService);
   authService = inject(AuthService);
+
+  private readonly directory = inject(CatalogDirectoryService);
+  private directoryRequest?: Subscription;
+  private directoryLoading = false;
+  private directoryLoaded = false;
+  readonly menuCategories = signal<CatalogEntry[]>([]);
+  categoryLink(category: CatalogEntry) { return catalogQuery('categories', category); }
+
+  private loadMenuCategories(): void {
+    if (this.directoryLoading || this.directoryLoaded) return;
+    this.directoryLoading = true;
+    this.directoryRequest = this.directory.getDirectory('categories').subscribe({
+      next: result => {
+        this.menuCategories.set(result.entries.slice(0, 5));
+        this.directoryLoaded = true;
+        this.directoryLoading = false;
+      },
+      error: () => { this.directoryLoading = false; },
+    });
+  }
 
   isMobileMenuOpen = signal(false);
   isSearchOpen = signal(false);
@@ -41,6 +64,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearDropdownTimeouts();
+    this.directoryRequest?.unsubscribe();
     this.setBodyScrollLock(false);
   }
 
@@ -143,6 +167,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.clearDropdownTimeouts();
     this.isCategoriesDropdownOpen.update((open) => !open);
     if (this.isCategoriesDropdownOpen()) {
+      this.loadMenuCategories();
       this.isStoreDropdownOpen.set(false);
     }
   }
@@ -153,6 +178,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
       this.categoriesTimeout = null;
     }
     this.isCategoriesDropdownOpen.set(true);
+    this.loadMenuCategories();
   }
 
   closeCategoriesDropdown(delay: number = 200): void {
@@ -187,6 +213,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   toggleMobileCategories(): void {
     this.isMobileCategoriesOpen.update((open) => !open);
+    if (this.isMobileCategoriesOpen()) this.loadMenuCategories();
   }
 
   clearSearch(): void {

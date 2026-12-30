@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription, forkJoin } from 'rxjs';
+import { catalogId } from '../../models/catalog-directory.model';
 import { Product, ProductPhoto } from '../../models/product.model';
 import { ProductService, PRODUCT_PLACEHOLDER } from '../../services/product.service';
 import { ProductCardComponent } from '../product-card/product-card.component';
@@ -34,6 +35,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private querySub?: Subscription;
+  private productsSub?: Subscription;
+  private lastRouteProduct: number | null = null;
+  private lastRouteFilters = '';
+  readonly categoryId = signal<number | null>(null);
+  readonly brandId = signal<number | null>(null);
+  readonly categoryName = signal('');
+  readonly brandName = signal('');
+  readonly scopeCategoryName = computed(() => this.products().find(p => p.categoryId === this.categoryId())?.categoryName_Ar || this.categoryName() || '#' + this.categoryId());
+  readonly scopeBrandName = computed(() => this.products().find(p => p.brandId === this.brandId())?.brandName_Ar || this.brandName() || '#' + this.brandId());
 
   // حالة اللغة
   isArabic = signal<boolean>(true);
@@ -128,6 +138,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
     const isAr = this.isArabic();
 
     return list.filter((p) => {
+      if (this.categoryId() !== null && p.categoryId !== this.categoryId()) return false;
+      if (this.brandId() !== null && p.brandId !== this.brandId()) return false;
       // فلتر التصنيف
       if (cat !== 'الكل' && cat !== 'All') {
         const productCat = isAr
@@ -223,6 +235,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
    */
   hasActiveFilters = computed(() => {
     return (
+      this.categoryId() !== null || this.brandId() !== null ||
       this.selectedCategory() !== 'الكل' && this.selectedCategory() !== 'All' ||
       this.searchQuery().trim() !== '' ||
       this.isOfferOnly() ||
@@ -233,29 +246,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isArabic.set(this.productService.isArabic());
-    this.loadProducts();
+    let initial = true;
+    this.querySub = this.route.queryParams.subscribe(params => {
+      const categoryId = catalogId(params['categoryId']);
+      const brandId = catalogId(params['brandId']);
+      const textParam = (key: string): string => typeof params[key] === 'string' ? params[key] : '';
+      const routeFilters = JSON.stringify([categoryId, brandId, textParam('category'), textParam('q'), textParam('filter')]);
+      const scopeChanged = initial || categoryId !== this.categoryId() || brandId !== this.brandId();
+      this.categoryId.set(categoryId);
+      this.brandId.set(brandId);
+      this.categoryName.set(textParam('categoryName'));
+      this.brandName.set(textParam('brandName'));
 
-    // الاستماع لباراميترات الرابط (query params)
-    this.querySub = this.route.queryParams.subscribe((params) => {
-      if (params['q']) {
-        this.searchQuery.set(params['q']);
+      if (initial || this.lastRouteFilters !== routeFilters) {
+        this.lastRouteFilters = routeFilters;
+        this.searchQuery.set(textParam('q'));
+        this.selectedCategory.set(categoryId ? 'الكل' : textParam('category') || 'الكل');
+        this.isOfferOnly.set(params['filter'] === 'offers');
+        this.isBestSellerOnly.set(params['filter'] === 'bestseller');
+        this.isNewArrivalOnly.set(params['filter'] === 'new');
+        this.currentPage.set(1);
       }
-      if (params['filter'] === 'offers') {
-        this.isOfferOnly.set(true);
-      } else if (params['filter'] === 'bestseller') {
-        this.isBestSellerOnly.set(true);
-      } else if (params['filter'] === 'new') {
-        this.isNewArrivalOnly.set(true);
-      }
-      if (params['category']) {
-        this.selectedCategory.set(params['category']);
-      }
-      if (params['product']) {
-        const prodId = Number(params['product']);
-        if (!isNaN(prodId) && prodId > 0) {
-          this.openProductModalById(prodId);
-        }
-      }
+      if (scopeChanged) this.loadProducts();
+      initial = false;
+      const productId = catalogId(params['product']);
+      if (productId && this.lastRouteProduct !== productId) this.openProductModalById(productId);
+      this.lastRouteProduct = productId;
     });
 
     // فحص المسار المباشر إذا كان /products/:id
@@ -270,6 +286,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.querySub?.unsubscribe();
+    this.productsSub?.unsubscribe();
+    this.lockBodyScroll(false);
   }
 
   /**
@@ -279,7 +297,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.isLoading.set(true);
     this.hasError.set(false);
 
-    this.productService.getProducts({ sortField: 'Id', pageSize: 120 }).subscribe({
+    this.productsSub?.unsubscribe();
+    this.products.set([]);
+    this.currentPage.set(1);
+    const categoryId = this.categoryId() ?? undefined;
+    const brandId = this.brandId() ?? undefined;
+    this.productsSub = this.productService.getProducts({
+      sortField: 'Id', pageSize: 120, categoryId, brandId,
+      allPages: categoryId !== undefined || brandId !== undefined,
+    }).subscribe({
       next: (items) => {
         if (!items || items.length === 0) {
           this.products.set([]);
@@ -351,6 +377,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.isBestSellerOnly.set(false);
     this.isNewArrivalOnly.set(false);
     this.currentPage.set(1);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { categoryId: null, brandId: null, categoryName: null, brandName: null, category: null, q: null, filter: null },
+      queryParamsHandling: 'merge',
+    });
   }
 
   /**
