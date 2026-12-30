@@ -82,6 +82,7 @@ export class BlogDetailsComponent implements OnInit {
   );
 
   private currentArticleId = 0;
+  private requestVersion = 0;
 
   ngOnInit(): void {
     if (this.id) {
@@ -98,6 +99,7 @@ export class BlogDetailsComponent implements OnInit {
   }
 
   fetchArticle(id: number): void {
+    const requestVersion = ++this.requestVersion;
     if (!id || isNaN(id)) {
       this.hasError.set(true);
       this.errorMessage.set(
@@ -116,8 +118,9 @@ export class BlogDetailsComponent implements OnInit {
     this.previousArticleId.set(null);
     this.nextArticleId.set(null);
 
-    this.articleService.getArticleDetails(id).subscribe({
+    this.articleService.getArticleDetails(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => {
+        if (requestVersion !== this.requestVersion) return;
         const data = response?.result;
         if (data) {
           this.article.set(data);
@@ -138,6 +141,7 @@ export class BlogDetailsComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
+        if (requestVersion !== this.requestVersion) return;
         console.error('Error fetching article detail:', err);
         this.hasError.set(true);
         this.errorMessage.set(

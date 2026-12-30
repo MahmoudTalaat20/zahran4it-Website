@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import {
@@ -28,6 +28,7 @@ export class ProductService {
 
   readonly baseUrl = environment.apiBase;
   private readonly endpoint = `${this.baseUrl}/api/Products`;
+  private readonly publicEndpoint = `${this.baseUrl}/api/Home/GetProducts`;
   private readonly productImagesEndpoint = `${this.baseUrl}/api/ProductImages`;
 
   /**
@@ -79,9 +80,25 @@ export class ProductService {
     return this.http.get<ProductsResponse>(this.endpoint, { params }).pipe(
       map((res) => res?.items || []),
       catchError((error) => {
-        console.error('Error fetching products list:', error);
-        // إرجاع مصفوفة فارغة لتجنب كسر الصفحة عند فشل الطلب
-        return of([] as Product[]);
+        if (this.isAccessDenied(error)) {
+          return this.getPublicProducts().pipe(map(items => {
+            const query = options?.searchValue?.trim().toLowerCase();
+            let rows = items.filter(item =>
+              (options?.categoryId === undefined || item.categoryId === options.categoryId) &&
+              (options?.brandId === undefined || item.brandId === options.brandId) &&
+              (options?.statusId === undefined || item.statusId === options.statusId) &&
+              (!query || [item.name_Ar, item.name_En, item.modelName].some(value => value?.toLowerCase().includes(query)))
+            );
+            if (!options?.sortField || options.sortField.toLowerCase() === 'id') {
+              const direction = options?.sortDirection?.toLowerCase() === 'desc' ? -1 : 1;
+              rows = [...rows].sort((a, b) => direction * (a.id - b.id));
+            }
+            const size = options?.pageSize ?? 100;
+            const start = Math.max(0, (options?.pageNumber ?? 1) - 1) * size;
+            return rows.slice(start, start + size);
+          }));
+        }
+        return throwError(() => error);
       })
     );
   }
@@ -103,8 +120,11 @@ export class ProductService {
           return (res as Product) || null;
         }),
         catchError((error) => {
-          console.error(`Error fetching product details for id ${id}:`, error);
-          return of(null);
+          if (this.isAccessDenied(error)) {
+            return this.getPublicProducts().pipe(map(items => items.find(item => item.id === id) ?? null));
+          }
+          if (error.status === 404) return of(null);
+          return throwError(() => error);
         })
       );
   }
@@ -139,8 +159,22 @@ export class ProductService {
    * if path is empty return placeholder, if already starts with http return as is,
    * otherwise return environment.apiBase + path
    */
+  private isAccessDenied(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403);
+  }
+
+  private getPublicProducts(): Observable<Product[]> {
+    return this.http.get<Product[] | { result: Product[] }>(this.publicEndpoint).pipe(
+      map(response => {
+        const items = Array.isArray(response) ? response : response?.result;
+        if (!Array.isArray(items)) throw new Error('Invalid public products response');
+        return items;
+      })
+    );
+  }
+
   imageUrl(path: string | null | undefined): string {
-    if (!path || !path.trim() || path === 'null') {
+    if (!path || !path.trim() || /^(null|string|undefined)$/i.test(path.trim())) {
       return PRODUCT_PLACEHOLDER.DEFAULT;
     }
     const trimmed = path.trim();

@@ -8,7 +8,9 @@ import { LoadingService, SKIP_GLOBAL_LOADING } from '../services/loading.service
 export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   const platformId = inject(PLATFORM_ID);
   const loadingService = inject(LoadingService);
-  const isApiRequest = req.url.startsWith(environment.apiBase);
+  // Do not send tokens to a URL that only shares the hostname prefix.
+  const apiPrefix = environment.apiBase.replace(/\/+$/, '') + '/api/';
+  const isApiRequest = req.url.startsWith(apiPrefix);
   const shouldShowLoader =
     isPlatformBrowser(platformId) &&
     isApiRequest &&

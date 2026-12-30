@@ -179,7 +179,7 @@
                     [src]="articleService.photoUrl(featured.photoURL)"
                     [alt]="featured.title_Ar"
                     class="max-h-full max-w-full object-contain"
-                    (error)="$any($event.target).style.display='none'"
+                    (error)="onImageError($event)"
                   />
                 } @else {
                   <div class="text-6xl sm:text-7xl select-none filter drop-shadow-sm">
@@ -209,7 +209,7 @@
                         [src]="articleService.photoUrl(article.photoURL)"
                         [alt]="article.title_Ar"
                         class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                        (error)="$any($event.target).style.display='none'"
+                        (error)="onImageError($event)"
                       />
                     } @else {
                       <div class="text-5xl select-none group-hover:scale-110 transition-transform duration-300">
