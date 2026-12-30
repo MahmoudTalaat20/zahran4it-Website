@@ -1,0 +1,103 @@
+<main dir="rtl" class="min-h-screen bg-canvas text-navy font-cairo">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <nav class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-5" aria-label="مسار الصفحة">
+      <a routerLink="/home" class="hover:text-action">الرئيسية</a><span aria-hidden="true">/</span>
+      <a routerLink="/packages" class="hover:text-action">الباقات</a><span aria-hidden="true">/</span>
+      <span aria-current="page" class="font-bold text-navy">{{ item() ? name(item()!) : 'تفاصيل الباقة' }}</span>
+    </nav>
+    <div class="flex items-center flex-wrap justify-between gap-3 mb-6">
+      <h1 class="text-2xl sm:text-3xl font-black">تفاصيل الباقة</h1>
+      <a routerLink="/packages" class="secondary-button">العودة للباقات <span aria-hidden="true">←</span></a>
+    </div>
+    @if (loading()) {
+      <p class="sr-only" role="status">جاري تحميل التفاصيل</p>
+      <div class="grid lg:grid-cols-3 gap-5 animate-pulse" aria-hidden="true">
+        <div class="bg-white border border-divider rounded-2xl p-5 lg:col-span-2"><div class="h-64 bg-slate-100 rounded-xl"></div></div>
+        <div class="bg-white border border-divider rounded-2xl p-5"><div class="h-64 bg-slate-100 rounded-xl"></div></div>
+      </div>
+    } @else if (failed()) {
+      <div class="package-state" role="alert">
+        <h2 class="font-extrabold text-lg">تعذر تحميل تفاصيل الباقة</h2>
+        <button class="primary-button" type="button" (click)="load()">إعادة المحاولة</button>
+      </div>
+    } @else if (item(); as p) {
+      <div class="grid lg:grid-cols-3 gap-5 items-start">
+        <div class="lg:col-span-2 flex flex-col gap-5">
+          <section class="rounded-2xl border border-divider bg-white p-5 sm:p-6 grid sm:grid-cols-2 gap-5 items-center">
+            <div class="rounded-xl bg-canvas h-56 sm:h-64 flex items-center justify-center overflow-hidden">
+              <img [src]="image(p.imageURL)" [alt]="name(p)" (error)="imageError($event)" class="h-full w-full object-contain p-5">
+            </div>
+            <div>
+              <span class="text-xs font-bold text-action bg-tint rounded-full px-3 py-1">باقة</span>
+              <h2 class="text-xl sm:text-2xl font-black mt-3 break-words">{{ name(p) }}</h2>
+              @if (p.name_En && p.name_En !== p.name_Ar && p.name_Ar) { <p dir="auto" class="text-sm mt-1 text-slate-500">{{ p.name_En }}</p> }
+              @if (p.description_Ar || p.description_En) { <p class="leading-7 text-sm text-slate-600 mt-4 whitespace-pre-line break-words">{{ p.description_Ar || p.description_En }}</p> }
+            </div>
+          </section>
+          <section class="rounded-2xl border border-divider bg-white p-5 sm:p-6">
+            <div class="flex justify-between items-center gap-2 mb-5">
+              <h2 class="text-lg font-extrabold">محتويات الباقة</h2>
+              <span class="text-xs text-slate-500">{{ products().length }} صنف</span>
+            </div>
+            @if (!products().length) {
+              <p class="text-sm text-slate-500 text-center py-8 bg-canvas rounded-xl">لا توجد منتجات مضافة لهذه الباقة حالياً.</p>
+            } @else {
+              <div class="divide-y divide-divider">
+                @for (product of products(); track product.id) {
+                  <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-16 h-16 shrink-0 bg-canvas rounded-xl flex items-center justify-center overflow-hidden">
+                        <img [src]="image(product.imageURL)" [alt]="product.productName_Ar || product.productName_En || 'منتج'" (error)="imageError($event)" loading="lazy" class="w-full h-full object-contain p-1.5">
+                      </div>
+                      <div class="min-w-0">
+                        <a [routerLink]="['/products', product.productId]" class="font-bold hover:text-action break-words">{{ product.productName_Ar || product.productName_En || 'منتج #' + product.productId }}</a>
+                        <p class="text-xs text-slate-500 mt-1">الكمية: {{ product.quantity }}</p>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-sm">
+                      <div><p class="text-xs text-slate-500 mb-1">سعر الوحدة في الباقة</p>
+                        @if (product.productPackagePrice !== null) { <span class="font-bold text-action">{{ product.productPackagePrice | number:'1.0-2' }} ج.م</span> } @else { <span class="text-slate-500">غير متاح</span> }
+                        @if (product.productStandardPrice !== null && product.productPackagePrice !== null && product.productStandardPrice > product.productPackagePrice) { <span class="text-xs line-through text-slate-500 ms-2">{{ product.productStandardPrice | number:'1.0-2' }}</span> }
+                      </div>
+                      <div><p class="text-xs text-slate-500 mb-1">الإجمالي</p>
+                        @if (product.total !== null) { <span class="font-bold">{{ product.total | number:'1.0-2' }} ج.م</span> } @else { <span class="text-slate-500">غير متاح</span> }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        </div>
+
+        <aside class="bg-white rounded-2xl border border-divider p-5 sm:p-6 lg:sticky lg:top-6">
+          <h2 class="text-lg font-extrabold mb-5">ملخص الباقة</h2>
+          <div class="space-y-3 text-sm">
+            @if (p.totalBeforeDiscount !== null && p.totalBeforeDiscount > 0 && showPrice(p)) {
+              <div class="flex justify-between gap-2"><span class="text-slate-500">قبل الخصم</span><span class="font-bold">{{ p.totalBeforeDiscount | number:'1.0-2' }} ج.م</span></div>
+              @if (p.final !== null && p.totalBeforeDiscount > p.final) {
+                <div class="flex justify-between gap-2 text-emerald-700"><span>قيمة التوفير</span><span class="font-bold">{{ (p.totalBeforeDiscount - p.final) | number:'1.0-2' }} ج.م</span></div>
+              }
+            }
+            <div class="flex justify-between items-center gap-2 border-t border-divider pt-4">
+              <span class="font-bold">سعر الباقة</span>
+              @if (showPrice(p)) { <span class="text-xl font-black text-action">{{ p.final | number:'1.0-2' }} ج.م</span> } @else { <span class="text-slate-500">غير متاح</span> }
+            </div>
+          </div>
+          @if (purchaseIssue(); as issue) {
+            <p role="status" class="bg-canvas text-slate-600 text-sm rounded-xl p-3 mt-5">{{ issue }}</p>
+          }
+          <button type="button" class="primary-button w-full mt-5" [disabled]="adding() || !!purchaseIssue()" (click)="addToCart()">{{ adding() ? 'جاري الإضافة...' : 'إضافة الباقة للسلة' }}</button>
+          @if (added()) { <p class="text-sm text-emerald-700 font-bold mt-3" role="status">تمت إضافة الباقة للسلة بنجاح.</p> }
+          @if (addError(); as error) { <p class="text-sm text-rose-700 mt-3" role="alert">{{ error }}</p> }
+          <a routerLink="/cart" class="secondary-button w-full mt-3">عرض سلة المشتريات</a>
+        </aside>
+      </div>
+    } @else {
+      <div class="package-state">
+        <h2 class="font-extrabold text-lg">الباقة المطلوبة غير موجودة</h2>
+        <a class="primary-button" routerLink="/packages">عرض الباقات</a>
+      </div>
+    }
+  </div>
+</main>

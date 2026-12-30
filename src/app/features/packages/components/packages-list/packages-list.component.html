@@ -1,0 +1,84 @@
+<main dir="rtl" class="min-h-screen bg-canvas text-navy font-cairo">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <nav class="flex items-center gap-2 text-xs text-slate-500 mb-5" aria-label="مسار الصفحة">
+      <a routerLink="/home" class="hover:text-action">الرئيسية</a><span aria-hidden="true">/</span>
+      <a routerLink="/products" class="hover:text-action">المتجر</a><span aria-hidden="true">/</span>
+      <span aria-current="page" class="font-bold text-navy">الباقات</span>
+    </nav>
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black">الباقات والخصومات</h1>
+        <p class="text-sm text-slate-500 mt-2">اكتشف الباقات ومحتوياتها واختر المناسب لنشاطك.</p>
+      </div>
+      <a routerLink="/products" class="secondary-button self-start sm:self-auto">جميع المنتجات <span aria-hidden="true">←</span></a>
+    </div>
+    <div class="bg-white rounded-2xl border border-divider p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 mb-6">
+      <nav class="flex flex-wrap gap-2 text-sm font-bold" aria-label="تصفح المتجر">
+        <a routerLink="/products" class="secondary-button">المنتجات</a>
+        <a routerLink="/categories" class="secondary-button">الأقسام</a>
+        <a routerLink="/brands" class="secondary-button">البراندات</a>
+        <span class="primary-button" aria-current="page">الباقات</span>
+      </nav>
+      <div class="w-full lg:max-w-sm">
+        <label for="package-search" class="sr-only">ابحث عن باقة</label>
+        <input id="package-search" type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="ابحث عن باقة..." class="w-full rounded-xl bg-canvas border border-divider px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+      </div>
+    </div>
+
+    @if (loading()) {
+      <p class="sr-only" role="status">جاري تحميل الباقات</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-hidden="true">
+        @for (n of [1,2,3]; track n) {
+          <div class="bg-white border border-divider p-4 rounded-2xl animate-pulse">
+            <div class="h-44 bg-slate-100 rounded-xl"></div><div class="h-5 w-2/3 bg-slate-100 rounded mt-4"></div><div class="h-10 bg-slate-100 rounded-xl mt-6"></div>
+          </div>
+        }
+      </div>
+    } @else if (failed()) {
+      <div class="package-state" role="alert">
+        <h2 class="font-extrabold text-lg">تعذر تحميل الباقات</h2>
+        <p class="text-slate-500 text-sm">يرجى المحاولة مرة أخرى.</p>
+        <button type="button" class="primary-button" (click)="load()">إعادة المحاولة</button>
+      </div>
+    } @else {
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-extrabold">قائمة الباقات</h2><span class="text-xs text-slate-500" aria-live="polite">{{ filtered().length }} باقة</span>
+      </div>
+      @if (!filtered().length) {
+        <div class="package-state">
+          <h2 class="font-extrabold">{{ query().trim() ? 'لا توجد نتائج مطابقة' : 'لا توجد باقات حالياً' }}</h2>
+          @if (query().trim()) { <button type="button" class="secondary-button" (click)="query.set('')">مسح البحث</button> }
+          @else { <a routerLink="/products" class="primary-button">تصفح المنتجات</a> }
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          @for (p of filtered(); track p.id) {
+            <a [routerLink]="['/packages', p.id]" class="group rounded-2xl bg-white border border-divider p-4 shadow-xs hover:shadow-md hover:border-blue-300 transition flex flex-col">
+              <div class="relative h-44 rounded-xl bg-canvas flex items-center justify-center overflow-hidden">
+                <img [src]="image(p.imageURL)" [alt]="name(p)" (error)="imageError($event)" loading="lazy" class="h-full w-full object-contain p-4">
+                @if (!p.isValid) { <span class="absolute top-3 start-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-500 shadow-xs">غير متاحة</span> }
+                @else if (!showPrice(p)) { <span class="absolute top-3 start-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-500 shadow-xs">السعر غير متاح</span> }
+                @else if (p.totalBeforeDiscount !== null && p.final !== null && p.totalBeforeDiscount > p.final) {
+                  <span class="absolute top-3 start-3 rounded-full bg-tint px-3 py-1 text-xs text-action font-bold">وفر {{ (p.totalBeforeDiscount - p.final) | number:'1.0-2' }} ج.م</span>
+                }
+              </div>
+              <div class="py-4 flex-1">
+                <h3 class="text-lg font-extrabold break-words">{{ name(p) }}</h3>
+                @if (p.description_Ar || p.description_En) { <p class="text-sm mt-2 text-slate-500 line-clamp-2">{{ p.description_Ar || p.description_En }}</p> }
+                <div class="flex flex-wrap items-baseline gap-2 mt-4">
+                  @if (showPrice(p)) {
+                    <span class="text-xl font-black text-action">{{ p.final | number:'1.0-2' }} ج.م</span>
+                    @if (p.totalBeforeDiscount !== null && p.final !== null && p.totalBeforeDiscount > p.final) {
+                      <span class="text-xs text-slate-500 line-through">{{ p.totalBeforeDiscount | number:'1.0-2' }} ج.م</span>
+                    }
+                  } @else { <span class="text-sm text-slate-500">السعر غير متاح</span> }
+                </div>
+              </div>
+              <span class="border-t border-divider pt-3 text-action font-bold text-sm flex justify-between items-center">عرض التفاصيل <span aria-hidden="true" class="group-hover:-translate-x-1 transition-transform">←</span></span>
+            </a>
+          }
+        </div>
+      }
+    }
+  </div>
+</main>
