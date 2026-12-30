@@ -19,7 +19,7 @@ export class DemoRequestsComponent {
   more = signal(false);
   total = signal<number | null>(null);
   search = '';
-  filters = ['الكل', 'جديد', 'تم التواصل', 'غير محدد'];
+  filters = ['الكل', 'جديد', 'تم التواصل'];
   filter = signal(0);
   visible = computed(() =>
     this.rows().filter((row) => !this.filter() || this.state(row) === this.filter()),
@@ -32,7 +32,7 @@ export class DemoRequestsComponent {
   }
 
   state(row: DemoRequest) {
-    return row.isDone == null ? 3 : row.isDone ? 2 : 1;
+    return row.isDone ? 2 : 1;
   }
 
   async load(page: number, query = this.search) {
@@ -46,6 +46,7 @@ export class DemoRequestsComponent {
       this.rows.set(data.rows);
       this.more.set(data.more);
       this.total.set(data.total);
+      this.api.refreshNewCount();
     } catch {
       this.error.set('تعذّر تحميل طلبات النسخ التجريبية. راجع الاتصال والصلاحيات ثم أعد المحاولة.');
       this.total.set(null);

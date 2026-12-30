@@ -88,15 +88,17 @@
 
 <ng-template #photoFields>
   <div class="photo-fields">
-    <div class="photo-preview">
-      @if (preview() || api.imageUrl(selected()?.photoURL ?? null); as src) {
-        <img [src]="src" alt="معاينة صورة القسم" (error)="$any($event.target).hidden = true" />
-      }
-      <span>صورة القسم</span>
+    <div>
+      <app-image-upload-dropzone
+        label="إضافة صورة للقسم"
+        [previewSrc]="preview() || api.imageUrl(selected()?.photoURL ?? null) || null"
+        [disabled]="busy() || reading() || uncertain()"
+        ariaLabel="اختيار صورة القسم"
+        (fileSelected)="handlePhotoFile($event)"
+      />
+      <small>JPG، PNG، WebP — حتى 5 ميجابايت.</small>
     </div>
     <div>
-      <label>رفع صورة <input type="file" accept="image/jpeg,image/png,image/webp" (change)="choosePhoto($event)" [disabled]="busy() || reading() || uncertain()" /></label>
-      <small>JPG، PNG، WebP — حتى 5 ميجابايت.</small>
       <label>عنوان الصورة <input [(ngModel)]="photoTitle" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>
       <label>وصف الصورة <input [(ngModel)]="photoDescription" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>
     </div>

@@ -37,12 +37,14 @@
           </div>
           <div class="photo-editor">
             <div class="photo-heading"><strong>صورة المنتج</strong><small>الصورة الرئيسية للمنتج</small></div>
-            <label class="upload">
-              <span class="upload-icon" aria-hidden="true">↑</span><strong>إضافة صورة المنتج</strong><small>اضغط لاختيار صورة</small>
-              @if (preview() || images.imageUrl(selected()?.photoURL ?? null); as src) { <img [src]="src" alt="معاينة صورة المنتج" (error)="$any($event.target).hidden=true" /> }
-              <input class="file-input" type="file" accept="image/png,image/jpeg,image/webp" (change)="choosePhoto($event)" aria-label="اختيار صورة المنتج" />
-            </label>
-            <small>اضغط على الصورة لتغييرها · JPG، PNG، WebP — حتى 5 ميجابايت</small>
+            <app-image-upload-dropzone
+              label="إضافة صورة للمنتج"
+              [previewSrc]="preview() || images.imageUrl(selected()?.photoURL ?? null) || null"
+              [disabled]="busy() || reading() || uncertain()"
+              ariaLabel="اختيار صورة المنتج"
+              (fileSelected)="handlePhotoFile($event)"
+            />
+            <small>اضغط على الصورة أو اسحب صورة جديدة لتغييرها · JPG، PNG، WebP — حتى 5 ميجابايت</small>
             <label>عنوان الصورة<input name="photoTitle" [(ngModel)]="photoTitle" /></label>
             <label>وصف الصورة<input name="photoDescription" [(ngModel)]="photoDescription" /></label>
             @if (selected(); as row) {

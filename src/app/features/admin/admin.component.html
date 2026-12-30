@@ -1,10 +1,44 @@
 @if (auth.isAdmin()) {
   <div dir="rtl" class="shell font-cairo">
-    <aside>
-      <a class="brand" routerLink="/home" aria-label="زهران ZITS - عرض الموقع">
-        <img src="/logo.png" width="54" height="54" alt="شعار زهران" />
+    <div class="mobile-topbar">
+      <a class="mobile-brand" routerLink="/home" aria-label="زهران ZITS - عرض الموقع">
+        <img src="/logo.png" width="38" height="38" alt="شعار زهران" />
         <div>زهران <bdi>ZITS</bdi><small>للبرمجيات والأنظمة المتقدمة</small></div>
       </a>
+      <button
+        type="button"
+        class="menu-toggle"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-label="فتح قائمة الإدارة"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    @if (mobileMenuOpen()) {
+      <div class="drawer-backdrop" (click)="closeMobileMenu()" aria-hidden="true"></div>
+    }
+
+    <aside [class.open]="mobileMenuOpen()">
+      <div class="brand-row">
+        <a class="brand" routerLink="/home" (click)="closeMobileMenu()" aria-label="زهران ZITS - عرض الموقع">
+          <img src="/logo.png" width="54" height="54" alt="شعار زهران" />
+          <div>زهران <bdi>ZITS</bdi><small>للبرمجيات والأنظمة المتقدمة</small></div>
+        </a>
+        <button
+          type="button"
+          class="drawer-close"
+          (click)="closeMobileMenu()"
+          aria-label="إغلاق قائمة الإدارة"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
       <nav aria-label="لوحة الإدارة">
         <button [class.active]="!section() && home() && detailId() === null" (click)="navigate(true)">
           <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
@@ -16,23 +50,30 @@
             <b>{{ counts()[3] }}</b>
           }
         </button>
-        <button routerLink="/admin/demo-requests" [class.active]="section() === 'demo-requests'">
+        <button routerLink="/admin/demo-requests" (click)="closeMobileMenu()" [class.active]="section() === 'demo-requests'">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M10 8l5 3-5 3z"/></svg>
           طلبات النسخ التجريبية
+          @if (demoRequests.newCount()) {
+            <b>{{ demoRequests.newCount() }}</b>
+          }
         </button>
-        <button routerLink="/admin/contact-messages" [class.active]="section() === 'contact-messages'">
+        <button routerLink="/admin/contact-messages" (click)="closeMobileMenu()" [class.active]="section() === 'contact-messages'">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
           رسائل التواصل
         </button>
-        <details class="store-menu" [open]="section() === 'categories'">
+        <details class="store-menu" [open]="section() === 'categories' || section() === 'brands'">
           <summary class="store-label">إدارة المتجر</summary>
-        <button routerLink="/admin/categories" [class.active]="section() === 'categories'">
+        <button routerLink="/admin/categories" (click)="closeMobileMenu()" [class.active]="section() === 'categories'">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           الأقسام
         </button>
+        <button routerLink="/admin/brands" (click)="closeMobileMenu()" [class.active]="section() === 'brands'">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg>
+          البراندات
+        </button>
         </details>
       </nav>
-      <a class="site" routerLink="/home"><svg viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M14 4h6v6M20 4l-10 10"/></svg>عرض الموقع</a>
+      <a class="site" routerLink="/home" (click)="closeMobileMenu()"><svg viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M14 4h6v6M20 4l-10 10"/></svg>عرض الموقع</a>
       <button class="danger" (click)="logout()" [disabled]="api.busy()">تسجيل الخروج</button>
     </aside>
     <main>

@@ -35,12 +35,22 @@ form {
   align-items: center;
   gap: 12px;
 }
-.brand {
+.mobile-topbar,
+.drawer-backdrop,
+.drawer-close {
+  display: none;
+}
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: var(--ink);
-  color: white;
-  border-radius: 0;
   margin: 0 -16px;
   padding: 24px 16px;
+}
+.brand {
+  color: white;
+  border-radius: 0;
   font-size: 22px;
   font-weight: 900;
   line-height: 1.4;
@@ -464,36 +474,89 @@ article .when {
   .shell {
     display: block;
   }
-  aside {
-    position: static;
-    height: auto;
-    flex-direction: row;
+  .mobile-topbar {
+    display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0 14px 12px;
-    overflow: visible;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--ink);
+    color: white;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   }
-  .brand {
-    width: calc(100% + 28px);
-    margin: 0 -14px;
-    padding: 14px 18px;
+  .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  .mobile-brand img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+  }
+  .mobile-brand bdi {
+    color: #60a5fa;
+  }
+  .mobile-brand small {
+    color: #c5d7eb;
+    font-size: 11px;
+  }
+  .menu-toggle,
+  .drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: rgba(30, 41, 59, 0.85);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
     flex-shrink: 0;
   }
+  .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 21, 36, 0.68);
+    backdrop-filter: blur(2px);
+    z-index: 60;
+  }
+  aside {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(86vw, 320px);
+    height: 100dvh;
+    z-index: 70;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 16px 20px;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    box-shadow: -8px 0 30px rgba(11, 21, 36, 0.28);
+  }
+  aside.open {
+    transform: translateX(0);
+  }
+  .brand-row {
+    padding: 16px;
+  }
+  .brand {
+    font-size: 18px;
+  }
   .brand img {
-    width: 42px;
-    height: 42px;
-  }
-  nav {
-    display: flex;
-    flex: 1;
-  }
-  nav button {
-    margin: 0;
-    justify-content: center;
-  }
-  .site {
-    margin: 0;
+    width: 40px;
+    height: 40px;
   }
   main {
     padding-top: 20px;
@@ -531,12 +594,6 @@ article .when {
   }
   h2 {
     font-size: 19px;
-  }
-  nav {
-    flex-basis: 100%;
-  }
-  aside .danger {
-    margin-inline-start: auto;
   }
 }
 @media (max-width: 480px) {
@@ -673,15 +730,9 @@ dialog.decision {
 }
 @media print {
   .shell { display: block; background: white; }
-  aside, button, .controls, dialog, .notice { display: none !important; }
+  .mobile-topbar, .drawer-backdrop, aside, button, .controls, dialog, .notice { display: none !important; }
   main { padding: 0; }
   .order-view section, .line { break-inside: avoid; }
-}
-
-@media (max-width: 1020px) {
-  nav { flex-wrap: wrap; flex-basis: 100%; }
-  nav button { flex: 1 1 140px; }
-  nav svg { flex-shrink: 0; }
 }
 
 .store-label { padding: 16px 14px 4px; color: #526985; font-size: 13px; font-weight: 800; }

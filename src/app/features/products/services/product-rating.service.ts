@@ -1,25 +1,64 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, finalize, map, tap } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
+import { SKIP_GLOBAL_LOADING } from '../../../core/services/loading.service';
 import {
   ProductRatingItem,
   ProductRatingRequest,
   ProductRatingsResponse,
 } from '../models/product-rating.model';
 
+export interface ProductRatingSummary {
+  average: number;
+  count: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class ProductRatingService {
   private http = inject(HttpClient);
+  private platformId = inject(PLATFORM_ID);
   private readonly endpoint = `${environment.apiBase}/api/ProductRating`;
+  private readonly ratingsCache = signal<Record<number, ProductRatingSummary>>({});
+  private readonly inFlight = new Set<number>();
+
+  getRatingSummary(productId: number): ProductRatingSummary | undefined {
+    return this.ratingsCache()[productId];
+  }
+
+  ensureProductRating(productId: number): void {
+    if (!isPlatformBrowser(this.platformId) || !productId || isNaN(productId)) {
+      return;
+    }
+    if (this.ratingsCache()[productId] || this.inFlight.has(productId)) {
+      return;
+    }
+    this.inFlight.add(productId);
+    this.getRatingsByProduct(productId, true)
+      .pipe(finalize(() => this.inFlight.delete(productId)))
+      .subscribe();
+  }
+
+  private updateCache(productId: number, items: ProductRatingItem[]): void {
+    const count = items.length;
+    const average =
+      count === 0
+        ? 0
+        : Math.round((items.reduce((sum, item) => sum + (item.rating || 0), 0) / count) * 10) / 10;
+    this.ratingsCache.update((prev) => ({
+      ...prev,
+      [productId]: { average, count },
+    }));
+  }
 
   /**
    * GET /api/ProductRating?ProductId=...
    */
-  getRatingsByProduct(productId: number): Observable<ProductRatingItem[]> {
+  getRatingsByProduct(productId: number, skipLoading = false): Observable<ProductRatingItem[]> {
     if (!productId || isNaN(productId)) {
       return of([]);
     }
@@ -29,11 +68,16 @@ export class ProductRatingService {
       .set('SortDirection', 'desc')
       .set('PageSize', '50');
 
-    return this.http.get<ProductRatingsResponse | ProductRatingItem[]>(this.endpoint, { params }).pipe(
+    const options = skipLoading
+      ? { params, context: new HttpContext().set(SKIP_GLOBAL_LOADING, true) }
+      : { params };
+
+    return this.http.get<ProductRatingsResponse | ProductRatingItem[]>(this.endpoint, options).pipe(
       map((res) => {
         if (Array.isArray(res)) return res;
         return res?.items || [];
       }),
+      tap((items) => this.updateCache(productId, items)),
       catchError((error) => {
         console.error(`Error fetching ratings for product ${productId}:`, error);
         return of([] as ProductRatingItem[]);

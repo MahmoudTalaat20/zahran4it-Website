@@ -1,8 +1,9 @@
-import { Component, Input, Output, EventEmitter, inject, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Product } from '../../models/product.model';
 import { ProductService, PRODUCT_PLACEHOLDER } from '../../services/product.service';
 import { CartService } from '../../../cart/services/cart.service';
+import { ProductRatingService } from '../../services/product-rating.service';
 
 @Component({
   selector: 'app-product-card',
@@ -11,9 +12,10 @@ import { CartService } from '../../../cart/services/cart.service';
   templateUrl: './product-card.component.html',
   styleUrl: './product-card.component.css',
 })
-export class ProductCardComponent {
+export class ProductCardComponent implements OnInit {
   productService = inject(ProductService);
   cartService = inject(CartService);
+  private productRatingService = inject(ProductRatingService);
 
   @Input({ required: true }) product!: Product;
   @Input() isArabic: boolean = true;
@@ -25,6 +27,17 @@ export class ProductCardComponent {
   addedToCart = signal<boolean>(false);
   addToCartFailed = signal<boolean>(false);
   readonly placeholderPath = PRODUCT_PLACEHOLDER.DEFAULT;
+
+  ratingSummary = computed(() => {
+    if (!this.product?.id) return { average: 0, count: 0 };
+    return this.productRatingService.getRatingSummary(this.product.id) ?? { average: 0, count: 0 };
+  });
+
+  ngOnInit(): void {
+    if (this.product?.id) {
+      this.productRatingService.ensureProductRating(this.product.id);
+    }
+  }
 
   get displayName(): string {
     if (!this.product) return '';
