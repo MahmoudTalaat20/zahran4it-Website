@@ -31,7 +31,14 @@ export const routes: Routes = [
       {
         path: 'categories',
         canActivate: [authGuard, adminGuard],
-        loadComponent: () => import('./features/admin/components/categories/categories.component').then(m => m.AdminCategoriesComponent),
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/admin/components/categories/categories.component').then(m => m.AdminCategoriesComponent) },
+          { path: 'new', data: { mode: 'new' }, loadComponent: () => import('./features/admin/components/categories/categories.component').then(m => m.AdminCategoriesComponent) },
+          { path: ':categoryId/edit', data: { mode: 'edit' }, loadComponent: () => import('./features/admin/components/categories/categories.component').then(m => m.AdminCategoriesComponent) },
+          { path: ':categoryId/products/new', data: { mode: 'new' }, loadComponent: () => import('./features/admin/components/category-products/category-products.component').then(m => m.CategoryProductsComponent) },
+          { path: ':categoryId/products/:productId/edit', data: { mode: 'edit' }, loadComponent: () => import('./features/admin/components/category-products/category-products.component').then(m => m.CategoryProductsComponent) },
+          { path: ':categoryId/products', loadComponent: () => import('./features/admin/components/category-products/category-products.component').then(m => m.CategoryProductsComponent) },
+        ],
       },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],

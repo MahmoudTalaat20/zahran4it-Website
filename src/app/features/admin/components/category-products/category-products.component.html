@@ -1,79 +1,122 @@
-<section class="panel" aria-label="منتجات القسم">
-  <header>
-    <div><h3>منتجات القسم</h3>@if (total() !== null) { <small>{{ total() }} منتج</small> }</div>
-    <div class="actions">
-      <button type="button" (click)="refresh()" [disabled]="loading() || busy()">تحديث</button>
-      @if (!editing()) { <button class="primary" type="button" (click)="open(null)" [disabled]="loading() || busy() || uncertain()">+ إضافة منتج</button> }
+<header class="page-heading">
+  <div class="heading-content">
+    <span class="page-icon" aria-hidden="true">▦</span>
+    <div>
+      <div class="breadcrumb">إدارة المتجر / <a routerLink="/admin/categories">الأقسام</a> @if (category(); as group) { / {{ group.name_Ar }} }</div>
+      <h1>{{ mode === 'new' ? 'إضافة منتج جديد' : mode === 'edit' ? 'تعديل المنتج' : 'منتجات ' + (category()?.name_Ar || 'القسم') }}</h1>
+      <small>{{ mode ? 'أدخل بيانات المنتج ومواصفاته وأسعاره.' : 'إدارة المنتجات والأسعار وحالة التوفر داخل القسم.' }}</small>
     </div>
-  </header>
-  @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
-  @if (message()) { <p class="error" role="alert">{{ message() }}</p> }
-  @if (busy()) { <p role="status">جارٍ تنفيذ العملية…</p> }
-  @if (editing()) {
-    <form class="editor" #form="ngForm" (ngSubmit)="save()">
-      <div class="editor-heading"><h4>{{ selected() ? 'تعديل المنتج' : 'إضافة منتج جديد' }}</h4><button type="button" (click)="close()" [disabled]="busy() || uncertain()">رجوع</button></div>
-      <fieldset [disabled]="busy() || uncertain()">
-        <div class="fields">
-          <label>اسم المنتج بالعربي *<input name="nameAr" [(ngModel)]="draft.name_Ar" required /></label>
-          <label>اسم المنتج بالإنجليزي *<input dir="ltr" name="nameEn" [(ngModel)]="draft.name_En" required /></label>
-          <label>البراند *<select name="brand" [(ngModel)]="draft.brandId" required><option [ngValue]="0" disabled>اختر البراند</option>@for (brand of brands(); track brand.id) { <option [ngValue]="brand.id">{{ brand.name }}</option> }</select></label>
-          <label>حالة المنتج *<select name="status" [(ngModel)]="draft.statusId" required><option [ngValue]="0" disabled>اختر الحالة</option>@for (status of statuses(); track status.id) { <option [ngValue]="status.id">{{ status.name }}</option> }</select></label>
-          <label>السعر الحالي (ج.م) *<input type="number" min="0" step="0.01" name="newPrice" [(ngModel)]="draft.newPrice" required /></label>
-          <label>السعر السابق (ج.م)<input type="number" min="0" step="0.01" name="oldPrice" [(ngModel)]="draft.oldPrice" /></label>
-          <label>الموديل<input name="model" [(ngModel)]="draft.modelName" /></label>
-          <label>القسم<input [value]="'#' + categoryId()" readonly /></label>
-          <label>المواصفات بالعربي<textarea name="specAr" [(ngModel)]="draft.specfication_Ar" rows="3"></textarea></label>
-          <label>المواصفات بالإنجليزي<textarea dir="ltr" name="specEn" [(ngModel)]="draft.specfication_En" rows="3"></textarea></label>
-        </div>
-        <div class="flags">
-          <label><input type="checkbox" name="offer" [(ngModel)]="draft.isOffer" /> عرض</label>
-          <label><input type="checkbox" name="best" [(ngModel)]="draft.isBestSeller" /> الأكثر مبيعًا</label>
-          <label><input type="checkbox" name="new" [(ngModel)]="draft.isNewArrival" /> وصل حديثًا</label>
-        </div>
-        <div class="photo-panel">
-          <h4>صورة المنتج</h4>
+  </div>
+  <div class="actions">
+    @if (mode) { <button type="button" (click)="close()" [disabled]="busy() || uncertain()">العودة للمنتجات ←</button> }
+    @else {
+      <a class="button" routerLink="/admin/categories">العودة للأقسام ←</a>
+      @if (category() && !uncertain()) { <a class="button primary" [routerLink]="['/admin/categories',categoryId(),'products','new']">＋ إضافة منتج</a> }
+    }
+  </div>
+</header>
+@if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+@if (message()) { <p class="error" role="alert">{{ message() }}</p> }
+@if (uncertain()) { <button type="button" (click)="refresh()" [disabled]="busy()">تحديث والتحقق من البيانات</button> }
+@if (busy()) { <p class="loading" role="status">جارٍ تنفيذ العملية…</p> }
+@if (editing()) {
+  <form class="editor" #form="ngForm" (ngSubmit)="save()">
+    <fieldset [disabled]="busy() || uncertain()">
+      <section class="form-card">
+        <h2 class="section-title"><span aria-hidden="true">▤</span> البيانات الأساسية</h2>
+        <div class="basic-grid">
           <div class="fields">
-            <div class="preview">
+            <label>القسم<input [value]="category()?.name_Ar || ''" readonly /></label>
+            <label>البراند <em>*</em><select name="brand" [(ngModel)]="draft.brandId" required><option [ngValue]="0" disabled>اختر البراند</option>@for (brand of brands(); track brand.id) { <option [ngValue]="brand.id">{{ brand.name }}</option> }</select></label>
+            <label>اسم المنتج (بالعربية) <em>*</em><input name="nameAr" [(ngModel)]="draft.name_Ar" required placeholder="مثال: جهاز كمبيوتر" /></label>
+            <label>Product name (English) <em>*</em><input dir="ltr" name="nameEn" [(ngModel)]="draft.name_En" required placeholder="e.g. Desktop PC" /></label>
+            <label>الموديل<input name="model" [(ngModel)]="draft.modelName" placeholder="اسم أو رقم الموديل" /></label>
+            <label>حالة المنتج <em>*</em><select name="status" [(ngModel)]="draft.statusId" required><option [ngValue]="0" disabled>اختر الحالة</option>@for (status of statuses(); track status.id) { <option [ngValue]="status.id">{{ status.name }}</option> }</select></label>
+            <label class="full">المواصفات (بالعربية)<textarea name="specAr" [(ngModel)]="draft.specfication_Ar" rows="3" placeholder="أدخل مواصفات المنتج..."></textarea></label>
+            <label class="full">Specifications (English)<textarea dir="ltr" name="specEn" [(ngModel)]="draft.specfication_En" rows="3" placeholder="Enter product specifications..."></textarea></label>
+          </div>
+          <div class="photo-editor">
+            <div class="photo-heading"><strong>صورة المنتج</strong><small>الصورة الرئيسية للمنتج</small></div>
+            <label class="upload">
+              <span class="upload-icon" aria-hidden="true">↑</span><strong>إضافة صورة المنتج</strong><small>اضغط لاختيار صورة</small>
               @if (preview() || images.imageUrl(selected()?.photoURL ?? null); as src) { <img [src]="src" alt="معاينة صورة المنتج" (error)="$any($event.target).hidden=true" /> }
-              <span>لا توجد صورة</span>
-            </div>
-            <div>
-              <label>اختر صورة<input type="file" accept="image/png,image/jpeg,image/webp" (change)="choosePhoto($event)" /></label>
-              <label>عنوان الصورة<input name="photoTitle" [(ngModel)]="photoTitle" /></label>
-              <label>وصف الصورة<input name="photoDescription" [(ngModel)]="photoDescription" /></label>
-              @if (selected(); as row) {
-                <div class="actions"><button type="button" (click)="savePhoto()" [disabled]="!photo() || reading()">تحديث الصورة</button>
-                @if (row.photoURL) { <button type="button" class="danger" (click)="askDelete(row,true)">حذف الصورة</button> }</div>
-                <small>تحديث الصورة إجراء مستقل عن حفظ بيانات المنتج.</small>
-              }
-            </div>
+              <input class="file-input" type="file" accept="image/png,image/jpeg,image/webp" (change)="choosePhoto($event)" aria-label="اختيار صورة المنتج" />
+            </label>
+            <small>اضغط على الصورة لتغييرها · JPG، PNG، WebP — حتى 5 ميجابايت</small>
+            <label>عنوان الصورة<input name="photoTitle" [(ngModel)]="photoTitle" /></label>
+            <label>وصف الصورة<input name="photoDescription" [(ngModel)]="photoDescription" /></label>
+            @if (selected(); as row) {
+              <div class="actions"><button type="button" (click)="savePhoto()" [disabled]="!photo() || reading()">تحديث الصورة</button>
+              @if (row.photoURL) { <button type="button" class="danger" (click)="askDelete(row,true)">حذف الصورة</button> }</div>
+              <small>احفظ الصورة بشكل مستقل عن بيانات المنتج.</small>
+            }
           </div>
         </div>
-        <div class="actions"><button type="submit" class="primary" [disabled]="!valid() || form.invalid || reading()">{{ selected() ? 'حفظ التعديلات' : 'حفظ المنتج' }}</button><button type="button" (click)="close()">إلغاء</button></div>
-      </fieldset>
-    </form>
-  } @else if (loading()) { <p role="status">جارٍ تحميل المنتجات…</p> }
-  @else if (error()) { <p role="alert">تعذر تحميل منتجات القسم أو التحقق من ارتباطها به. أعد المحاولة.</p> }
+      </section>
+      <section class="form-card">
+        <h2 class="section-title"><span aria-hidden="true">¤</span> التسعير</h2>
+        <div class="fields pricing">
+          <label>السعر الحالي <em>*</em><div class="price-input"><input type="number" min="0" step="0.01" name="newPrice" [(ngModel)]="draft.newPrice" required placeholder="0.00" /><span>ج.م</span></div></label>
+          <label>السعر السابق<div class="price-input"><input type="number" min="0" step="0.01" name="oldPrice" [(ngModel)]="draft.oldPrice" placeholder="اختياري" /><span>ج.م</span></div></label>
+        </div>
+      </section>
+      <section class="form-card">
+        <h2 class="section-title"><span aria-hidden="true">✦</span> ظهور المنتج في المتجر</h2>
+        <div class="flags">
+          <label class="flag"><span><strong>عرض اليوم</strong><small>تصنيف المنتج ضمن العروض</small></span><input type="checkbox" name="offer" [(ngModel)]="draft.isOffer" /></label>
+          <label class="flag"><span><strong>الأكثر مبيعًا</strong><small>تصنيف المنتج ضمن الأكثر مبيعًا</small></span><input type="checkbox" name="best" [(ngModel)]="draft.isBestSeller" /></label>
+          <label class="flag"><span><strong>وصل حديثًا</strong><small>تصنيف المنتج ضمن المنتجات الجديدة</small></span><input type="checkbox" name="new" [(ngModel)]="draft.isNewArrival" /></label>
+        </div>
+      </section>
+      <div class="form-actions"><button type="submit" class="primary" [disabled]="!valid() || form.invalid || reading() || busy() || uncertain()">{{ selected() ? 'حفظ التعديلات' : 'حفظ المنتج' }}</button><button type="button" (click)="close()" [disabled]="uncertain()">إلغاء</button></div>
+    </fieldset>
+  </form>
+} @else if (loading()) { <p class="empty" role="status">جارٍ تحميل البيانات…</p> }
+@else if (mode || !category()) {
+  @if (!busy()) { <div class="empty"><button type="button" (click)="refresh()">إعادة المحاولة</button></div> }
+} @else {
+  <div class="list-heading"><h2>قائمة المنتجات</h2><div class="actions">@if (total() !== null) { <small>{{ total() }} منتج</small> }<button (click)="refresh()" [disabled]="loading() || busy()">↻ تحديث</button></div></div>
+  @if (error()) { <p class="empty" role="alert">تعذر تحميل منتجات القسم أو التحقق من ارتباطها به. أعد المحاولة.</p> }
   @else {
-    @for (item of rows(); track item.id) {
-      <div class="product">
-        <div class="identity">
-          <div class="photo">
-            @if (images.imageUrl(item.photoURL ?? null); as src) { <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).hidden=true" /> }
-            <span>منتج</span>
+    <div class="product-list">
+      @for (item of rows(); track item.id) {
+        <article class="product-card">
+          <div class="product-main">
+            <div class="photo">
+              @if (images.imageUrl(item.photoURL ?? null); as src) { <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).hidden=true" /> }
+              <span aria-hidden="true">▦</span>
+            </div>
+            <div class="identity">
+              <strong>{{ item.name_Ar || item.name_En || 'منتج' }}</strong>
+              <small>{{ item.brandName_Ar || item.brandName_En || '—' }} @if (item.modelName) { · {{ item.modelName }} }</small>
+              <div class="prices">
+                @if ((item.newPrice ?? item.oldPrice) != null) { <b>{{ (item.newPrice ?? item.oldPrice) | number:'1.0-2' }} ج.م</b> } @else { <small>السعر غير متاح</small> }
+                @if (item.oldPrice != null && item.newPrice != null && item.oldPrice > item.newPrice) { <del>{{ item.oldPrice | number:'1.0-2' }} ج.م</del> }
+              </div>
+            </div>
           </div>
-          <div><strong>{{ item.name_Ar || item.name_En || 'منتج' }}</strong><small><bdi>#{{ item.id }}</bdi> · {{ item.brandName_Ar || item.brandName_En || '—' }}</small></div>
-        </div>
-        <span>{{ item.productStatusName_Ar || item.productStatusName_En || '—' }}</span>
-        <strong>{{ (item.newPrice ?? item.oldPrice) != null ? ((item.newPrice ?? item.oldPrice) | number:'1.0-2') + ' ج.م' : '—' }}</strong>
-        <div class="actions"><button class="edit" type="button" (click)="open(item)" [disabled]="busy() || uncertain()">تعديل</button><button class="danger" type="button" (click)="askDelete(item)" [disabled]="busy() || uncertain()">حذف</button></div>
-      </div>
-    } @empty { <p>لا توجد منتجات في هذا القسم.</p> }
+          <div class="product-tags">
+            <span class="badge">{{ item.productStatusName_Ar || item.productStatusName_En || 'حالة غير محددة' }}</span>
+            @if (item.isOffer) { <span class="badge tint">عرض</span> }
+            @if (item.isBestSeller) { <span class="badge tint">الأكثر مبيعًا</span> }
+            @if (item.isNewArrival) { <span class="badge tint">جديد</span> }
+          </div>
+          <details class="item-menu">
+            <summary [attr.aria-label]="'إجراءات ' + (item.name_Ar || item.name_En)">⋮</summary>
+            <div class="menu-content">
+              @if (!uncertain()) { <a [routerLink]="['/admin/categories',categoryId(),'products',item.id,'edit']">✎ تعديل</a> }
+              <button class="danger" type="button" (click)="askDelete(item)" [disabled]="busy() || uncertain()">حذف المنتج</button>
+            </div>
+          </details>
+        </article>
+      } @empty { <div class="empty">لا توجد منتجات في هذا القسم.</div> }
+    </div>
     @if(page() > 1 || more()) { <footer><button (click)="load(page()-1)" [disabled]="page() <= 1 || busy() || uncertain()">السابق</button><span>صفحة {{ page() }}</span><button (click)="load(page()+1)" [disabled]="!more() || busy() || uncertain()">التالي</button></footer> }
+    @if (!uncertain()) { <div class="bottom-add"><a class="button primary" [routerLink]="['/admin/categories',categoryId(),'products','new']">＋ إضافة منتج</a></div> }
   }
-  <dialog #confirm aria-labelledby="product-confirm-title">
-    <h4 id="product-confirm-title">{{ deleteImage() ? 'تأكيد حذف الصورة' : 'تأكيد حذف المنتج' }}</h4>
-    <p>هل تريد حذف {{ deleteImage() ? 'صورة' : '' }} المنتج «{{ deleteTarget()?.name_Ar }}»؟</p>
-    <div class="actions"><button type="button" class="danger filled" (click)="deleteConfirmed()">تأكيد الحذف</button><button type="button" (click)="confirm.close()">إلغاء</button></div>
-  </dialog>
-</section>
+}
+<dialog #confirm aria-labelledby="product-confirm-title">
+  <div class="delete-icon" aria-hidden="true">!</div><h2 id="product-confirm-title">{{ deleteImage() ? 'تأكيد حذف الصورة' : 'تأكيد حذف المنتج' }}</h2>
+  <p>هل تريد حذف {{ deleteImage() ? 'صورة' : '' }} المنتج «{{ deleteTarget()?.name_Ar }}»؟</p>
+  <div class="actions"><button type="button" class="danger filled" (click)="deleteConfirmed()">تأكيد الحذف</button><button type="button" (click)="confirm.close()">إلغاء</button></div>
+</dialog>

@@ -1,6 +1,8 @@
-import { Component, inject, input, signal, OnInit, viewChild, ElementRef } from '@angular/core';
+import { Component, inject, signal, OnInit, viewChild, ElementRef } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AdminCategory } from '../../models/admin-category.model';
 import { firstValueFrom } from 'rxjs';
 import { Product } from '../../../products/models/product.model';
 import { CategoryProductsService } from '../../services/category-products.service';
@@ -9,12 +11,18 @@ import { ProductOption, ProductPayload } from '../../models/category-product.mod
 
 @Component({
   selector:'app-category-products',
-  imports:[DecimalPipe, FormsModule],
+  imports:[DecimalPipe, FormsModule, RouterLink],
   templateUrl:'./category-products.component.html',
   styleUrl:'./category-products.component.css'
 })
 export class CategoryProductsComponent implements OnInit {
-  categoryId = input.required<number>();
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  readonly categoryId = signal(Number(this.route.snapshot.paramMap.get('categoryId')));
+  readonly mode = this.route.snapshot.data['mode'] as 'new' | 'edit' | undefined;
+  private readonly productId = Number(this.route.snapshot.paramMap.get('productId'));
+  private readonly navigationNotice = this.router.currentNavigation()?.extras.state?.['catalogNotice'];
+  category = signal<AdminCategory | null>(null);
   private service = inject(CategoryProductsService);
   readonly images = inject(AdminCategoriesService);
   rows = signal<Product[]>([]);
@@ -42,7 +50,24 @@ export class CategoryProductsComponent implements OnInit {
   deleteTarget = signal<Product | null>(null);
   deleteImage = signal(false);
 
-  ngOnInit(){ void this.load(1); }
+  ngOnInit(){
+    if (typeof this.navigationNotice === 'string') this.notice.set(this.navigationNotice);
+    void this.initialize();
+  }
+  async initialize() {
+    if (this.loading() || this.busy()) return;
+    if (!Number.isSafeInteger(this.categoryId()) || this.categoryId() <= 0 ||
+        (this.mode === 'edit' && (!Number.isSafeInteger(this.productId) || this.productId <= 0))) {
+      this.message.set('رقم القسم أو المنتج غير صحيح.'); return;
+    }
+    this.loading.set(true); this.message.set('');
+    try { this.category.set(await firstValueFrom(this.images.detail(this.categoryId()))); }
+    catch { this.category.set(null); this.message.set('تعذر تحميل بيانات القسم. أعد المحاولة.'); }
+    finally { this.loading.set(false); }
+    if (!this.category()) return;
+    if (this.mode) await this.open(this.mode === 'edit' ? this.productId : null);
+    else await this.load(1);
+  }
   async load(page: number) {
     if(this.loading()) return;
     this.loading.set(true); this.error.set(false);
@@ -54,17 +79,21 @@ export class CategoryProductsComponent implements OnInit {
   }
   async refresh() {
     if (this.busy()) return;
-    this.editing.set(false); this.resetPhoto();
+    if (this.mode) {
+      if (this.uncertain()) { await this.returnToList(); return; }
+      await this.initialize(); return;
+    }
+    if (!this.category()) { await this.initialize(); return; }
     await this.load(this.page());
     if (!this.error()) { this.uncertain.set(false); this.message.set(''); }
   }
-  async open(row: Product | null) {
+  async open(id: number | null) {
     if (this.busy() || this.uncertain() || this.loading()) return;
     this.busy.set(true); this.message.set(''); this.notice.set(''); this.resetPhoto();
     try {
       const [options, fresh] = await Promise.all([
         firstValueFrom(this.service.editorOptions()),
-        row ? firstValueFrom(this.service.detail(this.categoryId(), row.id)) : Promise.resolve(null)
+        id ? firstValueFrom(this.service.detail(this.categoryId(), id)) : Promise.resolve(null)
       ]);
       this.brands.set(options.brands); this.statuses.set(options.statuses);
       this.selected.set(fresh);
@@ -93,7 +122,10 @@ export class CategoryProductsComponent implements OnInit {
   }
   close() {
     if (this.busy() || this.uncertain()) return;
-    this.editing.set(false); this.resetPhoto(); this.message.set('');
+    void this.returnToList();
+  }
+  private returnToList(message?: string) {
+    return this.router.navigate(['/admin/categories', this.categoryId(), 'products'], { state: { catalogNotice: message } });
   }
   private resetPhoto() {
     ++this.photoVersion; this.photo.set(''); this.preview.set(''); this.reading.set(false);
@@ -165,8 +197,8 @@ export class CategoryProductsComponent implements OnInit {
       if (keepEditor && this.selected()) {
         const current = await firstValueFrom(this.service.detail(this.categoryId(),this.selected()!.id));
         this.selected.set(current); this.photoTitle = current.photoTitle ?? ''; this.photoDescription = current.photoDiscription ?? '';
-      } else { this.editing.set(false); }
-      await this.load(page);
+      } else if (this.mode) { await this.returnToList(success); return; }
+      if (!this.mode) await this.load(page);
     } catch {
       this.uncertain.set(true);
       this.message.set('تعذر تأكيد العملية. حدّث القائمة وتحقق من البيانات قبل إعادة المحاولة.');
