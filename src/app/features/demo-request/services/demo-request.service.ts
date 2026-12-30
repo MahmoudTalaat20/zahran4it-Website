@@ -1,8 +1,9 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError, map, timeout } from 'rxjs/operators';
+import { catchError, map, tap, timeout } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
+import { SKIP_GLOBAL_LOADING } from '../../../core/services/loading.service';
 import { DemoRequest, DemoRequestPayload } from '../models/demo-request.model';
 
 @Injectable({
@@ -11,6 +12,36 @@ import { DemoRequest, DemoRequestPayload } from '../models/demo-request.model';
 export class DemoRequestService {
   private http = inject(HttpClient);
   private readonly endpoint = `${environment.apiBase}/api/DemoRequests`;
+  readonly newCount = signal<number>(0);
+
+  refreshNewCount(): void {
+    const params = {
+      PageNumber: 1,
+      PageSize: 100,
+      SortField: 'Id',
+      SortDirection: 'desc',
+    };
+    this.http
+      .get<unknown>(this.endpoint, {
+        params,
+        context: new HttpContext().set(SKIP_GLOBAL_LOADING, true),
+      })
+      .pipe(
+        timeout(15000),
+        map((raw) => {
+          const body = record(raw);
+          const result = body['result'] ?? body['data'] ?? raw;
+          const nested = record(result);
+          const items = Array.isArray(result) ? result : nested['items'];
+          if (!Array.isArray(items)) return 0;
+          return items.map(parseRequest).filter((r) => !r.isDone).length;
+        }),
+      )
+      .subscribe({
+        next: (count) => this.newCount.set(count),
+        error: () => {},
+      });
+  }
 
   list(page: number, search: string) {
     const size = 12;
@@ -60,7 +91,10 @@ export class DemoRequestService {
   }
 
   markDone(id: number, programId: number) {
-    return this.http.put<unknown>(this.endpoint + '/' + id, { isDone: true, programId }).pipe(timeout(15000));
+    return this.http.put<unknown>(this.endpoint + '/' + id, { isDone: true, programId }).pipe(
+      timeout(15000),
+      tap(() => this.refreshNewCount()),
+    );
   }
 
   /**

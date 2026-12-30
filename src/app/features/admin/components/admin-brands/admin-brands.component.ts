@@ -5,10 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AdminBrand, BrandCreate, BrandPhoto } from '../../models/admin-brand.model';
 import { AdminBrandsService } from '../../services/admin-brands.service';
+import { ImageUploadDropzoneComponent } from '../../../../shared/components/image-upload-dropzone/image-upload-dropzone.component';
 
 @Component({
   selector: 'app-admin-brands',
-  imports: [FormsModule, NgTemplateOutlet, RouterLink],
+  imports: [FormsModule, NgTemplateOutlet, RouterLink, ImageUploadDropzoneComponent],
   templateUrl: './admin-brands.component.html',
   styleUrl: './admin-brands.component.css',
 })
@@ -89,6 +90,10 @@ export class AdminBrandsComponent {
   }
   async choosePhoto(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
+    await this.handlePhotoFile(file);
+  }
+
+  async handlePhotoFile(file: File | undefined) {
     const version = ++this.photoVersion;
     this.photo.set(''); this.preview.set(''); this.photoError.set(''); this.reading.set(false);
     if (!file) return;

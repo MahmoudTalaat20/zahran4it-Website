@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -7,6 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { OrderService } from '../checkout/services/order.service';
 import { parseDetails } from '../checkout/models/order-details';
 import { AdminOrdersService, amountOf, statusOf } from './services/admin-orders.service';
+import { DemoRequestService } from '../demo-request/services/demo-request.service';
 import { Action, Order, Payment } from './models/admin-order.model';
 
 @Component({
@@ -20,6 +21,7 @@ export class AdminComponent {
   readonly auth = inject(AuthService);
   private router = inject(Router);
   readonly api = inject(AdminOrdersService);
+  readonly demoRequests = inject(DemoRequestService);
   private orders = inject(OrderService);
   readonly labels = ['الكل', 'مكتمل', 'ملغي', 'قيد الانتظار', 'تم التوصيل', 'تم الشحن', 'مقبول'];
   readonly actions = {
@@ -51,6 +53,7 @@ export class AdminComponent {
   action = signal<Action | null>(null);
   notice = signal('');
   warning = signal('');
+  mobileMenuOpen = signal(false);
   private listVersion = 0;
   private detailVersion = 0;
 
@@ -67,9 +70,26 @@ export class AdminComponent {
 
   ngOnInit() {
     this.syncPage();
+    if (this.auth.isAdmin()) {
+      this.demoRequests.refreshNewCount();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.mobileMenuOpen()) this.closeMobileMenu();
+  }
+
+  toggleMobileMenu() {
+    this.mobileMenuOpen.update((open) => !open);
+  }
+
+  closeMobileMenu() {
+    this.mobileMenuOpen.set(false);
   }
 
   private syncPage() {
+    this.mobileMenuOpen.set(false);
     const child = this.route.snapshot.firstChild;
     const path = child?.routeConfig?.path;
     const section = path === 'demo-requests' || path === 'contact-messages' || path === 'categories' || path === 'brands' ? path : null;
@@ -126,6 +146,7 @@ export class AdminComponent {
   refresh(clearWarning = true) {
     if (clearWarning) this.warning.set('');
     if (!this.auth.isAdmin()) return;
+    this.demoRequests.refreshNewCount();
     void this.load(this.page());
     for (const status of this.cards) {
       this.api
@@ -136,6 +157,7 @@ export class AdminComponent {
   }
 
   navigate(home: boolean, status = 0) {
+    this.mobileMenuOpen.set(false);
     this.warning.set('');
     this.home.set(home);
     this.filter.set(status);

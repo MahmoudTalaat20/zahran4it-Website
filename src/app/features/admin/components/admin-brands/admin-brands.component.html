@@ -74,14 +74,17 @@
 <ng-template #photoFields>
   <div class="photo-fields">
     <div>
-      <label class="photo-preview upload">
-        <span class="upload-icon" aria-hidden="true">↑</span><strong>إضافة صورة البراند</strong>
-        @if (preview() || api.imageUrl(selected()?.photoURL ?? null); as src) { <img [src]="src" alt="معاينة صورة البراند" (error)="$any($event.target).hidden = true" /> }
-        <input #picker class="file-picker" type="file" accept="image/jpeg,image/png,image/webp" (change)="choosePhoto($event)" [disabled]="busy() || reading() || uncertain()" aria-label="اختيار صورة البراند" />
-      </label>
-      <small>اضغط لاختيار صورة · JPG، PNG، WebP — حتى 5 ميجابايت.</small>
+      <app-image-upload-dropzone
+        #picker
+        label="إضافة صورة للبراند"
+        [previewSrc]="preview() || api.imageUrl(selected()?.photoURL ?? null) || null"
+        [disabled]="busy() || reading() || uncertain()"
+        ariaLabel="اختيار صورة البراند"
+        (fileSelected)="handlePhotoFile($event)"
+      />
+      <small>JPG، PNG، WebP — حتى 5 ميجابايت.</small>
       @if (photoError()) { <p class="photo-error" role="alert">{{ photoError() }}</p> }
-      @if (photo() || photoError()) { <button type="button" (click)="resetPhoto(); picker.value = ''" [disabled]="busy() || uncertain()">إلغاء اختيار الصورة</button> }
+      @if (photo() || photoError()) { <button type="button" (click)="resetPhoto(); picker.clearInput()" [disabled]="busy() || uncertain()">إلغاء اختيار الصورة</button> }
     </div>
     <div>
       <label>عنوان الصورة<input [(ngModel)]="photoTitle" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>

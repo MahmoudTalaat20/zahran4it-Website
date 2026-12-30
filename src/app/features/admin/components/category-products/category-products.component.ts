@@ -8,10 +8,11 @@ import { Product } from '../../../products/models/product.model';
 import { CategoryProductsService } from '../../services/category-products.service';
 import { AdminCategoriesService } from '../../services/admin-categories.service';
 import { ProductOption, ProductPayload } from '../../models/category-product.model';
+import { ImageUploadDropzoneComponent } from '../../../../shared/components/image-upload-dropzone/image-upload-dropzone.component';
 
 @Component({
   selector:'app-category-products',
-  imports:[DecimalPipe, FormsModule, RouterLink],
+  imports:[DecimalPipe, FormsModule, RouterLink, ImageUploadDropzoneComponent],
   templateUrl:'./category-products.component.html',
   styleUrl:'./category-products.component.css'
 })
@@ -133,6 +134,10 @@ export class CategoryProductsComponent implements OnInit {
   }
   async choosePhoto(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
+    await this.handlePhotoFile(file);
+  }
+
+  async handlePhotoFile(file: File | undefined) {
     const version = ++this.photoVersion;
     this.photo.set(''); this.preview.set(''); this.reading.set(false); this.message.set('');
     if (!file) return;

@@ -5,10 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AdminCategory, CategoryPayload, CategoryPhoto } from '../../models/admin-category.model';
 import { AdminCategoriesService } from '../../services/admin-categories.service';
+import { ImageUploadDropzoneComponent } from '../../../../shared/components/image-upload-dropzone/image-upload-dropzone.component';
 
 @Component({
   selector: 'app-admin-categories',
-  imports: [FormsModule, NgTemplateOutlet, RouterLink],
+  imports: [FormsModule, NgTemplateOutlet, RouterLink, ImageUploadDropzoneComponent],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.css',
 })
@@ -89,6 +90,10 @@ export class AdminCategoriesComponent {
   }
   async choosePhoto(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
+    await this.handlePhotoFile(file);
+  }
+
+  async handlePhotoFile(file: File | undefined) {
     const version = ++this.photoVersion;
     this.photo.set(''); this.preview.set(''); this.error.set(''); this.reading.set(false);
     if (!file) return;
