@@ -40,6 +40,15 @@ export const routes: Routes = [
           { path: ':categoryId/products', loadComponent: () => import('./features/admin/components/category-products/category-products.component').then(m => m.CategoryProductsComponent) },
         ],
       },
+      {
+        path: 'brands',
+        canActivate: [authGuard, adminGuard],
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/admin/components/admin-brands/admin-brands.component').then(m => m.AdminBrandsComponent) },
+          { path: 'new', data: { mode: 'new' }, loadComponent: () => import('./features/admin/components/admin-brands/admin-brands.component').then(m => m.AdminBrandsComponent) },
+          { path: ':brandId/edit', data: { mode: 'edit' }, loadComponent: () => import('./features/admin/components/admin-brands/admin-brands.component').then(m => m.AdminBrandsComponent) },
+        ],
+      },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],
     canActivate: [authGuard, adminGuard],

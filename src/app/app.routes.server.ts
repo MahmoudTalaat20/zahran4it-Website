@@ -12,6 +12,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'admin/categories/:categoryId/products/:productId/edit', renderMode: RenderMode.Client },
   { path: 'admin/categories/:categoryId/products', renderMode: RenderMode.Client },
   { path: 'admin/categories', renderMode: RenderMode.Client },
+  { path: 'admin/brands/new', renderMode: RenderMode.Client },
+  { path: 'admin/brands/:brandId/edit', renderMode: RenderMode.Client },
+  { path: 'admin/brands', renderMode: RenderMode.Client },
   { path: 'admin', renderMode: RenderMode.Client },
   // Parameterised routes cannot be prerendered without getPrerenderParams — use SSR instead
   { path: 'products/:id', renderMode: RenderMode.Server },
