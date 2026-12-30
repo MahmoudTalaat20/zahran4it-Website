@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError, EMPTY, expand, reduce } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
 import {
@@ -43,6 +43,7 @@ export class ProductService {
     categoryId?: number;
     brandId?: number;
     statusId?: number;
+    allPages?: boolean;
   }): Observable<Product[]> {
     let params = new HttpParams().set('SortField', options?.sortField || 'Id');
 
@@ -77,8 +78,22 @@ export class ProductService {
       params = params.set('StatusId', options.statusId.toString());
     }
 
-    return this.http.get<ProductsResponse>(this.endpoint, { params }).pipe(
-      map((res) => res?.items || []),
+    const request$ = options?.allPages
+      ? this.http.get<ProductsResponse>(this.endpoint, { params: params.set('PageNumber', 1) }).pipe(
+          map(response => ({ response, page: 1 })),
+          expand(({ response, page }) => page < (response.totalPages ?? 1)
+            ? this.http.get<ProductsResponse>(this.endpoint, { params: params.set('PageNumber', page + 1) })
+                .pipe(map(next => ({ response: next, page: page + 1 })))
+            : EMPTY),
+          reduce((all, { response }) => {
+            if (!Array.isArray(response.items)) throw new Error('Invalid products response');
+            for (const item of response.items) all.set(item.id, item);
+            return all;
+          }, new Map<number, Product>()),
+          map(all => [...all.values()]),
+        )
+      : this.http.get<ProductsResponse>(this.endpoint, { params }).pipe(map(res => res?.items || []));
+    return request$.pipe(
       catchError((error) => {
         if (this.isAccessDenied(error)) {
           return this.getPublicProducts().pipe(map(items => {
@@ -93,6 +108,7 @@ export class ProductService {
               const direction = options?.sortDirection?.toLowerCase() === 'desc' ? -1 : 1;
               rows = [...rows].sort((a, b) => direction * (a.id - b.id));
             }
+            if (options?.allPages) return rows;
             const size = options?.pageSize ?? 100;
             const start = Math.max(0, (options?.pageNumber ?? 1) - 1) * size;
             return rows.slice(start, start + size);
