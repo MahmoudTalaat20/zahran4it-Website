@@ -278,8 +278,7 @@
                   </svg>
                 </a>
                 <a 
-                  routerLink="/products" 
-                  [queryParams]="{ filter: 'bundles' }"
+                  routerLink="/packages"
                   (click)="closeStoreDropdown(0)"
                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
                 >
@@ -732,7 +731,7 @@
                 <a routerLink="/categories" (click)="closeMobileMenu()" class="block py-2 text-sm text-slate-300 hover:text-white">الأقسام</a>
                 <a routerLink="/brands" (click)="closeMobileMenu()" class="block py-2 text-sm text-slate-300 hover:text-white">البراندات</a>
                 <a routerLink="/products" [queryParams]="{ filter: 'offers' }" (click)="closeMobileMenu()" class="block py-2 text-sm text-slate-300 hover:text-white">عروض اليوم</a>
-                <a routerLink="/products" [queryParams]="{ filter: 'bundles' }" (click)="closeMobileMenu()" class="block py-2 text-sm text-slate-300 hover:text-white">باقات وخصومات</a>
+                <a routerLink="/packages" (click)="closeMobileMenu()" class="block py-2 text-sm text-slate-300 hover:text-white">باقات وخصومات</a>
               </div>
             }
           </div>

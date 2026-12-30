@@ -30,6 +30,8 @@ export const serverRoutes: ServerRoute[] = [
   // Catalog directories are server-rendered on demand, not frozen at build time.
   { path: 'categories', renderMode: RenderMode.Server },
   { path: 'brands', renderMode: RenderMode.Server },
+  { path: 'packages', renderMode: RenderMode.Server },
+  { path: 'packages/:id', renderMode: RenderMode.Server },
   // Parameterised routes cannot be prerendered without getPrerenderParams — use SSR instead
   { path: 'products/:id', renderMode: RenderMode.Server },
   { path: 'blog/:id',     renderMode: RenderMode.Server },

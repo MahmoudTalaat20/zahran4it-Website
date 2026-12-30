@@ -85,6 +85,16 @@ export const routes: Routes = [
           import('./features/brands/components/brands/brands.component').then((m) => m.BrandsComponent),
       },
       {
+        path: 'packages',
+        loadComponent: () =>
+          import('./features/packages/components/packages-list/packages-list.component').then(m => m.PackagesListComponent),
+      },
+      {
+        path: 'packages/:id',
+        loadComponent: () =>
+          import('./features/packages/components/package-details/package-details.component').then(m => m.PackageDetailsComponent),
+      },
+      {
         path: 'cart',
         loadComponent: () =>
           import('./features/cart/components/cart/cart.component').then((m) => m.CartComponent),
