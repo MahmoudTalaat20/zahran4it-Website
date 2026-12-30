@@ -1,13 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { map, timeout } from 'rxjs';
+import { forkJoin, map, timeout } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Product } from '../../products/models/product.model';
-import { CategoryProductPage } from '../models/category-product.model';
+import { CategoryProductPage, ProductOption, ProductPayload } from '../models/category-product.model';
+
+import { CategoryPhoto } from '../models/admin-category.model';
+
+function unwrap(raw: unknown): unknown {
+  const envelope = raw as { result?: unknown; data?: unknown };
+  return envelope?.result ?? envelope?.data ?? raw;
+}
 
 @Injectable({providedIn:'root'})
 export class CategoryProductsService {
   private http = inject(HttpClient);
+  private readonly url = environment.apiBase + '/api/Products';
   readonly pageSize = 8;
   list(categoryId: number, page: number) {
     return this.http.get<unknown>(environment.apiBase + '/api/Products', {params: {
@@ -24,4 +32,41 @@ export class CategoryProductsService {
         total !== null ? page * this.pageSize < total : rows.length === this.pageSize};
     }));
   }
+
+  detail(categoryId: number, id: number) {
+    return this.http.get<unknown>(this.url + '/' + id).pipe(timeout(15000), map(raw => {
+      const row = unwrap(raw) as Product;
+      if (!row || row.id !== id || row.categoryId !== categoryId) throw Error('Mismatched product');
+      return row;
+    }));
+  }
+  private options(endpoint: string) {
+    return this.http.get<unknown>(environment.apiBase + '/api/CommonData/' + endpoint).pipe(timeout(15000), map(raw => {
+      const rows = unwrap(raw);
+      if (!Array.isArray(rows)) throw Error('Invalid options');
+      const opts: ProductOption[] = rows.map(row => {
+        const id = Number(row?.id ?? row?.value);
+        const name = row?.name ?? row?.name_Ar ?? row?.text ?? row?.label;
+        if (!Number.isSafeInteger(id) || id <= 0 || typeof name !== 'string' || !name.trim()) throw Error('Invalid option');
+        return {id, name};
+      });
+      if (new Set(opts.map(o => o.id)).size !== opts.length) throw Error('Duplicate options');
+      return opts;
+    }));
+  }
+  editorOptions() {
+    return forkJoin({brands: this.options('FillBrandsDropdown'), statuses: this.options('FillProductStatusDropdown')});
+  }
+  create(categoryId: number, body: ProductPayload) {
+    return this.http.post(this.url, {...body, id: 0, categoryId}).pipe(timeout(20000));
+  }
+  update(categoryId: number, id: number, body: ProductPayload) {
+    const {photo, ...fields} = body;
+    return this.http.put(this.url + '/' + id, {...fields, id, categoryId}).pipe(timeout(20000));
+  }
+  remove(id: number) { return this.http.delete(this.url + '/' + id).pipe(timeout(20000)); }
+  updatePhoto(id: number, photo: CategoryPhoto) {
+    return this.http.put(this.url + '/UpdatePhoto/' + id, photo).pipe(timeout(20000));
+  }
+  removePhoto(id: number) { return this.http.delete(this.url + '/DeletePhoto/' + id).pipe(timeout(20000)); }
 }
