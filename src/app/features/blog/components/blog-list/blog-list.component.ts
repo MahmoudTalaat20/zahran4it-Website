@@ -38,6 +38,7 @@ export class BlogListComponent implements OnInit {
 
   // المقال الرئيسي المميز
   featuredArticle = computed(() => {
+    if (this.searchQuery().trim() || this.selectedCategory().trim()) return null;
     const list = this.articles();
     if (list.length === 0) return null;
     return list.find((a) => a.isInTop) || list[0] || null;
@@ -101,13 +102,8 @@ export class BlogListComponent implements OnInit {
     this.hasError.set(false);
     this.articleService.getArticles().subscribe({
       next: (items) => {
-        if (!items || items.length === 0) {
-          this.articles.set([]);
-          this.hasError.set(true);
-          this.errorMessage.set('حدث خطأ في تحميل المقالات');
-        } else {
-          this.articles.set(items);
-        }
+        this.articles.set(items ?? []);
+        this.currentPage.set(1);
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -149,6 +145,13 @@ export class BlogListComponent implements OnInit {
   nextPage(): void {
     if (this.currentPage() < this.totalPages()) {
       this.currentPage.update((p) => p + 1);
+    }
+  }
+
+  onImageError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    if (image.getAttribute('src') !== this.articleService.fallbackImageUrl) {
+      image.src = this.articleService.fallbackImageUrl;
     }
   }
 

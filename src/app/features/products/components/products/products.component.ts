@@ -10,7 +10,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription, forkJoin } from 'rxjs';
 import { Product, ProductPhoto } from '../../models/product.model';
 import { ProductService, PRODUCT_PLACEHOLDER } from '../../services/product.service';
@@ -34,7 +33,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private productRatingService = inject(ProductRatingService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private sanitizer = inject(DomSanitizer);
   private querySub?: Subscription;
 
   // حالة اللغة
@@ -565,9 +563,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
   /**
    * تنظيف الـ HTML وعزل الخصائص اللونية المضمنة واستخدام DomSanitizer
    */
-  getSanitizedDescription(html: string | null | undefined): SafeHtml {
+  getSanitizedDescription(html: string | null | undefined): string {
     if (!html || html.trim() === '') {
-      return this.sanitizer.bypassSecurityTrustHtml('');
+      return '';
     }
 
     // إزالة الخصائص اللونية وخلفيات الـ inline styles حتى تتوافق مع الثيم
@@ -584,7 +582,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
       .replace(/\s*style\s*=\s*["']\s*["']/gi, '')
       .trim();
 
-    return this.sanitizer.bypassSecurityTrustHtml(cleaned);
+    // Angular sanitizes the string at the [innerHTML] binding.
+    return cleaned;
   }
 
   /**

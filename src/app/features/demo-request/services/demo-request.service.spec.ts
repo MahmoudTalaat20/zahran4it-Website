@@ -75,6 +75,10 @@ describe('Demo program selection', () => {
     const request = http.expectOne((r) => r.method === 'PUT' && r.url.endsWith('/DemoRequests/42'));
     expect(request.request.body).toEqual({ isDone: true, programId: 7 });
     request.flush({});
+    // markDone also refreshes the badge count after a successful update.
+    http.expectOne(r => r.method === 'GET' && r.url.endsWith('/DemoRequests') && r.params.get('PageSize') === '100')
+      .flush({ items: [] });
+    expect(TestBed.inject(DemoRequestService).newCount()).toBe(0);
     http.verify();
   });
 });

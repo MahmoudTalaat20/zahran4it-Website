@@ -1,5 +1,7 @@
-import { Injectable, inject, signal, computed, PLATFORM_ID } from '@angular/core';
+import { Injectable, inject, signal, computed, PLATFORM_ID, DestroyRef } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
+import { TOKEN_STORAGE_KEY, LEGACY_TOKEN_KEYS, isTokenExpired, tokenExpiryMs, readSessionToken, isPrivateRoute } from '../utils/session-token';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
@@ -21,7 +23,6 @@ import {
   ValidateOtpRequest,
 } from '../models/auth.model';
 
-const TOKEN_STORAGE_KEY = 'token';
 const USER_STORAGE_KEY = 'zahran_auth_user';
 const DEVICE_ID_STORAGE_KEY = 'zahran_device_id';
 
@@ -32,6 +33,8 @@ export class AuthService {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
   private cartService = inject(CartService);
+  private router = inject(Router);
+  private expiryTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly appId = AUTH_APP_ID;
   readonly baseUrl = environment.apiBase;
@@ -53,6 +56,8 @@ export class AuthService {
 
   constructor() {
     this.restoreSession();
+    this.cartService.setSessionUser(this.getCurrentUserId());
+    inject(DestroyRef).onDestroy(() => this.cancelExpiryTimer());
   }
 
   /**
@@ -82,7 +87,7 @@ export class AuthService {
           });
           if (session) {
             this.saveSession(session);
-            this.cartService.syncGuestCartToServer().subscribe();
+            this.cartService.syncGuestCartToServer(this.getCurrentUserId()).subscribe();
           }
         }),
         catchError((err) => this.handleError(err))
@@ -103,7 +108,7 @@ export class AuthService {
         const session = this.extractSessionFromResponse(res, { mobile: body.mobile });
         if (session) {
           this.saveSession(session);
-          this.cartService.syncGuestCartToServer().subscribe();
+          this.cartService.syncGuestCartToServer(this.getCurrentUserId()).subscribe();
         }
       }),
       catchError((err) => this.handleError(err))
@@ -212,7 +217,7 @@ export class AuthService {
           const session = this.extractSessionFromResponse(res);
           if (session) {
             this.saveSession(session);
-            this.cartService.syncGuestCartToServer().subscribe();
+            this.cartService.syncGuestCartToServer(this.getCurrentUserId()).subscribe();
           }
         }),
         catchError((err) => this.handleError(err))
@@ -257,17 +262,18 @@ export class AuthService {
     }
 
     this.clearSession();
-    this.cartService.getByUserId(false).subscribe();
   }
 
   getToken(): string | null {
     if (!isPlatformBrowser(this.platformId)) {
       return null;
     }
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
+    const token = readSessionToken();
+    return token && !isTokenExpired(token) ? token : null;
   }
 
   getCurrentUserId(): number | null {
+    if (!this.getToken()) return null;
     const direct = this.currentUser()?.userId;
     if (direct && !isNaN(direct)) {
       return direct;
@@ -306,6 +312,7 @@ export class AuthService {
    * جلب بيانات المستخدم الحالية بما في ذلك الصورة الشخصية
    */
   fetchUserProfile(): Observable<AuthUserSession | null> {
+    const sessionToken = this.getToken();
     const userId = this.getCurrentUserId();
     if (!userId) {
       return of(this.currentUser());
@@ -321,7 +328,7 @@ export class AuthService {
               : root;
 
         const existing = this.currentUser();
-        if (!existing) return null;
+        if (!existing || existing.token !== sessionToken) return null;
 
         const updated: AuthUserSession = {
           ...existing,
@@ -427,7 +434,7 @@ export class AuthService {
       this.pickString(payload, ['token', 'accessToken', 'access_token', 'jwt', 'jwtToken']) ||
       this.pickString(root, ['token', 'accessToken', 'access_token', 'jwt', 'jwtToken']);
 
-    if (!tokenCandidate || payload['isAuthenticated'] === false) {
+    if (!tokenCandidate || isTokenExpired(tokenCandidate) || payload['isAuthenticated'] === false) {
       return null;
     }
 
@@ -437,7 +444,7 @@ export class AuthService {
         : payload;
 
     return {
-      token: tokenCandidate,
+      token: tokenCandidate.trim(),
       userTypeId: this.pickNumber(userObj, ['userTypeId']),
       isAdmin: userObj['isAdmin'] === true,
       fullName: this.pickString(userObj, ['fullName', 'fullname', 'name', 'displayName']),
@@ -472,17 +479,24 @@ export class AuthService {
   }
 
   private saveSession(session: AuthUserSession): void {
+    const previousToken = this.currentUser()?.token;
+    if (previousToken && previousToken !== session.token) this.cartService.resetForSession();
     this.currentUser.set(session);
+    this.scheduleExpiry(session.token);
     if (isPlatformBrowser(this.platformId)) {
       try {
         localStorage.setItem(TOKEN_STORAGE_KEY, session.token);
+        for (const key of LEGACY_TOKEN_KEYS) localStorage.removeItem(key);
         localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(session));
         if (session.deviceId) {
           localStorage.setItem(DEVICE_ID_STORAGE_KEY, session.deviceId.toString());
+        } else {
+          localStorage.removeItem(DEVICE_ID_STORAGE_KEY);
         }
       } catch {
         // Ignore storage quota errors
       }
+      this.cartService.setSessionUser(this.getCurrentUserId());
     }
   }
 
@@ -491,8 +505,9 @@ export class AuthService {
       return;
     }
     try {
-      const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-      if (!token) {
+      const token = readSessionToken();
+      if (!token || isTokenExpired(token)) {
+        this.clearSession();
         return;
       }
       const rawUser = localStorage.getItem(USER_STORAGE_KEY);
@@ -502,17 +517,59 @@ export class AuthService {
       } else {
         this.currentUser.set({ token });
       }
+      this.scheduleExpiry(token);
     } catch {
       this.clearSession();
     }
   }
 
+  // Clear only the session whose request was rejected; an old response must not log out a new login.
+  expireSession(expectedToken: string, redirect = true): void {
+    if (this.currentUser()?.token !== expectedToken && readSessionToken() !== expectedToken) return;
+    if (readSessionToken() && readSessionToken() !== expectedToken) return;
+    this.clearSession();
+    if (redirect && isPrivateRoute(this.router.url)) {
+      void this.router.navigate(['/auth/login'], { queryParams: { returnUrl: this.router.url, expired: '1' } });
+    }
+  }
+
+  validateSession(): boolean {
+    const token = this.currentUser()?.token;
+    if (!token) return false;
+    if (isTokenExpired(token)) {
+      this.expireSession(token, false);
+      return false;
+    }
+    return true;
+  }
+
+  private cancelExpiryTimer(): void {
+    if (this.expiryTimer !== null) clearTimeout(this.expiryTimer);
+    this.expiryTimer = null;
+  }
+
+  private scheduleExpiry(token: string): void {
+    this.cancelExpiryTimer();
+    if (!isPlatformBrowser(this.platformId)) return;
+    const expiry = tokenExpiryMs(token);
+    if (expiry === null) return;
+    this.expiryTimer = setTimeout(() => {
+      if (this.currentUser()?.token !== token) return;
+      if (isTokenExpired(token)) this.expireSession(token);
+      else this.scheduleExpiry(token);
+    }, Math.min(2147483647, Math.max(0, expiry - Date.now())));
+  }
+
   private clearSession(): void {
+    this.cancelExpiryTimer();
     this.currentUser.set(null);
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
-      localStorage.removeItem(USER_STORAGE_KEY);
-      localStorage.removeItem(DEVICE_ID_STORAGE_KEY);
+      try {
+        for (const key of [TOKEN_STORAGE_KEY, USER_STORAGE_KEY, DEVICE_ID_STORAGE_KEY, ...LEGACY_TOKEN_KEYS]) {
+          localStorage.removeItem(key);
+        }
+      } catch { /* storage can be unavailable */ }
+      this.cartService.resetForSession();
     }
   }
 

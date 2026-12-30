@@ -64,7 +64,11 @@ export class CheckoutComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.cartService.getByUserId(true).subscribe();
+    if (this.cartService.pendingSync()) {
+      this.cartService.syncGuestCartToServer(this.authService.getCurrentUserId()).subscribe();
+    } else {
+      this.cartService.getByUserId(true).subscribe();
+    }
     this.authService.getGovernments().subscribe((list) => {
       this.governments.set(list);
     });
@@ -183,6 +187,10 @@ export class CheckoutComponent implements OnInit {
   }
 
   onSubmitOrder(): void {
+    if (this.cartService.pendingSync() || this.cartService.isSyncing()) {
+      this.errorMessage.set('يرجى العودة إلى السلة وإكمال مزامنتها قبل إتمام الطلب.');
+      return;
+    }
     if (this.orderSuccess() || this.orderUncertain() || this.isCartLoading() ||
         this.isLoadingCities() || this.checkoutForm.controls.cityId.disabled ||
         !this.cities().some(city => city.id === this.checkoutForm.controls.cityId.value)) return;

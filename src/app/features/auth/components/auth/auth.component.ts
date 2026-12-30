@@ -87,7 +87,7 @@ export class AuthComponent implements OnInit {
     }
 
     const qReturn = this.route.snapshot.queryParamMap.get('returnUrl');
-    if (qReturn) {
+    if (qReturn && /^\/(?![\/\\])/.test(qReturn) && !/[\r\n\\]/.test(qReturn)) {
       this.returnUrl = qReturn;
       if (qReturn.includes('checkout')) {
         this.checkoutNotice.set(true);
