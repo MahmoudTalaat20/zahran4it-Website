@@ -52,7 +52,16 @@ export class CartComponent implements OnInit {
   }
 
   loadCart(): void {
+    if (this.authService.isAuthenticated() && this.cartService.pendingSync()) {
+      this.retrySync();
+      return;
+    }
     this.cartService.getByUserId(true).subscribe();
+  }
+
+  retrySync(): void {
+    if (!this.authService.validateSession()) return;
+    this.cartService.syncGuestCartToServer(this.authService.getCurrentUserId()).subscribe();
   }
 
   incrementQuantity(item: CartItem): void {
@@ -177,7 +186,11 @@ export class CartComponent implements OnInit {
   }
 
   proceedToCheckout(): void {
-    if (this.authService.isAuthenticated()) {
+    if (this.authService.validateSession()) {
+      if (this.cartService.pendingSync() || this.cartService.isSyncing()) {
+        this.showToast(this.isArabic() ? 'أكمل مزامنة السلة أولاً' : 'Complete cart synchronization first', 'error');
+        return;
+      }
       this.router.navigate(['/checkout']);
       return;
     }

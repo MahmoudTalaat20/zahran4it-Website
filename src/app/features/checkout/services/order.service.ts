@@ -92,6 +92,9 @@ export class OrderService {
 
   createOrder(payload: CreateOrderRequest, paymentMethodId: number): Observable<number> {
     return defer(() => {
+      if (this.cartService.pendingSync() || this.cartService.isSyncing()) {
+        return throwError(() => new Error('أكمل مزامنة سلة المشتريات قبل إتمام الطلب.'));
+      }
       const key = this.cartKey();
       if (this.creating || this.notice(key) || !Number.isInteger(paymentMethodId) || paymentMethodId <= 0) {
         return throwError(() => new Error('راجع طريقة الدفع وحالة الطلب السابق.'));

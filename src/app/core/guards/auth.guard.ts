@@ -12,7 +12,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
     return true;
   }
 
-  if (authService.isAuthenticated()) {
+  if (authService.validateSession()) {
     return true;
   }
 
@@ -23,5 +23,5 @@ export const authGuard: CanActivateFn = (_route, state) => {
 
 export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.isAdmin() || inject(Router).createUrlTree(['/home']);
+  return (auth.validateSession() && auth.isAdmin()) || inject(Router).createUrlTree(['/home']);
 };
