@@ -7,7 +7,7 @@ button{padding:10px 16px;border-radius:12px;background:#fff;color:var(--blue);bo
 button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){box-shadow:0 0 0 2px #287cd835}
 .primary{background:var(--blue);color:#fff;border-color:var(--blue)}.danger{color:#a52848;background:#fff0f3;border-color:#f4dce2}.filled{background:#a52848;color:white}
 .search,.editor,.empty,article{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 18px #102d5306}
-.search{padding:12px;margin-bottom:24px}.search input{flex:1;min-width:0}.list-heading{margin-bottom:14px}.columns,article{display:grid;grid-template-columns:1.55fr 1fr 1fr 170px;align-items:center;gap:15px;padding:18px 24px;overflow-wrap:anywhere}
+.search{padding:12px;margin-bottom:24px}.search input{flex:1;min-width:0}.list-heading{margin-bottom:14px}.columns,article{display:grid;grid-template-columns:1.55fr 1fr 1fr minmax(225px,auto);align-items:center;gap:15px;padding:18px 24px;overflow-wrap:anywhere}
 .columns{font-size:14px;font-weight:700;color:#526985}article{margin-bottom:12px;border-inline-start:4px solid var(--blue)}
 .identity{display:flex;align-items:center;gap:12px}.thumb{position:relative;display:grid;place-items:center;border-radius:12px;width:58px;height:58px;background:var(--color-tint,#e9f2fa);flex-shrink:0;overflow:hidden}
 .thumb svg{width:24px;stroke:var(--blue);fill:none;stroke-width:1.5}.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
@@ -22,3 +22,5 @@ dialog{border:1px solid var(--line);border-radius:20px;padding:24px;width:min(44
 @media(max-width:900px){.columns{display:none}article{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.fields,.photo-fields{grid-template-columns:1fr}.editor{padding:16px}.heading{gap:15px}}
 @media(max-width:580px){article{grid-template-columns:1fr}.search{flex-wrap:nowrap}.heading .actions{width:100%}}
 
+
+.products-toggle { background: var(--color-tint,#e9f2fa); } .products-toggle[aria-expanded="true"] { background: var(--blue); color: white; }

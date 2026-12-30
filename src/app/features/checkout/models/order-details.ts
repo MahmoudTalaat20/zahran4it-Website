@@ -14,9 +14,15 @@ export function parseDetails(response: unknown, order: OrderSummary) {
   const payload = envelope['result'] ?? envelope['data'] ?? response;
   const data = record(payload);
   const header = record(data['order'] ?? data);
-  const rows = Array.isArray(payload)
-    ? payload
-    : data['orderDetails'] ?? data['orderItems'] ?? data['items'] ?? data['details'] ?? header['orderDetails'];
+  // Look for a line array, including nested order or details objects.
+  const containers = [data, header, record(data['details']), record(header['details'])];
+  const candidates = containers.flatMap(container =>
+    ['orderDetails', 'orderItems', 'orderProducts', 'products', 'items', 'details']
+      .map(key => container[key]),
+  );
+  const rows = Array.isArray(payload) ? payload : candidates.find(value => Array.isArray(value) && value.length > 0)
+    ?? candidates.find(Array.isArray);
+  const itemsReturned = Array.isArray(rows);
   if (
     envelope['success'] === false ||
     envelope['isSuccess'] === false ||
@@ -25,22 +31,25 @@ export function parseDetails(response: unknown, order: OrderSummary) {
     throw new Error('Invalid order response');
   }
   const items = (Array.isArray(rows) ? rows : []).map(record).map((row) => {
+    const product = record(row['product']);
     if (row['orderId'] != null && Number(row['orderId']) !== order.id) {
       throw new Error('Order mismatch');
     }
     return {
       name: label(
         row['productName_Ar'],
+        product['name_Ar'],
         row['packageName_Ar'],
         row['name_Ar'],
         row['productName'],
         row['packageName'],
         row['name'],
         row['productName_En'],
+        product['name_En'],
         row['packageName_En']
       ),
       quantity: amount(row['quantity'] ?? row['qty']),
-      price: amount(row['unitPrice'] ?? row['price']),
+      price: amount(row['unitPrice'] ?? row['productPrice'] ?? row['price']),
       total: amount(row['total'] ?? row['totalPrice']),
       photoURL: label(row['photoURL'], row['productURL'], row['packageURL'], row['image']),
     };
@@ -65,6 +74,7 @@ export function parseDetails(response: unknown, order: OrderSummary) {
   }
   return {
     items,
+    itemsReturned,
     status: status || order.status_Ar || order.orderStatusName_Ar || order.statusName,
     address: address || order.address,
     phone: phone || order.phone,

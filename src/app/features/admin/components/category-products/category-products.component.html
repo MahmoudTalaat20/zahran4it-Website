@@ -1,0 +1,21 @@
+<section class="panel" aria-label="منتجات القسم">
+  <header><div><h3>منتجات القسم</h3>@if (total() !== null) { <small>{{ total() }} منتج</small> }</div><button (click)="load(page())" [disabled]="loading()">تحديث</button></header>
+  @if (loading()) { <p role="status">جارٍ تحميل المنتجات…</p> }
+  @else if (error()) { <p role="alert">تعذر تحميل منتجات القسم أو التحقق من ارتباطها به. أعد المحاولة.</p> }
+  @else {
+    @for (item of rows(); track item.id) {
+      <div class="product">
+        <div class="identity">
+          <div class="photo">
+            @if (images.imageUrl(item.photoURL ?? null); as src) { <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).hidden=true" /> }
+            <span>منتج</span>
+          </div>
+          <div><strong>{{ item.name_Ar || item.name_En || 'منتج' }}</strong><small><bdi>#{{ item.id }}</bdi> · {{ item.brandName_Ar || item.brandName_En || '—' }}</small></div>
+        </div>
+        <span>{{ item.productStatusName_Ar || item.productStatusName_En || '—' }}</span>
+        <strong>{{ (item.newPrice ?? item.oldPrice) != null ? ((item.newPrice ?? item.oldPrice) | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+      </div>
+    } @empty { <p>لا توجد منتجات في هذا القسم.</p> }
+    @if(page() > 1 || more()) { <footer><button (click)="load(page()-1)" [disabled]="page() <= 1">السابق</button><span>صفحة {{ page() }}</span><button (click)="load(page()+1)" [disabled]="!more()">التالي</button></footer> }
+  }
+</section>

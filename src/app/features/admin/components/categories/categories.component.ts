@@ -1,5 +1,6 @@
 import { Component, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { CategoryProductsComponent } from '../category-products/category-products.component';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AdminCategory, CategoryPayload, CategoryPhoto } from '../../models/admin-category.model';
@@ -7,13 +8,15 @@ import { AdminCategoriesService } from '../../services/admin-categories.service'
 
 @Component({
   selector: 'app-admin-categories',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, CategoryProductsComponent],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.css',
 })
 export class AdminCategoriesComponent {
   readonly api = inject(AdminCategoriesService);
   rows = signal<AdminCategory[]>([]);
+  expandedId = signal<number | null>(null);
+  toggleProducts(id: number) { this.expandedId.update(current => current === id ? null : id); }
   total = signal<number | null>(null);
   page = signal(1);
   more = signal(false);
@@ -42,6 +45,7 @@ export class AdminCategoriesComponent {
   ngOnInit() { void this.load(1, ''); }
   async load(page = this.page(), search = this.appliedSearch) {
     if (this.loading()) return;
+    this.expandedId.set(null);
     this.loading.set(true);
     this.error.set('');
     try {

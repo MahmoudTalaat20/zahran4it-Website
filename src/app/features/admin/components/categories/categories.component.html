@@ -67,8 +67,11 @@
         </div>
         <bdi class="english">{{ row.name_EN || '—' }}</bdi>
         <span class="badge" [class.featured]="row.isInTop5">{{ row.isInTop5 ? 'مميز' : 'غير مميز' }}</span>
-        <div class="actions"><button class="edit" (click)="edit(row)" [disabled]="busy() || uncertain()">تعديل</button><button class="danger" (click)="askDelete(row,'category')" [disabled]="busy() || uncertain()">حذف</button></div>
+        <div class="actions"><button class="products-toggle" (click)="toggleProducts(row.id)" [attr.aria-expanded]="expandedId() === row.id">{{ expandedId() === row.id ? 'إخفاء المنتجات ▲' : 'المنتجات ▼' }}</button><button class="edit" (click)="edit(row)" [disabled]="busy() || uncertain()">تعديل</button><button class="danger" (click)="askDelete(row,'category')" [disabled]="busy() || uncertain()">حذف</button></div>
       </article>
+      @if (expandedId() === row.id) {
+        <app-category-products [categoryId]="row.id" />
+      }
     }
     <footer><button (click)="load(page()-1)" [disabled]="page() <= 1 || loading() || busy()">السابق</button><span>صفحة {{ page() }}</span><button (click)="load(page()+1)" [disabled]="!more() || loading() || busy()">التالي</button></footer>
   } @else { <p class="empty">{{ error() ? 'لم يتم تحميل الأقسام.' : 'لا توجد أقسام لعرضها.' }}</p> }
