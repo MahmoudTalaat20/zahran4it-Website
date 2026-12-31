@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminCategory } from '../../models/admin-category.model';
 import { firstValueFrom } from 'rxjs';
-import { Product } from '../../../products/models/product.model';
+import { Product, ProductPhoto } from '../../../products/models/product.model';
+import { ProductService } from '../../../products/services/product.service';
 import { CategoryProductsService } from '../../services/category-products.service';
 import { AdminCategoriesService } from '../../services/admin-categories.service';
 import { ProductOption, ProductPayload } from '../../models/category-product.model';
@@ -25,6 +26,10 @@ export class CategoryProductsComponent implements OnInit {
   private readonly navigationNotice = this.router.currentNavigation()?.extras.state?.['catalogNotice'];
   category = signal<AdminCategory | null>(null);
   private service = inject(CategoryProductsService);
+  private catalog = inject(ProductService);
+  gallery = signal<ProductPhoto[]>([]);
+  galleryError = signal(false);
+  galleryLoading = signal(false);
   readonly images = inject(AdminCategoriesService);
   rows = signal<Product[]>([]);
   page = signal(1);
@@ -111,6 +116,7 @@ export class CategoryProductsComponent implements OnInit {
       };
       this.photoTitle = fresh?.photoTitle ?? ''; this.photoDescription = fresh?.photoDiscription ?? '';
       this.editing.set(true);
+      if (fresh) await this.loadGallery(fresh.id);
     } catch { this.message.set('تعذر تحميل بيانات المنتج أو قوائم البراند والحالة. أعد المحاولة.'); }
     finally { this.busy.set(false); }
   }
@@ -168,6 +174,26 @@ export class CategoryProductsComponent implements OnInit {
       if (row) await firstValueFrom(this.service.detail(category, row.id));
       await firstValueFrom(row ? this.service.update(category,row.id,body) : this.service.create(category,body));
     }, row ? 'تم تعديل المنتج.' : 'تم إضافة المنتج.', row ? this.page() : 1);
+  }
+  async loadGallery(id: number) {
+    this.galleryLoading.set(true);
+    this.galleryError.set(false);
+    try {
+      this.gallery.set(await firstValueFrom(this.catalog.getProductPhotos(id, false)));
+    } catch {
+      this.galleryError.set(true);
+    } finally {
+      this.galleryLoading.set(false);
+    }
+  }
+  async addGalleryPhoto() {
+    const row = this.selected();
+    if (!row || !this.photo() || this.reading() || this.busy() || this.uncertain()) return;
+    await this.mutate(async () => {
+      await firstValueFrom(this.service.detail(this.categoryId(), row.id));
+      await firstValueFrom(this.service.addGalleryPhoto(row.id, this.photoBody()));
+    }, 'تم إضافة صورة إلى معرض المنتج.', this.page(), true);
+    await this.loadGallery(row.id);
   }
   async savePhoto() {
     const row = this.selected();

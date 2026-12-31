@@ -149,26 +149,33 @@ export class ProductService {
   /**
    * جلب معرض صور المنتج بواسطة ProductId
    */
-  getProductPhotos(productId: number): Observable<ProductPhoto[]> {
-    if (!productId || isNaN(productId)) {
-      return of([]);
-    }
-    const params = new HttpParams().set('ProductId', productId.toString());
-    return this.http
-      .get<{ items?: ProductPhoto[]; result?: ProductPhoto[] } | ProductPhoto[]>(
-        this.productImagesEndpoint,
-        { params }
-      )
-      .pipe(
-        map((res) => {
-          if (Array.isArray(res)) return res;
-          return res?.items || res?.result || [];
-        }),
-        catchError((error) => {
-          console.error(`Error fetching photos for product ${productId}:`, error);
-          return of([] as ProductPhoto[]);
-        })
-      );
+  getProductPhotos(productId: number, suppressErrors = true): Observable<ProductPhoto[]> {
+    if (!Number.isSafeInteger(productId) || productId <= 0) return of([]);
+    const params = new HttpParams().set('ProductId', productId).set('SortField', 'Id').set('SortDirection', 'asc').set('PageSize', 100);
+    const fetchPage = (page: number) => this.http.get<{ items?: ProductPhoto[]; result?: ProductPhoto[]; totalPages?: number } | ProductPhoto[]>(this.productImagesEndpoint, {params: params.set('PageNumber', page)}).pipe(
+      map(response => {
+        const rows = Array.isArray(response) ? response : response?.items ?? response?.result;
+        if (!Array.isArray(rows)) throw new Error('Invalid product photos response');
+        const totalPages = Array.isArray(response) ? page : response.totalPages ?? page;
+        if (!Number.isSafeInteger(totalPages) || totalPages < 0) throw new Error('Invalid photo pagination');
+        return {rows, page, totalPages};
+      })
+    );
+    return fetchPage(1).pipe(
+      expand(result => result.page < result.totalPages ? fetchPage(result.page + 1) : EMPTY),
+      reduce((all, result) => {
+        for (const row of result.rows) {
+          if (row && (row.productId == null || Number(row.productId) === productId)) all.set(row.id, row);
+        }
+        return all;
+      }, new Map<number, ProductPhoto>()),
+      map(all => [...all.values()]),
+      catchError(error => {
+        if (!suppressErrors) return throwError(() => error);
+        console.error('Error fetching product photos', error);
+        return of([] as ProductPhoto[]);
+      })
+    );
   }
 
   /**

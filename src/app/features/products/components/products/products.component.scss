@@ -23,73 +23,29 @@
   }
 }
 
-/* Product Description Container */
-.product-description {
-  color: var(--color-navy);
-  line-height: 1.8;
-  font-family: 'Cairo', sans-serif;
-  font-size: 0.95rem;
 
-  * {
-    color: var(--color-navy) !important;
-    background-color: transparent !important;
-    line-height: 1.8 !important;
-    font-family: 'Cairo', sans-serif !important;
-  }
-
-  p {
-    margin-bottom: 0.75rem;
-    color: var(--color-navy);
-    line-height: 1.8;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  span {
-    color: inherit;
-    background-color: transparent;
-  }
-
-  strong, b {
-    font-weight: 700;
-    color: var(--color-navy);
-  }
-
-  ul, ol {
-    margin-right: 1.5rem;
-    margin-bottom: 0.75rem;
-    list-style-position: outside;
-
-    li {
-      margin-bottom: 0.35rem;
-      line-height: 1.8;
-    }
-  }
-
-  ul {
-    list-style-type: disc;
-  }
-
-  ol {
-    list-style-type: decimal;
-  }
-
-  table {
-    width: 100%;
-    margin-bottom: 1rem;
-    border-collapse: collapse;
-
-    td, th {
-      padding: 0.5rem 0.75rem;
-      border: 1px solid var(--color-divider);
-      color: var(--color-navy);
-    }
-
-    th {
-      background-color: var(--color-canvas) !important;
-      font-weight: 700;
-    }
-  }
-}
+.store-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+.store-controls { display:flex; align-items:center; gap:.65rem; flex-wrap:nowrap; width:min(100%, 400px); }
+.store-search { display:flex; align-items:center; gap:.6rem; flex:1; min-width:0; background:white; border:1px solid var(--color-divider); color:#64748b; padding:.7rem .9rem; border-radius:12px; }
+.store-search:focus-within { border-color:#287cd8; outline:2px solid #287cd820; }
+.store-search input { width:100%; min-width:0; outline:none; background:transparent; color:var(--color-navy); font-size:.875rem; }
+.filter-anchor { position:relative; flex:none; }
+.filter-trigger { display:flex; gap:.45rem; align-items:center; border:1px solid #c9dcef; color:#1769ae; background:white; border-radius:12px; padding:.7rem .85rem; font-weight:700; font-size:.85rem; cursor:pointer; }
+.filter-trigger:hover,.filter-trigger.is-active { background:#eaf3fd; border-color:#287cd8; }
+.filter-count { background:#1769ae; color:white; border-radius:20px; min-width:1.25rem; text-align:center; font-size:.7rem; }
+.filter-panel { position:absolute; inset-inline-end:0; top:calc(100% + .6rem); z-index:30; width:min(310px, calc(100vw - 2rem)); border:1px solid var(--color-divider); border-radius:16px; background:white; padding:.85rem; box-shadow:0 12px 35px #0b15241f; animation:filter-in .16s ease-out; max-height:70vh; overflow:auto; }
+.filter-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.3rem .15rem .75rem; color:var(--color-navy); font-size:.9rem; }
+.filter-panel details { border-top:1px solid #e5eaf0; }
+.filter-panel summary { list-style:none; display:flex; align-items:center; gap:.45rem; cursor:pointer; padding:.8rem .2rem; font-size:.85rem; font-weight:700; color:var(--color-navy); }
+.filter-panel summary::-webkit-details-marker { display:none; }
+.filter-panel summary::after { content:''; border:solid #64748b; border-width:0 1.6px 1.6px 0; width:7px; height:7px; margin-inline-start:auto; transform:rotate(45deg); }
+.filter-panel details[open] summary::after { transform:rotate(225deg); }
+.filter-panel summary span { color:#287cd8; font-size:.75rem; }
+.filter-options { display:grid; gap:.1rem; max-height:220px; overflow:auto; padding:0 .1rem .55rem; }
+.filter-options label { display:flex; align-items:center; gap:.6rem; padding:.45rem; border-radius:8px; cursor:pointer; font-size:.85rem; }
+.filter-options label:hover { background:#f0f6fc; }
+.filter-options input { width:16px; height:16px; accent-color:#287cd8; flex:none; }
+.filter-options p { font-size:.8rem; color:#64748b; padding:.4rem; }
+.filter-done { background:#1769ae; color:white; width:100%; border-radius:10px; padding:.65rem; font-size:.85rem; font-weight:700; cursor:pointer; margin-top:.4rem; }
+@keyframes filter-in { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .filter-panel { animation:none; } }

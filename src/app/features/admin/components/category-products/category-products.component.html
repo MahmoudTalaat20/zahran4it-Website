@@ -48,11 +48,28 @@
             <label>عنوان الصورة<input name="photoTitle" [(ngModel)]="photoTitle" /></label>
             <label>وصف الصورة<input name="photoDescription" [(ngModel)]="photoDescription" /></label>
             @if (selected(); as row) {
-              <div class="actions"><button type="button" (click)="savePhoto()" [disabled]="!photo() || reading()">تحديث الصورة</button>
+              <div class="actions"><button type="button" (click)="savePhoto()" [disabled]="!photo() || reading()">تحديث الصورة الرئيسية</button>
+              <button type="button" (click)="addGalleryPhoto()" [disabled]="!photo() || reading() || galleryLoading() || galleryError()">إضافة للمعرض</button>
               @if (row.photoURL) { <button type="button" class="danger" (click)="askDelete(row,true)">حذف الصورة</button> }</div>
-              <small>احفظ الصورة بشكل مستقل عن بيانات المنتج.</small>
+              <small>اختر تحديث الصورة الرئيسية أو إضافة الصورة للمعرض دون استبدال الصورة الرئيسية.</small>
             }
           </div>
+            @if (selected(); as row) {
+              <div class="gallery-editor">
+                <div class="photo-heading"><strong>معرض صور المنتج</strong><small>صور إضافية تظهر في صفحة تفاصيل المنتج</small></div>
+                @if (galleryLoading()) { <small>جارٍ تحميل الصور...</small> }
+                @else if (galleryError()) { <small role="alert">تعذر تحميل معرض الصور.</small><button type="button" (click)="loadGallery(row.id)">إعادة المحاولة</button> }
+                @else {
+                  <div class="gallery-grid">
+                    @for (item of gallery(); track item.id) {
+                      @if (images.imageUrl(item.photoURL); as src) {
+                        <figure><img [src]="src" [alt]="item.photoTitle || 'صورة إضافية'" (error)="$any($event.target).hidden=true"/><figcaption>{{ item.photoTitle || 'صورة إضافية' }}</figcaption></figure>
+                      }
+                    } @empty { <small>لا توجد صور إضافية حتى الآن.</small> }
+                  </div>
+                }
+              </div>
+            } 
         </div>
       </section>
       <section class="form-card">
