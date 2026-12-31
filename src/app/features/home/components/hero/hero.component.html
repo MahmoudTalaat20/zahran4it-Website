@@ -3,7 +3,7 @@
   dir="rtl"
   aria-label="المقدمة"
 >
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+  <div class="hero-shell max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10" [class.hero-shell-with-media]="slides().length > 0">
     <!-- Hero Content -->
     <div class="hero-layout" [class.hero-with-media]="slides().length > 0">
     <div class="hero-copy max-w-4xl mx-auto text-center">
@@ -36,7 +36,7 @@
       </p>
 
       <!-- Action Buttons -->
-      <div class="zits-fade-up zits-delay-3 flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-8">
+      <div class="hero-actions zits-fade-up zits-delay-3 flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-8">
         <a
           routerLink="/programs"
           class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#287CD8] hover:bg-action text-white font-bold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group"
@@ -101,19 +101,33 @@
 
     @if(current(); as slide){
       <figure class="hero-gallery" aria-label="صور وعروض الشركة" (mouseenter)="hovered.set(true)" (mouseleave)="hovered.set(false)" (focusin)="focused.set(true)" (focusout)="focused.set($any($event.currentTarget).contains($event.relatedTarget))">
-        @for (item of [slide]; track item.src) { <div class="slide-media"><img [src]="item.src" [alt]="item.title || 'صورة من زهران'" (error)="skip(item.src)" fetchpriority="high"/></div> }
+        @for (item of [slide]; track item.src) {
+          <div class="slide-media">
+            <img class="slide-backdrop" [src]="item.src" alt="" aria-hidden="true" draggable="false"/>
+            <img class="slide-image" [src]="item.src" [alt]="item.title || 'صورة من زهران'" (error)="skip(item.src)" fetchpriority="high" draggable="false"/>
+          </div>
+        }
         @if(slides().length>1){
           <figcaption class="gallery-controls">
             <button type="button" class="slide-control" aria-label="الصورة السابقة" (click)="move(-1)">→</button>
             <div class="gallery-caption">
               @if(slide.title && slide.title!==content.settings().lpTitle_Ar){<strong class="block">{{slide.title}}</strong>}
               @if(slide.subtitle && slide.subtitle!==slide.title){<span>{{slide.subtitle}}</span>}
-              <div class="slide-dots" aria-label="اختيار صورة">
-                @for (item of slides(); track item.src; let i = $index) {
-                  <button type="button" [class.current]="i === index()" [attr.aria-current]="i === index() ? 'true' : null" [attr.aria-label]="'الصورة ' + (i + 1)" (click)="index.set(i)"></button>
+              <div class="gallery-navigation">
+                <div class="slide-dots" role="group" aria-label="اختيار صورة">
+                  @for (item of slides(); track item.src; let i = $index) {
+                    <button type="button" [class.current]="i === index()" [attr.aria-current]="i === index() ? 'true' : null" [attr.aria-label]="'الصورة ' + (i + 1)" (click)="index.set(i)"></button>
+                  }
+                </div>
+                @if (!reducedMotion()) {
+                  <button type="button" class="pause-control" [attr.aria-label]="autoplay() ? 'إيقاف التبديل التلقائي' : 'تشغيل التبديل التلقائي'" [attr.title]="autoplay() ? 'إيقاف التبديل التلقائي' : 'تشغيل التبديل التلقائي'" [attr.aria-pressed]="!autoplay()" (click)="autoplay.set(!autoplay())">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      @if (autoplay()) { <path stroke-linecap="round" d="M9 5v14M15 5v14"/> }
+                      @else { <path stroke-linejoin="round" d="m9 5 11 7-11 7z"/> }
+                    </svg>
+                  </button>
                 }
               </div>
-              @if (!reducedMotion()) { <button type="button" class="pause-control" [attr.aria-pressed]="!autoplay()" (click)="autoplay.set(!autoplay())">{{ autoplay() ? 'إيقاف التبديل' : 'تشغيل التبديل' }}</button> }
             </div>
             <button type="button" class="slide-control" aria-label="الصورة التالية" (click)="move(1)">←</button>
           </figcaption>
