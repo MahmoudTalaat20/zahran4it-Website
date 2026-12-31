@@ -63,9 +63,12 @@ describe('CategoryProductsService', () => {
     api.updatePhoto(12,photo).subscribe();
     const req = http.expectOne(r=>r.url.endsWith('/Products/UpdatePhoto/12') && r.method==='PUT');
     expect(req.request.body).toEqual(photo);
-    req.flush({});
+    expect(req.request.responseType).toBe('text');
+    req.flush('Updated');
     api.removePhoto(12).subscribe();
-    http.expectOne(r=>r.url.endsWith('/Products/DeletePhoto/12') && r.method==='DELETE').flush({});
+    const deletion = http.expectOne(r=>r.url.endsWith('/Products/DeletePhoto/12') && r.method==='DELETE');
+    expect(deletion.request.responseType).toBe('text');
+    deletion.flush('Deleted');
   });
   it('adds a gallery photo to a product and deletes only the selected gallery image', () => {
     const photo = {base64String:'abc', photoTitle:'side.jpg', photoDiscription:''};

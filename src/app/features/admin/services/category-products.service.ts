@@ -33,8 +33,8 @@ export class CategoryProductsService {
     }));
   }
 
-  detail(categoryId: number, id: number) {
-    return this.http.get<unknown>(this.url + '/' + id).pipe(timeout(15000), map(raw => {
+  detail(categoryId: number, id: number, fresh = false) {
+    return this.http.get<unknown>(this.url + '/' + id, fresh ? {cache: 'no-store'} : {}).pipe(timeout(15000), map(raw => {
       const row = unwrap(raw) as Product;
       if (!row || row.id !== id || row.categoryId !== categoryId) throw Error('Mismatched product');
       return row;
@@ -66,7 +66,7 @@ export class CategoryProductsService {
   }
   remove(id: number) { return this.http.delete(this.url + '/' + id).pipe(timeout(20000)); }
   updatePhoto(id: number, photo: CategoryPhoto) {
-    return this.http.put(this.url + '/UpdatePhoto/' + id, photo).pipe(timeout(20000));
+    return this.http.put(this.url + '/UpdatePhoto/' + id, photo, {responseType: 'text'}).pipe(timeout(20000));
   }
   addGalleryPhoto(productId: number, photo: CategoryPhoto) {
     return this.http.post(environment.apiBase + '/api/ProductImages', photo, {params: {ProductId: productId}}).pipe(timeout(20000));
@@ -74,5 +74,5 @@ export class CategoryProductsService {
   removeGalleryPhoto(photoId: number) {
     return this.http.delete(environment.apiBase + '/api/ProductImages/' + photoId).pipe(timeout(20000));
   }
-  removePhoto(id: number) { return this.http.delete(this.url + '/DeletePhoto/' + id).pipe(timeout(20000)); }
+  removePhoto(id: number) { return this.http.delete(this.url + '/DeletePhoto/' + id, {responseType: 'text'}).pipe(timeout(20000)); }
 }

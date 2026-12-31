@@ -1,5 +1,6 @@
-import { Component, inject, signal, OnInit, viewChild, ElementRef } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, viewChild, ElementRef } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminCategory } from '../../models/admin-category.model';
@@ -45,6 +46,15 @@ export class CategoryProductsComponent implements OnInit {
   draft!: ProductPayload;
   photo = signal('');
   preview = signal('');
+  photoRefreshNeeded = signal(false);
+  photoRevision = signal(0);
+  mainPhotoUrl = computed(() => {
+    const url = this.images.imageUrl(this.selected()?.photoURL ?? null);
+    if (!url || !this.photoRevision() || !/^https?:\/\//i.test(url)) return url;
+    const fresh = new URL(url);
+    fresh.searchParams.set('photoVersion', String(this.photoRevision()));
+    return fresh.toString();
+  });
   reading = signal(false);
   photoTitle = '';
   photoDescription = '';
@@ -93,6 +103,7 @@ export class CategoryProductsComponent implements OnInit {
   async open(id: number | null) {
     if (this.busy() || this.uncertain() || this.loading()) return;
     this.busy.set(true); this.message.set(''); this.notice.set(''); this.resetPhoto();
+    this.photoRefreshNeeded.set(false); this.photoRevision.set(0);
     try {
       const [options, fresh] = await Promise.all([
         firstValueFrom(this.service.editorOptions()),
@@ -164,6 +175,10 @@ export class CategoryProductsComponent implements OnInit {
   async save() {
     if (this.busy() || this.galleryBusy() || this.reading() || this.uncertain() || !this.valid()) return;
     const row = this.selected(), category = this.categoryId();
+    if (row && this.photo()) {
+      this.message.set('احفظ الصورة الرئيسية من زر تحديث الصورة الرئيسية أو ألغِ اختيارها قبل حفظ بيانات المنتج.');
+      return;
+    }
     const body: ProductPayload = {...this.draft, name_Ar:this.draft.name_Ar.trim(), name_En:this.draft.name_En.trim()};
     if (!row && this.photo()) body.photo = this.photoBody();
     await this.mutate(async () => {
@@ -171,28 +186,98 @@ export class CategoryProductsComponent implements OnInit {
       await firstValueFrom(row ? this.service.update(category,row.id,body) : this.service.create(category,body));
     }, row ? 'تم تعديل المنتج.' : 'تم إضافة المنتج.', row ? this.page() : 1);
   }
-  async savePhoto() {
+  cancelPhotoSelection(): void {
+    if (this.busy() || this.galleryBusy() || this.reading()) return;
+    this.resetPhoto();
+    this.photoTitle = this.selected()?.photoTitle ?? '';
+    this.photoDescription = this.selected()?.photoDiscription ?? '';
+    this.message.set('');
+  }
+  private async reloadMainPhoto(id: number): Promise<Product> {
+    const current = await firstValueFrom(this.service.detail(this.categoryId(), id, true));
+    this.selected.set(current);
+    this.resetPhoto();
+    this.photoTitle = current.photoTitle ?? '';
+    this.photoDescription = current.photoDiscription ?? '';
+    this.photoRevision.set(Date.now());
+    this.photoRefreshNeeded.set(false);
+    return current;
+  }
+  async refreshMainPhoto(): Promise<void> {
     const row = this.selected();
-    if (!row || !this.photo() || this.reading() || this.busy() || this.galleryBusy() || this.uncertain()) return;
-    await this.mutate(async () => {
-      await firstValueFrom(this.service.detail(this.categoryId(),row.id));
-      await firstValueFrom(this.service.updatePhoto(row.id,this.photoBody()));
-    }, 'تم تحديث صورة المنتج.', this.page(), true);
+    if (!row || this.busy() || this.galleryBusy() || this.reading()) return;
+    this.busy.set(true);
+    this.notice.set('');
+    this.message.set('');
+    try { await this.reloadMainPhoto(row.id); }
+    catch {
+      this.photoRefreshNeeded.set(true);
+      this.message.set('تعذر تحديث بيانات الصورة الرئيسية. حاول تحديثها مرة أخرى.');
+    } finally { this.busy.set(false); }
+  }
+  async savePhoto(): Promise<void> {
+    const row = this.selected();
+    if (!row || !this.photo() || this.reading() || this.busy() || this.galleryBusy() || this.uncertain() || this.photoRefreshNeeded()) return;
+    const payload = this.photoBody();
+    await this.changeMainPhoto(row, 'update', () => firstValueFrom(this.service.updatePhoto(row.id, payload)));
+  }
+  private async changeMainPhoto(row: Product, action: 'update' | 'delete', request: () => Promise<unknown>): Promise<void> {
+    this.busy.set(true);
+    this.message.set('');
+    this.notice.set('');
+    let accepted = false;
+    let requestError: unknown;
+    let before = row;
+    try {
+      before = await firstValueFrom(this.service.detail(this.categoryId(), row.id, true));
+      await request();
+      accepted = true;
+    } catch (error) {
+      requestError = error;
+    }
+    try {
+      const current = await this.reloadMainPhoto(row.id);
+      const oldUrl = this.images.imageUrl(before.photoURL ?? null);
+      const newUrl = this.images.imageUrl(current.photoURL ?? null);
+      if (!accepted) {
+        const status = requestError instanceof HttpErrorResponse && requestError.status ? ' (HTTP ' + requestError.status + ')' : '';
+        this.message.set('تعذر تأكيد ' + (action === 'delete' ? 'حذف' : 'تحديث') + ' الصورة الرئيسية' + status + '. تم تحديث المعاينة من الخادم، تحقق منها قبل إعادة المحاولة.');
+      } else if (action === 'delete') {
+        if (!newUrl) this.notice.set('تم حذف الصورة الرئيسية.');
+        else this.message.set('استجاب الخادم لطلب الحذف، لكن بيانات المنتج ما زالت ترجع صورة رئيسية. يحتاج الـ Backend لمراجعة الحذف.');
+      } else if (!newUrl) {
+        this.message.set('استجاب الخادم لطلب التحديث، لكنه لم يرجع مسار الصورة الرئيسية.');
+      } else if (newUrl === oldUrl) {
+        this.notice.set('استجاب الخادم لطلب تحديث الصورة وأعاد نفس المسار. تم إعادة تحميل المعاينة بدون الكاش؛ تحقق من الصورة الجديدة.');
+      } else {
+        this.notice.set('تم تحديث الصورة الرئيسية.');
+      }
+    } catch {
+      this.photoRefreshNeeded.set(true);
+      const status = requestError instanceof HttpErrorResponse && requestError.status ? ' (HTTP ' + requestError.status + ')' : '';
+      this.message.set((accepted ? 'استجاب الخادم للطلب، لكن تعذر تحميل بيانات الصورة المحدثة.' : 'تعذر تأكيد العملية' + status + '.') + ' حدّث الصورة الرئيسية للتحقق قبل إعادة المحاولة.');
+    } finally {
+      this.busy.set(false);
+    }
   }
   askDelete(row: Product, image = false) {
-    if (this.busy() || this.uncertain()) return;
+    if (this.busy() || this.galleryBusy() || this.uncertain() || (image && (this.photoRefreshNeeded() || this.reading()))) return;
     this.deleteTarget.set(row); this.deleteImage.set(image); this.confirm()?.nativeElement.showModal();
   }
   async deleteConfirmed() {
     const row = this.deleteTarget();
     if (!row || this.busy() || this.galleryBusy() || this.uncertain()) return;
     this.confirm()?.nativeElement.close();
-    const image = this.deleteImage();
-    await this.mutate(async () => {
-      await firstValueFrom(this.service.detail(this.categoryId(),row.id));
-      await firstValueFrom(image ? this.service.removePhoto(row.id) : this.service.remove(row.id));
-    }, image ? 'تم حذف الصورة.' : 'تم حذف المنتج.',
-    !image && this.rows().length === 1 ? Math.max(1,this.page()-1) : this.page(), image);
+    if (this.deleteImage()) {
+      if (!this.photoRefreshNeeded() && !this.reading()) {
+        await this.changeMainPhoto(row, 'delete', () => firstValueFrom(this.service.removePhoto(row.id)));
+      }
+    } else {
+      await this.mutate(async () => {
+        await firstValueFrom(this.service.detail(this.categoryId(),row.id));
+        await firstValueFrom(this.service.remove(row.id));
+      }, 'تم حذف المنتج.', this.rows().length === 1 ? Math.max(1,this.page()-1) : this.page());
+    }
     this.deleteTarget.set(null);
   }
   private async mutate(action: () => Promise<void>, success: string, page: number, keepEditor = false) {

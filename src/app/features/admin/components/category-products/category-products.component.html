@@ -39,8 +39,8 @@
             <div class="photo-heading"><strong>صورة المنتج</strong><small>الصورة الرئيسية للمنتج</small></div>
             <app-image-upload-dropzone
               label="اختيار الصورة الرئيسية"
-              [previewSrc]="preview() || images.imageUrl(selected()?.photoURL ?? null) || null"
-              [disabled]="busy() || reading() || uncertain()"
+              [previewSrc]="preview() || mainPhotoUrl() || null"
+              [disabled]="busy() || galleryBusy() || reading() || uncertain() || photoRefreshNeeded()"
               ariaLabel="اختيار صورة المنتج"
               (fileSelected)="handlePhotoFile($event)"
             />
@@ -48,9 +48,13 @@
             <label>عنوان الصورة<input name="photoTitle" [(ngModel)]="photoTitle" /></label>
             <label>وصف الصورة<input name="photoDescription" [(ngModel)]="photoDescription" /></label>
             @if (selected(); as row) {
-              <div class="actions"><button type="button" (click)="savePhoto()" [disabled]="!photo() || reading()">تحديث الصورة الرئيسية</button>
-              @if (row.photoURL) { <button type="button" class="danger" (click)="askDelete(row,true)">حذف الصورة</button> }</div>
-              <small>يمكنك تحديث الصورة الرئيسية بشكل مستقل عن المعرض.</small>
+              <div class="actions"><button type="button" (click)="savePhoto()" [disabled]="!photo() || reading() || photoRefreshNeeded()">تحديث الصورة الرئيسية</button>
+              @if (mainPhotoUrl()) { <button type="button" class="danger" (click)="askDelete(row,true)" [disabled]="reading() || photoRefreshNeeded()">حذف الصورة الرئيسية</button> }
+              @if (photo()) { <button type="button" (click)="cancelPhotoSelection()" [disabled]="reading()">إلغاء اختيار الصورة</button> }</div>
+              <small>احفظ الصورة الرئيسية من زر تحديث الصورة الرئيسية، بشكل مستقل عن بيانات المنتج والمعرض.</small>
+              @if (photoRefreshNeeded()) {
+                <button type="button" (click)="refreshMainPhoto()">↻ تحديث الصورة الرئيسية للتحقق</button>
+              }
             }
           </div>
         </div>
