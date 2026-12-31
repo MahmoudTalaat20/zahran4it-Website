@@ -8,7 +8,7 @@
     </div>
   </div>
   <div class="actions">
-    @if (mode) { <button type="button" (click)="close()" [disabled]="busy() || uncertain()">العودة للمنتجات ←</button> }
+    @if (mode) { <button type="button" (click)="close()" [disabled]="busy() || galleryBusy() || uncertain()">العودة للمنتجات ←</button> }
     @else {
       <a class="button" routerLink="/admin/categories">العودة للأقسام ←</a>
       @if (category() && !uncertain()) { <a class="button primary" [routerLink]="['/admin/categories',categoryId(),'products','new']">＋ إضافة منتج</a> }
@@ -21,7 +21,7 @@
 @if (busy()) { <p class="loading" role="status">جارٍ تنفيذ العملية…</p> }
 @if (editing()) {
   <form class="editor" #form="ngForm" (ngSubmit)="save()">
-    <fieldset [disabled]="busy() || uncertain()">
+    <fieldset [disabled]="busy() || galleryBusy() || uncertain()">
       <section class="form-card">
         <h2 class="section-title"><span aria-hidden="true">▤</span> البيانات الأساسية</h2>
         <div class="basic-grid">
@@ -38,7 +38,7 @@
           <div class="photo-editor">
             <div class="photo-heading"><strong>صورة المنتج</strong><small>الصورة الرئيسية للمنتج</small></div>
             <app-image-upload-dropzone
-              label="إضافة صورة للمنتج"
+              label="اختيار الصورة الرئيسية"
               [previewSrc]="preview() || images.imageUrl(selected()?.photoURL ?? null) || null"
               [disabled]="busy() || reading() || uncertain()"
               ariaLabel="اختيار صورة المنتج"
@@ -49,29 +49,20 @@
             <label>وصف الصورة<input name="photoDescription" [(ngModel)]="photoDescription" /></label>
             @if (selected(); as row) {
               <div class="actions"><button type="button" (click)="savePhoto()" [disabled]="!photo() || reading()">تحديث الصورة الرئيسية</button>
-              <button type="button" (click)="addGalleryPhoto()" [disabled]="!photo() || reading() || galleryLoading() || galleryError()">إضافة للمعرض</button>
               @if (row.photoURL) { <button type="button" class="danger" (click)="askDelete(row,true)">حذف الصورة</button> }</div>
-              <small>اختر تحديث الصورة الرئيسية أو إضافة الصورة للمعرض دون استبدال الصورة الرئيسية.</small>
+              <small>يمكنك تحديث الصورة الرئيسية بشكل مستقل عن المعرض.</small>
             }
           </div>
-            @if (selected(); as row) {
-              <div class="gallery-editor">
-                <div class="photo-heading"><strong>معرض صور المنتج</strong><small>صور إضافية تظهر في صفحة تفاصيل المنتج</small></div>
-                @if (galleryLoading()) { <small>جارٍ تحميل الصور...</small> }
-                @else if (galleryError()) { <small role="alert">تعذر تحميل معرض الصور.</small><button type="button" (click)="loadGallery(row.id)">إعادة المحاولة</button> }
-                @else {
-                  <div class="gallery-grid">
-                    @for (item of gallery(); track item.id) {
-                      @if (images.imageUrl(item.photoURL); as src) {
-                        <figure><img [src]="src" [alt]="item.photoTitle || 'صورة إضافية'" (error)="$any($event.target).hidden=true"/><figcaption>{{ item.photoTitle || 'صورة إضافية' }}</figcaption></figure>
-                      }
-                    } @empty { <small>لا توجد صور إضافية حتى الآن.</small> }
-                  </div>
-                }
-              </div>
-            } 
         </div>
       </section>
+      @if (selected(); as row) {
+        <app-product-gallery [productId]="row.id" [disabled]="busy() || uncertain()" (busyChange)="galleryBusy.set($event)" />
+      } @else {
+        <section class="form-card">
+          <h2 class="section-title"><span aria-hidden="true">▧</span> معرض صور المنتج</h2>
+          <small>احفظ المنتج أولاً، ثم افتح تعديل المنتج لإضافة الصور الإضافية.</small>
+        </section>
+      }
       <section class="form-card">
         <h2 class="section-title"><span aria-hidden="true">¤</span> التسعير</h2>
         <div class="fields pricing">

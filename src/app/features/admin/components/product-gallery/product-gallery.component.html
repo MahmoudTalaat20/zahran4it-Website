@@ -1,0 +1,69 @@
+<section class="gallery-card" aria-labelledby="gallery-title">
+  <header class="gallery-heading">
+    <div class="heading-title">
+      <span class="heading-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg></span>
+      <div><h2 id="gallery-title">معرض صور المنتج</h2><small>صور إضافية تُعرض في تفاصيل المنتج، مستقلة عن الصورة الرئيسية.</small></div>
+    </div>
+    @if (!loading() && !loadError()) { <span class="count">{{ photos().length }} صورة</span> }
+  </header>
+
+  @if (notice()) { <p class="status success" role="status">{{ notice() }}</p> }
+  @if (message()) { <p class="status error" role="alert">{{ message() }}</p> }
+  @if (progress()) { <p class="status progress" role="status">{{ progress() }}</p> }
+
+  <button type="button" class="dropzone" [class.dragging]="dragging()" [disabled]="disabled() || busy()" (click)="picker.click()" (dragover)="dragOver($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+    <span class="upload-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+    <strong>＋ إضافة صور للمعرض</strong>
+    <small>اختر عدة صور أو اسحبها هنا</small>
+    <small>JPG، PNG، WebP · حتى 5 ميجابايت لكل صورة</small>
+  </button>
+  <input #picker type="file" accept="image/jpeg,image/png,image/webp" multiple hidden (change)="choose($event)" [disabled]="disabled() || busy()" />
+
+  @if (pending().length) {
+    <div class="group-heading"><h3>صور جاهزة للرفع</h3><span>{{ pending().length }} صورة</span></div>
+    <div class="photo-grid">
+      @for (item of pending(); track item.key) {
+        <article class="photo-card">
+          <div class="image-box"><img [src]="item.preview" [alt]="item.file.name" /></div>
+          <div class="photo-info">
+            <span [title]="item.file.name">{{ item.file.name }}</span>
+            <button type="button" class="icon-button" (click)="removePending(item.key)" [disabled]="disabled() || busy()" [attr.aria-label]="'إزالة ' + item.file.name" title="إزالة من قائمة الرفع">×</button>
+          </div>
+        </article>
+      }
+    </div>
+    <div class="gallery-actions"><button type="button" class="primary" (click)="upload()" [disabled]="disabled() || busy() || loading() || loadError()">رفع {{ pending().length }} صورة</button></div>
+  }
+
+  <div class="group-heading"><h3>الصور المضافة</h3>
+    <button type="button" class="refresh" (click)="load()" [disabled]="disabled() || loading() || busy()">↻ تحديث</button>
+  </div>
+  @if (loading()) { <p class="empty" role="status">جارٍ تحميل المعرض…</p> }
+  @else if (loadError()) { <p class="status error" role="alert">تعذر تحميل معرض الصور. اضغط تحديث للمحاولة مرة أخرى.</p> }
+  @else {
+    <div class="photo-grid">
+      @for (photo of photos(); track photo.id) {
+        <article class="photo-card">
+          <div class="image-box">
+            @if (images.imageUrl(photo.photoURL); as src) {
+              <img [src]="src" [alt]="photo.photoTitle || 'صورة المنتج'" (error)="$any($event.target).hidden = true" />
+            }
+            <span class="fallback" aria-hidden="true">صورة غير متاحة</span>
+          </div>
+          <div class="photo-info">
+            <span [title]="photo.photoTitle || 'صورة إضافية'">{{ photo.photoTitle || 'صورة إضافية' }}</span>
+            <button type="button" class="delete-button" (click)="askDelete(photo)" [disabled]="disabled() || busy()" [attr.aria-label]="'حذف ' + (photo.photoTitle || 'الصورة ' + photo.id)" title="حذف الصورة">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>
+            </button>
+          </div>
+        </article>
+      } @empty { <p class="empty">لا توجد صور إضافية حتى الآن.</p> }
+    </div>
+  }
+</section>
+<dialog #confirmGallery aria-labelledby="gallery-confirm-title" (cancel)="deleteTarget.set(null)">
+  <span class="delete-mark" aria-hidden="true">!</span>
+  <h2 id="gallery-confirm-title">حذف صورة من المعرض؟</h2>
+  <p>سيتم حذف الصورة «{{ deleteTarget()?.photoTitle || 'صورة إضافية' }}» فقط دون حذف الصورة الرئيسية.</p>
+  <div class="dialog-actions"><button class="danger" type="button" (click)="deletePhoto()">تأكيد الحذف</button><button type="button" (click)="cancelDelete()">إلغاء</button></div>
+</dialog>

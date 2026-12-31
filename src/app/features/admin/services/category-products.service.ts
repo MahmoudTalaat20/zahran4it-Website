@@ -71,5 +71,8 @@ export class CategoryProductsService {
   addGalleryPhoto(productId: number, photo: CategoryPhoto) {
     return this.http.post(environment.apiBase + '/api/ProductImages', photo, {params: {ProductId: productId}}).pipe(timeout(20000));
   }
+  removeGalleryPhoto(photoId: number) {
+    return this.http.delete(environment.apiBase + '/api/ProductImages/' + photoId).pipe(timeout(20000));
+  }
   removePhoto(id: number) { return this.http.delete(this.url + '/DeletePhoto/' + id).pipe(timeout(20000)); }
 }
