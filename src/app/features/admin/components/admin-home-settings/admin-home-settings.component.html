@@ -1,0 +1,102 @@
+<header class="heading">
+  <div class="page-title">
+    <span class="page-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8m-4-4v4"/></svg></span>
+    <div><small>إدارة الموقع / الصفحة الرئيسية</small><h1>إعدادات الصفحة الرئيسية</h1><p>تحكم في محتوى الصفحة والأقسام وبيانات التواصل.</p></div>
+  </div>
+  <button type="button" (click)="load()" [disabled]="loading() || busy()">↻ تحديث البيانات</button>
+</header>
+@if (notice()) { <p class="notice" role="status">{{notice()}}</p> }
+@if (error()) { <p class="error" role="alert">{{error()}}</p> }
+@if (loading()) { <p class="empty" role="status">جاري تحميل الإعدادات...</p> }
+@if (draft; as f) {
+  <form (ngSubmit)="save()" #settingsForm="ngForm">
+    <fieldset [disabled]="blocked() || !!imageKind()">
+      <section class="panel">
+        <h2 class="section-title">الواجهة الرئيسية</h2>
+        <div class="fields">
+          <label>العنوان بالعربية<input name="lpTitleAr" [(ngModel)]="f.lpTitle_Ar"/></label>
+          <label>العنوان (English)<input name="lpTitleEn" [(ngModel)]="f.lpTitle_En" dir="ltr"/></label>
+          <label>الوصف بالعربية<textarea name="lpSubAr" [(ngModel)]="f.lpSubTitle_Ar" rows="3"></textarea></label>
+          <label>الوصف (English)<textarea name="lpSubEn" [(ngModel)]="f.lpSubTitle_En" rows="3" dir="ltr"></textarea></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 class="section-title">عرض الأقسام في الصفحة الرئيسية</h2>
+        <div class="switch-grid">
+          @for (flag of flags; track flag.key) {
+            <label class="switch-row"><span>{{flag.label}}</span><input type="checkbox" role="switch" class="switch" [name]="flag.key" [ngModel]="f[flag.key] !== false" (ngModelChange)="f[flag.key] = $event"/></label>
+          }
+        </div>
+        <div class="fields settings-fields">
+          <label>البرنامج الافتراضي<select name="defaultProgram" [(ngModel)]="f.defaultProgrammId">
+            <option [ngValue]="null">بدون تحديد</option>
+            @if (f.defaultProgrammId !== null && !hasOption(f.defaultProgrammId)) { <option [ngValue]="f.defaultProgrammId">البرنامج الحالي (#{{f.defaultProgrammId}})</option> }
+            @for (option of options(); track option.id) { <option [ngValue]="option.id">{{option.name}}</option> }
+          </select>@if (optionsError()) { <small>تعذر تحميل البرامج. تم الاحتفاظ بالقيمة الحالية.</small> }</label>
+          <label>عدد المقالات في الصفحة الرئيسية<input name="articlesCount" type="number" min="0" step="1" [(ngModel)]="f.homeArticlesCount"/></label>
+          <label>عدد العملاء في الصفحة الرئيسية<input name="clientsCount" type="number" min="0" step="1" [(ngModel)]="f.homeClientsCount"/></label>
+        </div>
+        <small>يعرض الموقع حتى 30 عنصرًا في كل من المقالات والعملاء.</small>
+      </section>
+      @for (group of groups.slice(1); track group.label) {
+        <section class="panel">
+          <h2 class="section-title">{{group.label}}</h2>
+          <div class="fields">
+            <label>العنوان بالعربية<input [name]="group.title[0]" [(ngModel)]="f[group.title[0]]"/></label>
+            <label>العنوان (English)<input [name]="group.title[1]" [(ngModel)]="f[group.title[1]]" dir="ltr"/></label>
+            <label>الوصف بالعربية<textarea [name]="group.subtitle[0]" [(ngModel)]="f[group.subtitle[0]]" rows="3"></textarea></label>
+            <label>الوصف (English)<textarea [name]="group.subtitle[1]" [(ngModel)]="f[group.subtitle[1]]" rows="3" dir="ltr"></textarea></label>
+          </div>
+        </section>
+      }
+      <section class="panel">
+        <h2 class="section-title">بيانات التواصل</h2>
+        <div class="fields">
+          <label>العنوان بالعربية<input name="address" [(ngModel)]="f.address"/></label>
+          <label>العنوان (English)<input name="addressEn" [(ngModel)]="f.address_En" dir="ltr"/></label>
+          <label class="wide">أرقام الهاتف<input name="phones" [(ngModel)]="f.ourNumbers" dir="ltr" placeholder="+20..."/><small>افصل بين الأرقام بفاصلة.</small></label>
+        </div>
+        <h3>روابط التواصل الاجتماعي</h3>
+        <div class="fields">
+          @for (link of links; track link.key) {
+            <label>{{link.label}}<input type="url" dir="ltr" [name]="link.key" [(ngModel)]="f[link.key]" placeholder="https://..."/></label>
+          }
+        </div>
+      </section>
+    </fieldset>
+    <div class="save-bar">
+      <small>{{dirty() ? 'توجد تعديلات لم تُحفظ بعد' : 'لا توجد تعديلات غير محفوظة'}} @if (!valid()) { — تحقق من الروابط والأعداد. }</small>
+      <button class="primary" type="submit" [disabled]="blocked() || !dirty() || !valid() || settingsForm.invalid || !!imageKind()">{{busy() ? 'جاري تنفيذ العملية...' : 'حفظ الإعدادات'}}</button>
+    </div>
+  </form>
+}
+@if (current(); as s) {
+  <section class="panel images">
+    <h2 class="section-title">صور الصفحة الرئيسية</h2>
+    <p class="hint">يتم حفظ كل صورة بشكل مستقل عن باقي الإعدادات. @if(dirty()) { احفظ الإعدادات أولًا لتعديل الصور. }</p>
+    <div class="image-grid">
+      @for (kind of imageKinds; track kind) {
+        <article class="image-card">
+          <h3>{{imageLabels[kind]}}</h3>
+          @if (api.imageUrl(s[kind].path); as url) {
+            <div class="thumbnail"><span>صورة غير متاحة</span><img [src]="url" [alt]="s[kind].title || imageLabels[kind]" (error)="$any($event.target).hidden = true"/></div>
+          } @else { <div class="thumbnail">لا توجد صورة</div> }
+          @if (imageKind() === kind) {
+            <app-image-upload-dropzone [previewSrc]="preview() || null" [disabled]="blocked()" label="اختر صورة جديدة" hint="JPG, PNG, WebP — حتى 5 ميجابايت" (fileSelected)="selectPhoto($event)"/>
+            <label>عنوان الصورة<input [(ngModel)]="photoTitle" [disabled]="blocked()"/></label>
+            <label>وصف الصورة<textarea [(ngModel)]="photoDescription" rows="2" [disabled]="blocked()"></textarea></label>
+            @if (photoError()) { <p class="error" role="alert">{{photoError()}}</p> }
+            <div class="actions"><button class="primary" type="button" (click)="changeImage(kind)" [disabled]="blocked() || reading() || !photo() || !!photoError()">حفظ الصورة</button><button type="button" (click)="resetPhoto()" [disabled]="busy()">إلغاء</button></div>
+          } @else {
+            @if (s[kind].title) { <small>{{s[kind].title}}</small> }
+            @if (s[kind].description) { <small>{{s[kind].description}}</small> }
+            <div class="actions"><button type="button" (click)="editImage(kind)" [disabled]="blocked() || dirty() || !!imageKind()">{{s[kind].path ? 'تغيير الصورة' : 'إضافة صورة'}}</button>
+              @if (s[kind].path) { <button type="button" class="danger" (click)="changeImage(kind,true)" [disabled]="blocked() || dirty() || !!imageKind()">حذف الصورة</button> }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </section>
+}
+

@@ -92,7 +92,7 @@ export class AdminComponent {
     this.mobileMenuOpen.set(false);
     const child = this.route.snapshot.firstChild;
     const path = child?.routeConfig?.path;
-    const section = path === 'demo-requests' || path === 'contact-messages' || path === 'categories' || path === 'brands' || path === 'packages' || path === 'programs' ? path : null;
+    const section = path === 'demo-requests' || path === 'contact-messages' || path === 'categories' || path === 'brands' || path === 'packages' || path === 'programs' || path === 'home-settings' ? path : null;
     const raw = section ?? child?.paramMap.get('id') ?? null;
     this.section.set(section);
     if (this.activePath === raw) return;

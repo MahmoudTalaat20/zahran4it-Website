@@ -71,6 +71,7 @@ export const routes: Routes = [
           { path: ':programId/photos', data: { mode: 'photos' }, loadComponent: () => import('./features/admin/components/admin-programs/admin-programs.component').then(m => m.AdminProgramsComponent) },
         ],
       },
+      { path: 'home-settings', canActivate: [authGuard, adminGuard], loadComponent: () => import('./features/admin/components/admin-home-settings/admin-home-settings.component').then(m => m.AdminHomeSettingsComponent) },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],
     canActivate: [authGuard, adminGuard],

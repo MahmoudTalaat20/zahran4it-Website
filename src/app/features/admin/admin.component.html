@@ -80,6 +80,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
           البرامج
         </button>
+        <button routerLink="/admin/home-settings" (click)="closeMobileMenu()" [class.active]="section() === 'home-settings'">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8m-4-4v4"/></svg>
+          إعدادات الصفحة الرئيسية
+        </button>
       </nav>
       <a class="site" routerLink="/home" (click)="closeMobileMenu()"><svg viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M14 4h6v6M20 4l-10 10"/></svg>عرض الموقع</a>
       <button class="danger" (click)="logout()" [disabled]="api.busy()">تسجيل الخروج</button>

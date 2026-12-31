@@ -25,6 +25,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'admin/programs/:programId/activities', renderMode: RenderMode.Client },
   { path: 'admin/programs/:programId/photos', renderMode: RenderMode.Client },
   { path: 'admin/programs', renderMode: RenderMode.Client },
+  { path: 'admin/home-settings', renderMode: RenderMode.Client },
   { path: 'admin', renderMode: RenderMode.Client },
   // Browser-held session and cart state cannot be prerendered.
   { path: 'profile', renderMode: RenderMode.Client },

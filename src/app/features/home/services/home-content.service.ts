@@ -65,23 +65,29 @@ export class HomeContentService {
       ]),
     };
   });
+  private refreshVersion = 0;
   constructor() {
-    afterNextRender(() =>
-      this.read<HomeSettings & { isDeleted?: boolean }>('GetHomeSettings').subscribe((s) => {
-        if (s && !s.isDeleted) {
-          const clean = Object.fromEntries(
-            Object.entries(s).filter(([, v]) => textValue(v) || typeof v === 'boolean' || typeof v === 'number'),
-          );
-          this.config.set(clean);
-        }
-        this.ready.set(true);
-      }),
-    );
+    afterNextRender(() => this.refresh());
   }
+  refresh() {
+    const version = ++this.refreshVersion;
+    this.read<HomeSettings & { isDeleted?: boolean }>('GetHomeSettings').subscribe((s) => {
+      if (version !== this.refreshVersion) return;
+      if (s && !s.isDeleted) {
+        const clean = Object.fromEntries(
+          Object.entries(s).filter(([, v]) => textValue(v) || typeof v === 'boolean' || typeof v === 'number'),
+        );
+        this.config.set(clean);
+      }
+      this.ready.set(true);
+    });
+  }
+
   private read<T>(path: string) {
     return this.http
       .get<T>(environment.apiBase + '/api/Home/' + path, {
         context: new HttpContext().set(SKIP_GLOBAL_LOADING, true),
+        ...(path === 'GetHomeSettings' ? {cache: 'no-store' as const} : {}),
       })
       .pipe(
         timeout(10000),
