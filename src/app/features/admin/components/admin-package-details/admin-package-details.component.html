@@ -1,0 +1,139 @@
+<header class="heading">
+  <div>
+    <div class="breadcrumb">
+      إدارة المتجر / <a routerLink="/admin/packages">الباقات</a>
+      @if (pkg(); as p) {
+        / {{ p.name_Ar || p.name_En }}
+      }
+    </div>
+    <h1>منتجات الباقة</h1>
+  </div>
+  <div class="actions">
+    <a class="button" routerLink="/admin/packages">العودة للباقات ←</a>
+    @if (pkg(); as p) {
+      <a class="button edit" [routerLink]="['/admin/packages', p.id, 'edit']">✎ تعديل الباقة</a>
+    }
+  </div>
+</header>
+
+@if (notice()) {
+  <p class="notice" role="status">{{ notice() }}</p>
+}
+@if (message()) {
+  <p class="error" role="alert">
+    {{ message() }}
+    @if (error()) {
+      <button type="button" (click)="initialize()">إعادة المحاولة</button>
+    }
+  </p>
+}
+
+@if (loading()) {
+  <p class="empty" role="status">جارٍ تحميل محتويات الباقة…</p>
+} @else if (pkg(); as p) {
+  <section class="summary-card">
+    <div>
+      <small>اسم الباقة</small>
+      <strong>{{ p.name_Ar || p.name_En }}</strong>
+    </div>
+    <div>
+      <small>الخصم</small>
+      <strong>{{ p.discount }}%</strong>
+    </div>
+    <div>
+      <small>قبل الخصم</small>
+      <strong>{{ p.totalBeforeDiscount != null ? (p.totalBeforeDiscount | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+    </div>
+    <div>
+      <small>السعر النهائي</small>
+      <strong class="final">{{ p.final != null ? (p.final | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+    </div>
+  </section>
+
+  <section class="add-card">
+    <h2>＋ إضافة منتج إلى الباقة</h2>
+    <form class="add-form" (ngSubmit)="addProduct()">
+      <label>
+        تصفية المنتجات
+        <input type="search" name="productSearch" [(ngModel)]="productSearch" placeholder="ابحث باسم المنتج..." [disabled]="busy()" />
+      </label>
+      <label>
+        المنتج <em>*</em>
+        <select name="selectedProductId" [(ngModel)]="selectedProductId" [disabled]="busy()" required>
+          <option [ngValue]="0" disabled>اختر المنتج</option>
+          @for (prod of filteredProducts(); track prod.id) {
+            <option [ngValue]="prod.id">
+              {{ prod.name_Ar || prod.name_En }}
+              @if (prod.price != null) {
+                ({{ prod.price | number:'1.0-2' }} ج.م)
+              }
+            </option>
+          }
+        </select>
+      </label>
+      <label>
+        الكمية <em>*</em>
+        <input type="number" min="1" step="1" name="quantity" [(ngModel)]="quantity" [disabled]="busy()" required />
+      </label>
+      <button type="submit" class="primary" [disabled]="busy()">
+        {{ busy() ? 'جارٍ الإضافة…' : 'إضافة للباقة' }}
+      </button>
+    </form>
+  </section>
+
+  @if (rows().length) {
+    <div class="columns">
+      <span>المنتج</span>
+      <span>السعر</span>
+      <span>الكمية</span>
+      <span>الإجمالي</span>
+      <span>الإجراء</span>
+    </div>
+    @for (item of rows(); track item.id) {
+      <article class="detail-row">
+        <div class="identity">
+          <div class="thumb">
+            @if (api.imageUrl(item.imageURL); as src) {
+              <img [src]="src" [alt]="item.productName_Ar || item.productName_En" (error)="$any($event.target).hidden = true" />
+            }
+          </div>
+          <div>
+            <strong>{{ item.productName_Ar || item.productName_En }}</strong>
+            @if (item.productName_En) {
+              <small dir="ltr">{{ item.productName_En }}</small>
+            }
+          </div>
+        </div>
+
+        <div>
+          <strong>{{ item.productPackagePrice != null ? (item.productPackagePrice | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+          @if (item.productStandardPrice != null) {
+            <small>السعر العادي: {{ item.productStandardPrice | number:'1.0-2' }} ج.م</small>
+          }
+        </div>
+
+        <div class="qty-edit">
+          <input type="number" min="1" step="1" [(ngModel)]="item.quantity" [ngModelOptions]="{standalone: true}" [disabled]="busy()" aria-label="الكمية" />
+          <button type="button" class="edit" (click)="updateQuantity(item)" [disabled]="busy()">حفظ</button>
+        </div>
+
+        <strong>{{ item.total != null ? (item.total | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+
+        <div class="actions">
+          <button type="button" class="danger" (click)="askRemove(item)" [disabled]="busy()">حذف</button>
+        </div>
+      </article>
+    }
+  } @else {
+    <p class="empty">لا توجد منتجات مضافة لهذه الباقة بعد.</p>
+  }
+}
+
+<dialog #confirm aria-labelledby="detail-delete-title">
+  <h2 id="detail-delete-title">حذف منتج من الباقة</h2>
+  <p>هل تريد إزالة «{{ deleteTarget()?.productName_Ar || deleteTarget()?.productName_En }}» من الباقة؟</p>
+  <div class="actions">
+    <button type="button" (click)="confirm.close()">رجوع</button>
+    <button type="button" class="danger filled" (click)="removeConfirmed()" [disabled]="busy()">تأكيد الحذف</button>
+  </div>
+</dialog>

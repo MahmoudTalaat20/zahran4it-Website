@@ -1,0 +1,128 @@
+<header class="heading">
+  <div class="page-title">
+    <span class="page-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8m-4-4v4M3 13h18"/></svg></span>
+    <div><small>إدارة المحتوى / البرامج</small>
+      <h1>{{section ? labels[section] : mode === 'new' ? 'إضافة برنامج جديد' : mode === 'edit' ? 'تعديل البرنامج' : 'إدارة البرامج'}}</h1>
+      @if (selected(); as row) { <p>{{row.name_Ar || row.name_En}}</p> }
+      @else if (!mode) { <p>إدارة برامج الشركة ومحتواها المعروض في الموقع.</p> }
+    </div>
+  </div>
+  <div class="actions">
+    @if (!mode) { <button (click)="refresh()" [disabled]="busy() || loading()">↻ تحديث</button><a class="button primary" routerLink="/admin/programs/new">＋ إضافة برنامج</a> }
+    @else { <a class="button" routerLink="/admin/programs">العودة للبرامج ←</a> }
+  </div>
+</header>
+@if (notice()) { <p class="notice" role="status">{{notice()}}</p> }
+@if (error()) { <p class="error" role="alert">{{error()}}</p> }
+@if (uncertain()) { <button (click)="refresh()" [disabled]="busy() || loading()">تحديث البيانات للتحقق</button> }
+@if (loading()) { <p class="empty" role="status">جارٍ تحميل البيانات…</p> }
+
+@if (!mode) {
+  <form class="search" (ngSubmit)="load(1, search)"><input name="search" type="search" [(ngModel)]="search" placeholder="ابحث عن برنامج..." aria-label="البحث في البرامج"/><button class="primary" [disabled]="busy() || loading() || uncertain()">بحث</button></form>
+  <div class="list-heading"><h2>قائمة البرامج</h2><small>{{total() ?? rows().length}} برنامج</small></div>
+  @for (row of rows(); track row.id) {
+    <article class="program-card">
+      <div class="identity">
+        <div class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+          @if (api.imageUrl(row.photoURL); as img) { <img [src]="img" alt="" loading="lazy" (error)="$any($event.target).hidden = true"/> }
+        </div>
+        <div><strong>{{row.name_Ar || row.name_En}}</strong><small>{{row.name_En}}</small>
+          <div class="section-links">@for (s of sections; track s) { <a [routerLink]="['/admin/programs',row.id,s]">{{labels[s]}} ←</a> }</div>
+        </div>
+      </div>
+      <span class="badge" [class.featured]="row.isInTop">{{row.isInTop ? 'مميز' : 'غير مميز'}}</span>
+      <div class="actions item-actions"><a class="button edit" [routerLink]="['/admin/programs',row.id,'edit']">✎ تعديل</a>
+        <button class="danger" (click)="askDelete('program',row.id,row.name_Ar)" [disabled]="busy() || loading() || uncertain()">حذف</button>
+      </div>
+    </article>
+  } @empty { @if (!loading() && !uncertain()) { <p class="empty">لا توجد برامج لعرضها.</p> } }
+  <ng-container [ngTemplateOutlet]="pagination"/>
+} @else if (mode === 'new' || (mode === 'edit' && selected())) {
+  <section class="editor">
+    <form (ngSubmit)="save()" #programForm="ngForm">
+      <h2 class="section-title"><span>▤</span> البيانات الأساسية</h2>
+      <fieldset [disabled]="busy() || uncertain() || loading()">
+        <div class="fields">
+          <label>النظام المرتبط <em>*</em><select name="programId" [(ngModel)]="fields.programId" required><option [ngValue]="0" disabled>اختر النظام</option>@for (option of options(); track option.id) { <option [ngValue]="option.id">{{option.name}}</option> }</select></label>
+          <label class="check"><input name="isInTop" type="checkbox" [(ngModel)]="fields.isInTop"/><span>عرض ضمن البرامج المميزة</span></label>
+          <label>اسم البرنامج بالعربية <em>*</em><input name="nameAr" [(ngModel)]="fields.name_Ar" required/></label>
+          <label>اسم البرنامج بالإنجليزية <em>*</em><input name="nameEn" [(ngModel)]="fields.name_En" dir="ltr" required/></label>
+        </div>
+        <div class="fields">
+          <label>الوصف الأول<textarea name="description1" [(ngModel)]="fields.description1" rows="7"></textarea><small>يمكن استخدام نص عادي أو HTML لتنسيق الوصف الحالي.</small></label>
+          <label>الوصف الثاني<textarea name="description2" [(ngModel)]="fields.description2" rows="7" dir="ltr"></textarea></label>
+        </div>
+        <label>رابط التحميل<input name="downloadLink" [(ngModel)]="fields.downloadLink" placeholder="https://..." dir="ltr" type="url"/><small>اتركه فارغًا لو التحميل غير متاح.</small></label>
+        @if (mode === 'new') { <section class="photo-panel"><h2 class="section-title"><span>▧</span> صورة البرنامج</h2><ng-container [ngTemplateOutlet]="photoFields"/></section> }
+      </fieldset>
+      <div class="actions form-actions"><button class="primary" type="submit" [disabled]="programForm.invalid || !validFields() || busy() || uncertain() || loading() || reading() || !!photoError()">حفظ البرنامج</button><a class="button" routerLink="/admin/programs">إلغاء</a></div>
+    </form>
+    @if (mode === 'edit') {
+      <section class="photo-panel"><h2 class="section-title"><span>▧</span> الصورة الرئيسية</h2><ng-container [ngTemplateOutlet]="photoFields"/>
+        <div class="actions"><button class="primary" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain() || !!photoError()">تحديث الصورة</button>
+          @if (selected()?.photoURL) { <button class="danger" (click)="askDelete('photo',recordId,fields.name_Ar)" [disabled]="busy() || uncertain()">حذف الصورة</button> }
+        </div>
+      </section>
+      <div class="photo-panel section-links">@for (s of sections; track s) { <a class="button edit" [routerLink]="['/admin/programs',recordId,s]">{{labels[s]}} ←</a> }</div>
+    }
+  </section>
+} @else if (section && selected()) {
+  <nav class="section-links section-nav" aria-label="أقسام البرنامج">
+    <a class="button" [routerLink]="['/admin/programs',recordId,'edit']">البيانات الأساسية</a>
+    @for (s of sections; track s) { <a class="button" [class.primary]="s === section" [routerLink]="['/admin/programs',recordId,s]">{{labels[s]}}</a> }
+  </nav>
+  <div class="list-heading"><h2>{{labels[section]}}</h2><div class="actions"><button (click)="refresh()" [disabled]="busy() || loading()">↻ تحديث</button><button class="primary" (click)="openItem()" [disabled]="busy() || loading() || uncertain() || itemEditor()">＋ {{section === 'photos' ? 'إضافة صورة' : section === 'activities' ? 'إضافة نشاط' : 'إضافة ميزة'}}</button></div></div>
+  @if (itemEditor()) {
+    <section class="editor">
+      <form (ngSubmit)="saveItem()" #itemForm="ngForm">
+        <h2>{{editingItem() ? 'تعديل البيانات' : 'إضافة جديدة'}}</h2>
+        @if (section !== 'photos') {
+          <div class="fields"><label>الاسم بالعربية <em>*</em><input name="itemAr" [(ngModel)]="nameAr" [disabled]="busy() || uncertain()" required/></label>
+            <label>الاسم بالإنجليزية<input name="itemEn" [(ngModel)]="nameEn" [disabled]="busy() || uncertain()" dir="ltr"/></label></div>
+        }
+        @if (!editingItem()) { <ng-container [ngTemplateOutlet]="photoFields"/> }
+        <div class="actions form-actions"><button class="primary" type="submit" [disabled]="itemForm.invalid || !validItem() || busy() || uncertain() || reading() || !!photoError()">حفظ</button><button type="button" (click)="closeItem()" [disabled]="busy()">إلغاء</button></div>
+      </form>
+      @if (editingItem(); as item) {
+        <section class="photo-panel"><h2>صورة العنصر</h2><ng-container [ngTemplateOutlet]="photoFields"/>
+          <div class="actions"><button class="primary" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain() || !!photoError()">تحديث الصورة</button>
+            @if (item.photoURL) { <button class="danger" (click)="askDelete('photo',item.id,item.nameAr)" [disabled]="busy() || uncertain()">حذف الصورة</button> }
+          </div>
+        </section>
+      }
+    </section>
+  }
+  <div [class.gallery]="section === 'photos'">
+    @for (row of items(); track row.id) {
+      <article class="program-card" [class.gallery-card]="section === 'photos'">
+        <div class="identity"><div class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 16 6-6 5 5 3-3 4 4"/></svg>
+          @if (api.imageUrl(row.photoURL); as img) { <img [src]="img" alt="" loading="lazy" (error)="$any($event.target).hidden = true"/> }
+        </div><div><strong>{{row.nameAr || row.photoTitle || 'صورة #' + row.id}}</strong><small>{{row.nameEn || row.photoDiscription}}</small></div></div>
+        <div class="actions item-actions">
+          @if (section !== 'photos') { <button class="edit" (click)="openItem(row)" [disabled]="busy() || loading() || uncertain() || itemEditor()">✎ تعديل</button> }
+          <button class="danger" (click)="askDelete('item',row.id,row.nameAr || row.photoTitle || 'صورة')" [disabled]="busy() || loading() || uncertain() || itemEditor()">حذف</button>
+        </div>
+      </article>
+    } @empty { @if (!loading() && !uncertain()) { <p class="empty">لا توجد بيانات في هذا القسم.</p> } }
+  </div>
+  <ng-container [ngTemplateOutlet]="pagination"/>
+}
+<ng-template #photoFields>
+  <div class="fields photo-fields">
+    <div><app-image-upload-dropzone #picker label="اختيار الصورة" [previewSrc]="preview() || api.imageUrl(section ? editingItem()?.photoURL : selected()?.photoURL) || null" [disabled]="busy() || reading() || uncertain()" (fileSelected)="choosePhoto($event)"/>
+      <small>JPG، PNG، WebP — حتى 5 ميجابايت.</small>
+      @if (photoError()) { <p class="error" role="alert">{{photoError()}}</p> }
+      @if (photo() || photoError()) { <button type="button" (click)="resetPhoto(section ? editingItem() : selected()); picker.clearInput()" [disabled]="busy()">إلغاء اختيار الصورة</button> }
+    </div>
+    <div><label>عنوان الصورة<input [(ngModel)]="photoTitle" [ngModelOptions]="{standalone:true}" [disabled]="busy() || uncertain()"/></label>
+      <label>وصف الصورة<textarea [(ngModel)]="photoDescription" [ngModelOptions]="{standalone:true}" [disabled]="busy() || uncertain()" rows="3"></textarea></label></div>
+  </div>
+</ng-template>
+<ng-template #pagination>
+  <footer><button (click)="load(page()-1)" [disabled]="page() <= 1 || busy() || loading() || uncertain() || itemEditor()">السابق</button><span>صفحة {{page()}}</span><button (click)="load(page()+1)" [disabled]="!more() || busy() || loading() || uncertain() || itemEditor()">التالي</button></footer>
+</ng-template>
+<dialog #confirm aria-labelledby="delete-title">
+  <h2 id="delete-title">تأكيد الحذف</h2><p>هل تريد حذف «{{target()?.name}}»{{target()?.type === 'photo' ? ' (الصورة)' : ''}}؟</p>
+  @if (target()?.type === 'program') { <p class="hint">قد يمنع الخادم حذف البرنامج إذا كان مرتبطًا ببيانات أخرى.</p> }
+  <div class="actions"><button (click)="confirm.close()">رجوع</button><button class="danger filled" (click)="deleteConfirmed()" [disabled]="busy()">تأكيد الحذف</button></div>
+</dialog>

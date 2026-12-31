@@ -1,0 +1,224 @@
+<header class="heading">
+  <div class="page-title">
+    <span class="page-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+        <path d="M3 8l9 5 9-5M12 13v9" />
+      </svg>
+    </span>
+    <div>
+      <h1>{{ mode === 'new' ? 'إضافة باقة جديدة' : mode === 'edit' ? 'تعديل الباقة' : 'إدارة الباقات' }}</h1>
+      <p>{{ mode ? 'إدارة بيانات الباقة والخصم والصورة' : 'أضف الباقات وحدّد الخصومات وأدر المنتجات داخل كل باقة' }}</p>
+    </div>
+  </div>
+  <div class="actions">
+    @if (mode) {
+      <a class="button" routerLink="/admin/packages">العودة للباقات ←</a>
+    } @else {
+      <button (click)="load(page())" [disabled]="loading() || busy()">↻ تحديث البيانات</button>
+      @if (!uncertain() && !busy()) {
+        <a class="button primary" routerLink="/admin/packages/new">＋ إضافة باقة</a>
+      }
+    }
+  </div>
+</header>
+
+@if (notice()) {
+  <p class="notice" role="status">{{ notice() }}</p>
+}
+@if (message()) {
+  <p class="error" role="alert">
+    {{ message() }}
+    @if (error() && !mode) {
+      <button (click)="load(page())">إعادة المحاولة</button>
+    }
+  </p>
+}
+
+@if (mode) {
+  @if (loading()) {
+    <p class="empty" role="status">جارٍ تحميل بيانات الباقة…</p>
+  } @else if (!error()) {
+    <section class="editor">
+      <form (ngSubmit)="save()">
+        <h2 class="section-title"><span aria-hidden="true">✎</span> بيانات الباقة</h2>
+        <div class="fields">
+          <label>
+            اسم الباقة (بالعربية) <em>*</em>
+            <input name="nameAr" [(ngModel)]="nameAr" [disabled]="busy() || uncertain()" required placeholder="مثال: باقة الكاشير المتكاملة" />
+          </label>
+          <label>
+            Package Name (English) <em>*</em>
+            <input dir="ltr" name="nameEn" [(ngModel)]="nameEn" [disabled]="busy() || uncertain()" required placeholder="e.g. Complete POS Bundle" />
+          </label>
+          <label>
+            الوصف (بالعربية)
+            <textarea name="descriptionAr" [(ngModel)]="descriptionAr" rows="3" [disabled]="busy() || uncertain()" placeholder="وصف مختصر للباقة..."></textarea>
+          </label>
+          <label>
+            Description (English)
+            <textarea dir="ltr" name="descriptionEn" [(ngModel)]="descriptionEn" rows="3" [disabled]="busy() || uncertain()" placeholder="Short package description..."></textarea>
+          </label>
+          <label>
+            الخصم (%)
+            <input type="number" min="0" step="0.01" name="discount" [(ngModel)]="discount" [disabled]="busy() || uncertain()" />
+          </label>
+          <label class="check">
+            <input type="checkbox" name="isValid" [(ngModel)]="isValid" [disabled]="busy() || uncertain()" />
+            <div>
+              <strong>الباقة متاحة للعملاء</strong>
+              <small>تظهر في المتجر ويمكن إضافتها للسلة</small>
+            </div>
+          </label>
+        </div>
+
+        @if (selected(); as row) {
+          <div class="summary-strip">
+            <div><small>الإجمالي قبل الخصم</small><strong>{{ row.totalBeforeDiscount != null ? (row.totalBeforeDiscount | number:'1.0-2') + ' ج.م' : '—' }}</strong></div>
+            <div><small>السعر النهائي</small><strong>{{ row.final != null ? (row.final | number:'1.0-2') + ' ج.م' : '—' }}</strong></div>
+            <a class="button edit" [routerLink]="['/admin/packages', row.id, 'details']">إدارة منتجات الباقة ←</a>
+          </div>
+        }
+
+        @if (mode === 'new') {
+          <div class="photo-panel">
+            <h2 class="section-title"><span aria-hidden="true">🖼</span> صورة الباقة (اختياري)</h2>
+            <ng-container [ngTemplateOutlet]="photoFields" />
+          </div>
+        }
+
+        <div class="actions">
+          <button type="button" (click)="close()" [disabled]="busy()">إلغاء</button>
+          <button class="primary" type="submit" [disabled]="busy() || reading() || uncertain()">
+            {{ busy() ? 'جارٍ الحفظ…' : mode === 'edit' ? 'حفظ التعديلات' : 'إضافة الباقة' }}
+          </button>
+        </div>
+      </form>
+
+      @if (mode === 'edit' && selected(); as row) {
+        <div class="photo-panel">
+          <h2 class="section-title"><span aria-hidden="true">🖼</span> صورة الباقة</h2>
+          <ng-container [ngTemplateOutlet]="photoFields" />
+          <div class="actions">
+            <button type="button" class="primary" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain()">
+              تحديث الصورة
+            </button>
+            @if (row.imageURL) {
+              <button type="button" class="danger" (click)="askDelete(row, 'photo')" [disabled]="busy() || uncertain()">
+                حذف الصورة
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+} @else {
+  <form class="search" (submit)="$event.preventDefault(); load(1, term.value)">
+    <input #term type="search" aria-label="بحث في الباقات" placeholder="ابحث باسم الباقة..." [disabled]="loading() || busy()" />
+    <button class="primary" [disabled]="loading() || busy()">بحث</button>
+  </form>
+
+  @if (loading()) {
+    <p class="empty" role="status">جارٍ تحميل الباقات…</p>
+  } @else if (rows().length) {
+    <header class="list-heading">
+      <h2>قائمة الباقات</h2>
+      @if (total() !== null) {
+        <small>الإجمالي {{ total() }}</small>
+      }
+    </header>
+    <div class="columns">
+      <span>الباقة</span>
+      <span>الخصم والسعر</span>
+      <span>الحالة</span>
+      <span>الإجراء</span>
+    </div>
+    @for (row of rows(); track row.id) {
+      <article class="package-card">
+        <div class="identity">
+          <div class="thumb">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+              <path d="M3 8l9 5 9-5M12 13v9" />
+            </svg>
+            @if (api.imageUrl(row.imageURL); as src) {
+              <img [src]="src" [alt]="row.name_Ar || row.name_En" (error)="$any($event.target).hidden = true" />
+            }
+          </div>
+          <div class="package-name">
+            <strong>{{ row.name_Ar || row.name_En }}</strong>
+            @if (row.name_En) {
+              <span class="english" dir="ltr">{{ row.name_En }}</span>
+            }
+            <a class="view-products" [routerLink]="['/admin/packages', row.id, 'details']">إدارة منتجات الباقة ←</a>
+          </div>
+        </div>
+
+        <div class="price-col">
+          <strong>{{ row.final != null ? (row.final | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+          <small>
+            @if (row.totalBeforeDiscount != null) {
+              قبل الخصم: {{ row.totalBeforeDiscount | number:'1.0-2' }} ج.م ·
+            }
+            خصم {{ row.discount }}%
+          </small>
+        </div>
+
+        <span class="badge" [class.featured]="row.isValid">
+          {{ row.isValid ? 'متاحة' : 'غير متاحة' }}
+        </span>
+
+        <div class="actions item-actions">
+          @if (!uncertain() && !busy()) {
+            <a class="button edit" [routerLink]="['/admin/packages', row.id, 'edit']">✎ تعديل</a>
+            <button type="button" class="danger" (click)="askDelete(row, 'package')">حذف</button>
+          }
+        </div>
+      </article>
+    }
+    <footer>
+      <button (click)="load(page() - 1)" [disabled]="page() <= 1 || loading() || busy() || uncertain()">السابق</button>
+      <span>صفحة {{ page() }}</span>
+      <button (click)="load(page() + 1)" [disabled]="!more() || loading() || busy() || uncertain()">التالي</button>
+    </footer>
+    @if (!uncertain() && !busy()) {
+      <div class="bottom-add">
+        <a class="button primary" routerLink="/admin/packages/new">＋ إضافة باقة</a>
+      </div>
+    }
+  } @else {
+    <p class="empty">لا توجد باقات لعرضها.</p>
+  }
+}
+
+<ng-template #photoFields>
+  <div class="photo-block">
+    <app-image-upload-dropzone
+      #picker
+      label="إضافة صورة للباقة"
+      [previewSrc]="preview() || api.imageUrl(selected()?.imageURL ?? null) || null"
+      [disabled]="busy() || reading() || uncertain()"
+      ariaLabel="اختيار صورة الباقة"
+      (fileSelected)="handlePhotoFile($event)"
+    />
+    <small>JPG، PNG، WebP — حتى 5 ميجابايت.</small>
+    @if (photoError()) {
+      <p class="photo-error" role="alert">{{ photoError() }}</p>
+    }
+    @if (photo() || photoError()) {
+      <button type="button" (click)="resetPhoto(); picker.clearInput()" [disabled]="busy() || uncertain()">إلغاء اختيار الصورة</button>
+    }
+  </div>
+</ng-template>
+
+<dialog #confirm aria-labelledby="package-delete-title">
+  <div class="delete-icon" aria-hidden="true">!</div>
+  <h2 id="package-delete-title">{{ action() === 'photo' ? 'تأكيد حذف الصورة' : 'تأكيد حذف الباقة' }}</h2>
+  <p>هل تريد {{ action() === 'photo' ? 'حذف صورة' : 'حذف' }} «{{ deleteTarget()?.name_Ar || deleteTarget()?.name_En }}»؟</p>
+  <p class="hint">{{ action() === 'package' ? 'قد يمنع الخادم الحذف إذا كانت الباقة مرتبطة بطلبات.' : 'ستتم إزالة الصورة الحالية.' }}</p>
+  <div class="actions">
+    <button (click)="confirm.close()">رجوع</button>
+    <button class="danger filled" (click)="deleteConfirmed()" [disabled]="busy()">تأكيد الحذف</button>
+  </div>
+</dialog>

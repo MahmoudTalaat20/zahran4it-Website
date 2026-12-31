@@ -49,6 +49,28 @@ export const routes: Routes = [
           { path: ':brandId/edit', data: { mode: 'edit' }, loadComponent: () => import('./features/admin/components/admin-brands/admin-brands.component').then(m => m.AdminBrandsComponent) },
         ],
       },
+      {
+        path: 'packages',
+        canActivate: [authGuard, adminGuard],
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/admin/components/admin-packages/admin-packages.component').then(m => m.AdminPackagesComponent) },
+          { path: 'new', data: { mode: 'new' }, loadComponent: () => import('./features/admin/components/admin-packages/admin-packages.component').then(m => m.AdminPackagesComponent) },
+          { path: ':packageId/edit', data: { mode: 'edit' }, loadComponent: () => import('./features/admin/components/admin-packages/admin-packages.component').then(m => m.AdminPackagesComponent) },
+          { path: ':packageId/details', loadComponent: () => import('./features/admin/components/admin-package-details/admin-package-details.component').then(m => m.AdminPackageDetailsComponent) },
+        ],
+      },
+      {
+        path: 'programs',
+        canActivate: [authGuard, adminGuard],
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/admin/components/admin-programs/admin-programs.component').then(m => m.AdminProgramsComponent) },
+          { path: 'new', data: { mode: 'new' }, loadComponent: () => import('./features/admin/components/admin-programs/admin-programs.component').then(m => m.AdminProgramsComponent) },
+          { path: ':programId/edit', data: { mode: 'edit' }, loadComponent: () => import('./features/admin/components/admin-programs/admin-programs.component').then(m => m.AdminProgramsComponent) },
+          { path: ':programId/features', data: { mode: 'features' }, loadComponent: () => import('./features/admin/components/admin-programs/admin-programs.component').then(m => m.AdminProgramsComponent) },
+          { path: ':programId/activities', data: { mode: 'activities' }, loadComponent: () => import('./features/admin/components/admin-programs/admin-programs.component').then(m => m.AdminProgramsComponent) },
+          { path: ':programId/photos', data: { mode: 'photos' }, loadComponent: () => import('./features/admin/components/admin-programs/admin-programs.component').then(m => m.AdminProgramsComponent) },
+        ],
+      },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],
     canActivate: [authGuard, adminGuard],
