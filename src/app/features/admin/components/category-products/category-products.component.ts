@@ -7,6 +7,7 @@ import { AdminCategory } from '../../models/admin-category.model';
 import { firstValueFrom } from 'rxjs';
 import { Product } from '../../../products/models/product.model';
 import { ProductGalleryComponent } from '../product-gallery/product-gallery.component';
+import { mainPhotoOutcome } from '../../utils/main-photo-outcome.util';
 import { CategoryProductsService } from '../../services/category-products.service';
 import { AdminCategoriesService } from '../../services/admin-categories.service';
 import { ProductOption, ProductPayload } from '../../models/category-product.model';
@@ -47,6 +48,7 @@ export class CategoryProductsComponent implements OnInit {
   photo = signal('');
   preview = signal('');
   photoRefreshNeeded = signal(false);
+  photoWarning = signal('');
   photoRevision = signal(0);
   mainPhotoUrl = computed(() => {
     const url = this.images.imageUrl(this.selected()?.photoURL ?? null);
@@ -103,7 +105,7 @@ export class CategoryProductsComponent implements OnInit {
   async open(id: number | null) {
     if (this.busy() || this.uncertain() || this.loading()) return;
     this.busy.set(true); this.message.set(''); this.notice.set(''); this.resetPhoto();
-    this.photoRefreshNeeded.set(false); this.photoRevision.set(0);
+    this.photoRefreshNeeded.set(false); this.photoRevision.set(0); this.photoWarning.set('');
     try {
       const [options, fresh] = await Promise.all([
         firstValueFrom(this.service.editorOptions()),
@@ -152,7 +154,7 @@ export class CategoryProductsComponent implements OnInit {
 
   async handlePhotoFile(file: File | undefined) {
     const version = ++this.photoVersion;
-    this.photo.set(''); this.preview.set(''); this.reading.set(false); this.message.set('');
+    this.photo.set(''); this.preview.set(''); this.reading.set(false); this.message.set(''); this.photoWarning.set('');
     if (!file) return;
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
       this.message.set('اختر صورة JPG أو PNG أو WebP بحجم لا يتجاوز 5 ميجابايت.'); return;
@@ -192,6 +194,7 @@ export class CategoryProductsComponent implements OnInit {
     this.photoTitle = this.selected()?.photoTitle ?? '';
     this.photoDescription = this.selected()?.photoDiscription ?? '';
     this.message.set('');
+    this.photoWarning.set('');
   }
   private async reloadMainPhoto(id: number): Promise<Product> {
     const current = await firstValueFrom(this.service.detail(this.categoryId(), id, true));
@@ -209,6 +212,7 @@ export class CategoryProductsComponent implements OnInit {
     this.busy.set(true);
     this.notice.set('');
     this.message.set('');
+    this.photoWarning.set('');
     try { await this.reloadMainPhoto(row.id); }
     catch {
       this.photoRefreshNeeded.set(true);
@@ -225,11 +229,14 @@ export class CategoryProductsComponent implements OnInit {
     this.busy.set(true);
     this.message.set('');
     this.notice.set('');
+    this.photoWarning.set('');
     let accepted = false;
+    let attempted = false;
     let requestError: unknown;
     let before = row;
     try {
       before = await firstValueFrom(this.service.detail(this.categoryId(), row.id, true));
+      attempted = true;
       await request();
       accepted = true;
     } catch (error) {
@@ -239,19 +246,11 @@ export class CategoryProductsComponent implements OnInit {
       const current = await this.reloadMainPhoto(row.id);
       const oldUrl = this.images.imageUrl(before.photoURL ?? null);
       const newUrl = this.images.imageUrl(current.photoURL ?? null);
-      if (!accepted) {
-        const status = requestError instanceof HttpErrorResponse && requestError.status ? ' (HTTP ' + requestError.status + ')' : '';
-        this.message.set('تعذر تأكيد ' + (action === 'delete' ? 'حذف' : 'تحديث') + ' الصورة الرئيسية' + status + '. تم تحديث المعاينة من الخادم، تحقق منها قبل إعادة المحاولة.');
-      } else if (action === 'delete') {
-        if (!newUrl) this.notice.set('تم حذف الصورة الرئيسية.');
-        else this.message.set('استجاب الخادم لطلب الحذف، لكن بيانات المنتج ما زالت ترجع صورة رئيسية. يحتاج الـ Backend لمراجعة الحذف.');
-      } else if (!newUrl) {
-        this.message.set('استجاب الخادم لطلب التحديث، لكنه لم يرجع مسار الصورة الرئيسية.');
-      } else if (newUrl === oldUrl) {
-        this.notice.set('استجاب الخادم لطلب تحديث الصورة وأعاد نفس المسار. تم إعادة تحميل المعاينة بدون الكاش؛ تحقق من الصورة الجديدة.');
-      } else {
-        this.notice.set('تم تحديث الصورة الرئيسية.');
-      }
+      const status = requestError instanceof HttpErrorResponse ? requestError.status : undefined;
+      const outcome = mainPhotoOutcome({ action, attempted, accepted, oldUrl, newUrl, status });
+      this.notice.set(outcome.notice);
+      this.message.set(outcome.error);
+      this.photoWarning.set(outcome.warning);
     } catch {
       this.photoRefreshNeeded.set(true);
       const status = requestError instanceof HttpErrorResponse && requestError.status ? ' (HTTP ' + requestError.status + ')' : '';

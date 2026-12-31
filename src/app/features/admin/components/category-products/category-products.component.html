@@ -17,6 +17,7 @@
 </header>
 @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
 @if (message()) { <p class="error" role="alert">{{ message() }}</p> }
+@if (photoWarning()) { <p class="photo-warning" role="status">{{ photoWarning() }}</p> }
 @if (uncertain()) { <button type="button" (click)="refresh()" [disabled]="busy()">تحديث والتحقق من البيانات</button> }
 @if (busy()) { <p class="loading" role="status">جارٍ تنفيذ العملية…</p> }
 @if (editing()) {
