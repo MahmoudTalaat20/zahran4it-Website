@@ -40,7 +40,7 @@ describe('Home API', () => {
     fixture.detectChanges();
     const src = () => el.querySelector('figure img')?.getAttribute('src');
     expect(src()).toContain('/uploadedFiles/LandSectionPhotos/first.png');
-    const next = el.querySelector<HTMLButtonElement>('figcaption button:last-child')!;
+    const next = el.querySelector<HTMLButtonElement>('figcaption > button:last-child')!;
     next.click();
     fixture.detectChanges();
     expect(src()).toContain('/LandSectionPhotos/last.png');
@@ -49,6 +49,7 @@ describe('Home API', () => {
     expect(src()).toContain('/uploadedFiles/LandSectionPhotos/first.png');
     flushCatalog(http);
     flushCatalog(http);
+    http.match(r => r.url.endsWith('/api/UPrograms')).forEach(r => r.flush({ items: [] }));
     http.match(r => r.url.includes('/api/ProductRating')).forEach(r => r.flush({ result: [] }));
     http.verify();
   });
@@ -141,6 +142,9 @@ describe('Home API', () => {
     fixture.detectChanges();
     const root = el.querySelector('app-home-catalog')!;
     expect(root.querySelector('h3')?.textContent).toContain('first');
+    http.expectOne(r => r.url.endsWith('/api/UPrograms')).flush({ items: [{ id: 1, programId: 2, description1: '<p>Real program description</p>' }] });
+    fixture.detectChanges();
+    expect(root.querySelector('.excerpt')?.textContent).toContain('Real program description');
     expect(root.querySelectorAll('a[href*="categoryId="]').length).toBe(1);
     expect(root.querySelector('.tile img')).toBeNull();
     expect(root.querySelector('app-product-card')?.textContent).toContain('Offer');

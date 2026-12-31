@@ -1,15 +1,16 @@
 <section
-  class="relative overflow-hidden bg-white text-[#0B1524] py-11 sm:py-14 "
+  class="hero-section relative overflow-hidden text-[#0B1524] py-11 sm:py-14"
   dir="rtl"
   aria-label="المقدمة"
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
     <!-- Hero Content -->
-    <div class="max-w-4xl mx-auto text-center">
+    <div class="hero-layout" [class.hero-with-media]="slides().length > 0">
+    <div class="hero-copy max-w-4xl mx-auto text-center">
       <!-- Brand Status Badge -->
       <div class="zits-fade-up inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#EAF3FD] border border-[#287CD8]/25 text-[#287CD8] text-xs sm:text-sm font-bold mb-6 shadow-xs">
         <span class="relative flex h-2.5 w-2.5 shrink-0">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#287CD8] opacity-60"></span>
+          <span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#287CD8] opacity-60"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#287CD8]"></span>
         </span>
         <span>ZITS للبرمجيات والأنظمة المتقدمة</span>
@@ -28,7 +29,7 @@
       </h1>
 
       <!-- Subtitle -->
-      <p class="zits-fade-up zits-delay-2 text-slate-600 text-xl leading-relaxed max-w-2xl mx-auto mb-8 font-normal">
+      <p class="zits-fade-up zits-delay-2 text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-8 font-normal">
         @if(content.settings().lpSubTitle_Ar; as subtitle){ {{subtitle}} } @else {
         نجهز نشاطك التجاري بمنظومة متكاملة من برامج الكاشير والـ ERP وأجهزة نقاط البيع POS،
         مع ربط سحابي للفروع ودعم فني ميداني يضمن استمرار أعمالك بدون توقف. }
@@ -98,22 +99,28 @@
       </div>
     </div>
 
-    @if(slides()[index()]; as slide){
-      <figure class="mt-8 mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-canvas overflow-hidden">
-        <img [src]="slide.src" [alt]="slide.title" (error)="skip(slide.src)" class="w-full h-48 sm:h-72 object-contain"/>
+    @if(current(); as slide){
+      <figure class="hero-gallery" aria-label="صور وعروض الشركة" (mouseenter)="hovered.set(true)" (mouseleave)="hovered.set(false)" (focusin)="focused.set(true)" (focusout)="focused.set($any($event.currentTarget).contains($event.relatedTarget))">
+        @for (item of [slide]; track item.src) { <div class="slide-media"><img [src]="item.src" [alt]="item.title || 'صورة من زهران'" (error)="skip(item.src)" fetchpriority="high"/></div> }
         @if(slides().length>1){
-          <figcaption class="flex items-center justify-between gap-3 p-3 bg-white">
-            <button type="button" class="rounded-xl px-4 py-2 text-primary bg-canvas cursor-pointer" (click)="move(-1)">السابق</button>
-            <div aria-live="polite" class="text-center text-sm">
+          <figcaption class="gallery-controls">
+            <button type="button" class="slide-control" aria-label="الصورة السابقة" (click)="move(-1)">→</button>
+            <div class="gallery-caption">
               @if(slide.title && slide.title!==content.settings().lpTitle_Ar){<strong class="block">{{slide.title}}</strong>}
               @if(slide.subtitle && slide.subtitle!==slide.title){<span>{{slide.subtitle}}</span>}
-              <small class="block text-slate-600">{{index()+1}} من {{slides().length}}</small>
+              <div class="slide-dots" aria-label="اختيار صورة">
+                @for (item of slides(); track item.src; let i = $index) {
+                  <button type="button" [class.current]="i === index()" [attr.aria-current]="i === index() ? 'true' : null" [attr.aria-label]="'الصورة ' + (i + 1)" (click)="index.set(i)"></button>
+                }
+              </div>
+              @if (!reducedMotion()) { <button type="button" class="pause-control" [attr.aria-pressed]="!autoplay()" (click)="autoplay.set(!autoplay())">{{ autoplay() ? 'إيقاف التبديل' : 'تشغيل التبديل' }}</button> }
             </div>
-            <button type="button" class="rounded-xl px-4 py-2 text-primary bg-canvas cursor-pointer" (click)="move(1)">التالي</button>
+            <button type="button" class="slide-control" aria-label="الصورة التالية" (click)="move(1)">←</button>
           </figcaption>
         }
       </figure>
     }
+    </div>
     <!-- Stats Strip -->
     <div class="zits-fade-up zits-delay-5 mt-14 lg:mt-16 rounded-2xl bg-white border border-slate-200/90 shadow-[0_14px_40px_-20px_rgba(11,21,36,0.12)] p-5 sm:p-6">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-slate-200/80">

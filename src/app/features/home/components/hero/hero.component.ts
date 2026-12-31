@@ -1,4 +1,4 @@
-import { input, afterNextRender, computed, signal, inject, Component } from '@angular/core';
+import { input, afterNextRender, computed, signal, inject, Component, DestroyRef, effect } from '@angular/core';
 import type { LandingPhoto } from '../../models/home-content.model';
 import { HomeContentService, imageUrl, textValue } from '../../services/home-content.service';
 import type { HeroStat } from '../../models/hero.model';
@@ -17,6 +17,11 @@ export class HeroComponent {
   private photos = signal<LandingPhoto[]>([]);
   private failed = signal<string[]>([]);
   index = signal(0);
+  readonly autoplay = signal(true);
+  readonly hovered = signal(false);
+  readonly focused = signal(false);
+  readonly reducedMotion = signal(false);
+  readonly current = computed(() => this.slides()[this.index()] ?? this.slides()[0]);
   slides = computed(() => {
     const settings = this.content.settings();
     const rows = [{ photoUrl: settings.lpImagePath, title_Ar: settings.lpTitle_Ar }, ...this.photos()];
@@ -29,7 +34,22 @@ export class HeroComponent {
     });
   });
   constructor() {
-    afterNextRender(() => this.content.photos().subscribe((rows) => this.photos.set(rows)));
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      const subscription = this.content.photos().subscribe(rows => this.photos.set(rows));
+      const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+      const sync = () => this.reducedMotion.set(media?.matches ?? false);
+      sync();
+      if (media?.matches) this.autoplay.set(false);
+      media?.addEventListener('change', sync);
+      destroy.onDestroy(() => { subscription.unsubscribe(); media?.removeEventListener('change', sync); });
+    });
+    effect(onCleanup => {
+      if (typeof window === 'undefined' || this.reducedMotion() || !this.autoplay() || this.hovered() || this.focused() || this.slides().length < 2) return;
+      this.index();
+      const timer = window.setInterval(() => { if (!document.hidden) this.move(1); }, 6500);
+      onCleanup(() => window.clearInterval(timer));
+    });
   }
   skip(src: string) {
     this.failed.update((list) => [...list, src]);

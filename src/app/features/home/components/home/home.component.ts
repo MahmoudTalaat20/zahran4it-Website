@@ -1,3 +1,4 @@
+import { HomeRevealDirective } from '../../directives/reveal.directive';
 import { CatalogComponent } from '../catalog/catalog.component';
 import { inject, Component, CUSTOM_ELEMENTS_SCHEMA, computed, effect, signal } from '@angular/core';
 import { HomeContentService, textValue, imageUrl } from '../../services/home-content.service';
@@ -10,7 +11,7 @@ import { CardServicesComponent } from '../card-services/card-services.component'
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, HeroComponent, CardServicesComponent, CatalogComponent],
+  imports: [HomeRevealDirective, RouterLink, HeroComponent, CardServicesComponent, CatalogComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',

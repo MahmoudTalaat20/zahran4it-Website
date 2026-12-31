@@ -1,25 +1,19 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
   @if (programs().length) {
-    <section>
-      <header>
-        <h2>برامجنا وأنظمتنا</h2>
-        <a routerLink="/programs">كل البرامج ←</a>
-      </header>
-      <div class="tiles">
+    <section homeReveal>
+      <header><h2>برامجنا وأنظمتنا</h2><a routerLink="/programs">كل البرامج ←</a></header>
+      <div class="tiles program-grid">
         @for (p of programs(); track p.programId) {
-          <article class="tile">
-            @if (image(p.photoURL)) {
-              <img
-                [src]="image(p.photoURL)"
-                alt=""
-                loading="lazy"
-                (error)="$any($event.target).hidden = true"
-              />
-            }
-            <h3 class="text-xl font-bold">{{ name(p) }}</h3>
-            <div class="flex flex-wrap gap-3">
+          <article class="tile program-card">
+            <div class="program-icon">
+              @if (displayImage(p.photoURL); as src) { <img [src]="src" alt="" loading="lazy" (error)="imageError(src)" /> }
+              @else { <span class="fallback-mark" aria-hidden="true">ZITS</span> }
+            </div>
+            <h3><a [routerLink]="['/programs', p.programId]">{{ name(p) }}</a></h3>
+            @if(excerpt(p.description1); as description) { <p class="excerpt">{{description}}</p> }
+            <div class="program-actions">
+              <a class="pill" [routerLink]="['/programs', p.programId]">التفاصيل</a>
               <a class="pill primary" routerLink="/demo-request" [queryParams]="{ programId: p.programId }">اطلب نسخة تجريبية</a>
-              <a class="pill" [routerLink]="['/programs', p.programId]">التفاصيل ←</a>
             </div>
           </article>
         }
@@ -27,44 +21,27 @@
     </section>
   }
   @if (categories().length) {
-    <section>
-      <header>
-        <h2>تسوّق حسب القسم</h2>
-        <a routerLink="/categories">كل الأقسام ←</a>
-      </header>
-      <div class="tiles compact">
+    <section homeReveal>
+      <header><h2>تسوّق حسب القسم</h2><a routerLink="/categories">كل الأقسام ←</a></header>
+      <div class="tiles category-grid">
         @for (c of categories(); track c.id) {
-          <a class="tile" routerLink="/products" [queryParams]="{ categoryId: c.id, categoryName: name(c) }">
-            @if (image(c.photoURL)) {
-              <img
-                [src]="image(c.photoURL)"
-                alt=""
-                loading="lazy"
-                (error)="$any($event.target).hidden = true"
-              />
-            }
-            {{ name(c) }} <span aria-hidden="true">←</span></a
-          >
+          <a class="tile category-card" routerLink="/products" [queryParams]="{ categoryId: c.id, categoryName: name(c) }">
+            <div class="category-media">
+              @if (displayImage(c.photoURL); as src) { <img [src]="src" alt="" loading="lazy" (error)="imageError(src)" /> }
+              @else { <span class="fallback-mark" aria-hidden="true">{{ name(c).slice(0, 2) }}</span> }
+            </div>
+            <span class="category-name">{{ name(c) }} <span aria-hidden="true">←</span></span>
+          </a>
         }
       </div>
     </section>
   }
   @if (active(); as current) {
-    <section>
-      <header>
-        <h2>منتجات مختارة</h2>
-        <a routerLink="/products" [queryParams]="{ filter: current.key }">عرض الكل ←</a>
-      </header>
+    <section homeReveal>
+      <header><h2>منتجات مختارة</h2><a routerLink="/products" [queryParams]="{ filter: current.key }">عرض الكل ←</a></header>
       <div class="flex flex-wrap gap-2 mb-6">
         @for (tab of visible(); track tab.key) {
-          <button
-            class="pill"
-            [class.primary]="current === tab"
-            [attr.aria-pressed]="current === tab"
-            (click)="selected.set(tab.key)"
-          >
-            {{ tab.label }}
-          </button>
+          <button type="button" class="pill" [class.primary]="current === tab" [attr.aria-pressed]="current === tab" (click)="selected.set(tab.key)">{{ tab.label }}</button>
         }
       </div>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -74,101 +51,110 @@
       </div>
     </section>
   }
-  @if (brands().length) {
-    <section>
-      <header>
-        <h2>العلامات التجارية</h2>
-        @if (brands().length > 6) {
-          <button [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
-            {{ expanded() ? 'عرض أقل' : 'عرض الكل' }}
-          </button>
-        }
-      </header>
-      <div class="tiles compact">
-        @for (b of brands().slice(0, expanded() ? brands().length : 6); track b.id) {
-          <a class="tile brand" routerLink="/products" [queryParams]="{ brandId: b.id, brandName: name(b) }">
-            @if (image(b.photoURL)) {
-              <img
-                [src]="image(b.photoURL)"
-                alt=""
-                loading="lazy"
-                (error)="$any($event.target).hidden = true"
-              />
-            }
-            {{ name(b) }}</a
-          >
-        }
-      </div>
+  @if (packages().length || packageState() === 'ready') {
+    <section homeReveal>
+      <header><h2>الباقات والعروض</h2><a routerLink="/packages">كل الباقات ←</a></header>
+      @if (packages().length) {
+        <div class="tiles package-grid">
+          @for (p of packages(); track p.id) {
+            <a class="tile editorial-card" [routerLink]="['/packages', p.id]">
+              <div class="editorial-media">
+                @if (displayImage(p.imageURL); as src) { <img [src]="src" alt="" loading="lazy" (error)="imageError(src)" /> }
+                @else { <span class="fallback-mark" aria-hidden="true">ZITS</span> }
+              </div>
+              <div class="editorial-body">
+                <h3>{{ packageName(p) }}</h3>
+                @if (excerpt(p.description_Ar || p.description_En); as description) { <p class="excerpt">{{description}}</p> }
+                @if (p.final !== null && p.final > 0) { <div class="price">{{ p.final | number:'1.0-2' }} ج.م
+                  @if(p.totalBeforeDiscount !== null && p.totalBeforeDiscount > p.final) { <del>{{ p.totalBeforeDiscount | number:'1.0-2' }}</del> }
+                </div> } @else { <p class="muted">السعر غير متاح</p> }
+                <span class="editorial-link">تفاصيل الباقة ←</span>
+              </div>
+            </a>
+          }
+        </div>
+      } @else { <p class="empty-note">لا توجد باقات متاحة حاليًا.</p> }
     </section>
   }
-
-  @if (packages().length) {
-    <section>
-      <header><h2>الباقات والعروض</h2><a routerLink="/packages">كل الباقات ←</a></header>
-      <div class="tiles">
-        @for (p of packages(); track p.id) {
-          <a class="tile" [routerLink]="['/packages', p.id]">
-            @if (image(p.imageURL)) { <img [src]="image(p.imageURL)" alt="" loading="lazy" (error)="$any($event.target).hidden = true" /> }
-            <h3>{{ packageName(p) }}</h3>
-            @if (p.final !== null && p.final > 0) { <span>{{ p.final }} ج.م</span> }
-            <span>تفاصيل الباقة ←</span>
+  @if (brands().length) {
+    <section homeReveal>
+      <header><h2>العلامات التجارية</h2><a routerLink="/brands">كل العلامات ←</a></header>
+      <div class="logo-grid">
+        @for (b of brands().slice(0, expanded() ? brands().length : 6); track b.id) {
+          <a class="tile logo-card brand" routerLink="/products" [queryParams]="{ brandId: b.id, brandName: name(b) }">
+            <div class="logo-media">
+              @if (displayImage(b.photoURL); as src) { <img [src]="src" alt="" loading="lazy" (error)="imageError(src)" /> }
+              @else { <span class="fallback-mark" aria-hidden="true">{{ name(b).slice(0,2) }}</span> }
+            </div>
+            <span>{{ name(b) }}</span>
           </a>
         }
       </div>
+      @if (brands().length > 6) { <button type="button" class="pill more" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">{{ expanded() ? 'عرض أقل' : 'عرض المزيد' }}</button> }
     </section>
   }
   @if (articles().length) {
-    <section>
+    <section homeReveal>
       <header><h2>أحدث المقالات</h2><a routerLink="/blog">كل المقالات ←</a></header>
-      <div class="tiles">
+      <div class="tiles article-grid">
         @for (a of articles(); track a.articleId) {
-          <a class="tile" [routerLink]="['/blog', a.articleId]">
-            @if (image(a.photoURL)) { <img [src]="image(a.photoURL)" alt="" loading="lazy" (error)="$any($event.target).hidden = true" /> }
-            <h3>{{ text(a.title_Ar) || text(a.title_En) }}</h3><span>اقرأ المزيد ←</span>
+          <a class="tile editorial-card" [routerLink]="['/blog', a.articleId]">
+            <div class="editorial-media">
+              @if (displayImage(a.photoURL); as src) { <img [src]="src" alt="" loading="lazy" (error)="imageError(src)" /> }
+              @else { <span class="fallback-mark" aria-hidden="true">ZITS</span> }
+            </div>
+            <div class="editorial-body">
+              <h3>{{ text(a.title_Ar) || text(a.title_En) }}</h3>
+              @if (excerpt(a.discription_Ar || a.discription_En); as description) { <p class="excerpt">{{description}}</p> }
+              @if (articleDate(a.creationDate)) { <time class="muted">{{ articleDate(a.creationDate) | date:'dd/MM/yyyy' }}</time> }
+              <span class="editorial-link">اقرأ المزيد ←</span>
+            </div>
           </a>
         }
       </div>
     </section>
   }
   @if (clients().length) {
-    <section>
+    <section homeReveal>
       <header><div><h2>{{ text(content.settings().csTitle_Ar) || 'عملاؤنا وشركاء النجاح' }}</h2>
-        @if (content.settings().csSubTitle_Ar) { <p class="text-slate-600 mt-2">{{ content.settings().csSubTitle_Ar }}</p> }</div></header>
-      <div class="tiles compact">
+      @if(content.settings().csSubTitle_Ar) { <p class="text-slate-600 mt-2">{{content.settings().csSubTitle_Ar}}</p> }</div></header>
+      <div class="logo-grid">
         @for (c of clients(); track $index) {
-          <article class="tile">
-            @if (image(c.photoURL)) { <img [src]="image(c.photoURL)" alt="" loading="lazy" (error)="$any($event.target).hidden = true" /> }
-            <h3>{{ clientName(c) }}</h3>
+          <article class="tile logo-card">
+            <div class="logo-media">
+              @if (displayImage(c.photoURL); as src) { <img [src]="src" alt="" loading="lazy" (error)="imageError(src)" /> }
+              @else { <span class="fallback-mark" aria-hidden="true">{{clientName(c).slice(0,2)}}</span> }
+            </div>
+            <h3>{{clientName(c)}}</h3>
+            @if (text(c.activityName)) { <p class="muted">{{text(c.activityName)}}</p> }
           </article>
         }
       </div>
     </section>
   }
   @if (reviews().length) {
-    <section>
+    <section homeReveal>
       <header><div><h2>{{ text(content.settings().rsTitle_Ar) || 'تجارب عملائنا' }}</h2>
-        @if (content.settings().rsSubTitle_Ar) { <p class="text-slate-600 mt-2">{{ content.settings().rsSubTitle_Ar }}</p> }</div></header>
-      <div class="tiles">
+      @if(content.settings().rsSubTitle_Ar) { <p class="text-slate-600 mt-2">{{content.settings().rsSubTitle_Ar}}</p> }</div></header>
+      <div class="tiles review-grid">
         @for (r of reviews(); track $index) {
-          <article class="tile">
-            @if (image(r.photoURL)) { <img [src]="image(r.photoURL)" alt="" loading="lazy" (error)="$any($event.target).hidden = true" /> }
-            <h3>{{ r.clientName }}</h3>
-            @if (r.softwareName) { <p class="text-sm text-slate-600">{{ r.softwareName }}</p> }
-            @if (r.activityType) { <p class="text-sm text-slate-600">{{ r.activityType }}</p> }
+          <article class="tile review-card">
+            <div class="review-media">
+              @if(displayImage(r.photoURL); as src) { <img [src]="src" alt="" loading="lazy" (error)="imageError(src)" /> }
+              @else { <span class="fallback-mark" aria-hidden="true">{{text(r.clientName).slice(0,2)}}</span> }
+            </div>
+            <div><h3>{{r.clientName}}</h3>
+              @if(text(r.softwareName)) { <p class="muted">{{text(r.softwareName)}}</p> }
+              @if(text(r.activityType)) { <p class="muted">{{text(r.activityType)}}</p> }
+            </div>
           </article>
         }
       </div>
     </section>
   }
   @if (pending()) {
-    <div
-      role="status"
-      aria-label="جارٍ تحميل الأقسام"
-      class="grid grid-cols-3 gap-4 py-8 motion-safe:animate-pulse"
-    >
-      @for (i of [1, 2, 3]; track i) {
-        <div class="rounded-2xl h-24 bg-slate-100"></div>
-      }
+    <div role="status" aria-label="جارٍ تحميل الأقسام" class="grid grid-cols-3 gap-4 py-8 motion-safe:animate-pulse">
+      @for (i of [1, 2, 3]; track i) { <div class="rounded-2xl h-24 bg-slate-100"></div> }
     </div>
   }
 </div>

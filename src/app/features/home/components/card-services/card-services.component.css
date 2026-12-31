@@ -27,6 +27,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .service-bento-card {
+    transform: none !important;
     transition: none !important;
   }
 }
+
+.service-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1.25rem; }

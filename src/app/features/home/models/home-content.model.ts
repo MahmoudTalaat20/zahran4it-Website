@@ -54,10 +54,15 @@ export interface CatalogItem {
 }
 export interface HomeProgram extends Omit<CatalogItem, 'id'> {
   programId: number;
+  description1?: string;
 }
 
 export interface HomeArticle {
   articleId: number;
+  discription_Ar?: string;
+  discription_En?: string;
+  creationDate?: string;
+  viewsCount?: number;
   title_Ar?: string;
   title_En?: string;
   photoURL?: string | null;

@@ -1,3 +1,4 @@
+import { HomeRevealDirective } from '../../directives/reveal.directive';
 import { afterNextRender, signal, inject, Component } from '@angular/core';
 import { HomeContentService, imageUrl, textValue } from '../../services/home-content.service';
 import type { ServiceItem } from '../../models/card-services.model';
@@ -6,6 +7,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-card-services',
   standalone: true,
+  imports: [HomeRevealDirective],
 
   templateUrl: './card-services.component.html',
   styleUrl: './card-services.component.css',

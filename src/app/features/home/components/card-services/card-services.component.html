@@ -6,7 +6,7 @@
 >
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
     <!-- Section Header -->
-    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12 lg:mb-14">
+    <div homeReveal class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12 lg:mb-14">
       <div class="max-w-2xl text-right">
         <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EAF3FD] text-[#287CD8] text-xs sm:text-sm font-bold border border-[#287CD8]/20 mb-4">
           <span class="w-1.5 h-1.5 rounded-full bg-[#287CD8]"></span>
@@ -25,11 +25,11 @@
     </div>
 
     <!-- Bento Services Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+    <div homeReveal class="service-grid">
       @for (service of services(); track service.id) {
         <a
           [href]="service.route" (click)="follow($event,service.route)"
-          class="service-bento-card group relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between text-right overflow-hidden no-underline {{ service.spanClass }}"
+          class="service-bento-card group relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between text-right overflow-hidden no-underline"
           [class.service-bento-featured]="service.featured"
         >
           <!-- Soft Hover Glow -->
@@ -109,17 +109,17 @@
             </p>
 
             <!-- Feature Tags -->
-            <div class="flex flex-wrap gap-2 mt-5">
+            @if (service.tags.length) { <div class="flex flex-wrap gap-2 mt-4">
               @for (tag of service.tags; track tag) {
                 <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 text-slate-600 text-[11px] font-semibold">
                   {{ tag }}
                 </span>
               }
-            </div>
+            </div> }
           </div>
 
           <!-- Footer Link -->
-          <div class="relative z-10 pt-5 mt-6 border-t border-slate-200/70 flex items-center justify-between text-xs sm:text-sm font-bold text-[#287CD8]">
+          <div class="relative z-10 pt-4 mt-5 border-t border-slate-200/70 flex items-center justify-between text-xs sm:text-sm font-bold text-[#287CD8]">
             <span>{{ service.ctaLabel }}</span>
             <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />

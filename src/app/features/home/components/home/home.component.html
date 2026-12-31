@@ -12,7 +12,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
         <!-- Intro Column -->
-        <div class="lg:col-span-4 text-right lg:sticky lg:top-28">
+        <div homeReveal class="lg:col-span-4 text-right lg:sticky lg:top-28">
           <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EAF3FD] border border-[#287CD8]/20 text-[#287CD8] text-xs font-bold mb-4">
             <span class="w-1.5 h-1.5 rounded-full bg-[#287CD8]"></span>
             <span>لماذا زهران ZITS؟</span>
@@ -39,7 +39,7 @@
         </div>
 
         <!-- Pillars Grid -->
-        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        <div homeReveal class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
           @for (pillar of pillars; track pillar.title) {
             <div class="rounded-2xl bg-canvas hover:bg-white border border-slate-200/85 hover:border-[#287CD8]/40 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgba(40,124,216,0.2)] text-right">
               <div class="w-11 h-11 rounded-xl bg-[#EAF3FD] border border-[#287CD8]/20 text-[#287CD8] flex items-center justify-center mb-4">
@@ -75,11 +75,12 @@
       </div>
 
       @if(content.settings().showHowWeWorkInHome !== false){
-      <div class="mt-14 pt-12 border-t border-slate-200/80">
+      <div homeReveal class="mt-14 pt-12 border-t border-slate-200/80">
+<h2 class="text-2xl font-extrabold mb-6">كيف نعمل</h2>
         @if (stepImage() && !imageFailed()) {
           <img [src]="stepImage()" [alt]="content.settings().hwwSliderImageTitle || ''" class="mx-auto mb-6 max-h-64 w-full object-contain rounded-2xl" loading="lazy" (error)="imageFailed.set(true)" />
         }
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="steps-grid">
           @for (step of steps(); track step.number) {
             <div class="relative rounded-2xl bg-canvas border border-slate-200/80 p-5 text-right">
               <div class="text-2xl font-black text-[#287CD8] mb-2" dir="ltr">{{ step.number }}</div>
@@ -96,7 +97,7 @@
   <!-- 4. Direct Support & Quick Explore Spotlight -->
   <section class="bg-canvas py-14 lg:py-16 border-t border-gray-200" aria-label="تواصل سريع">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="cta-spotlight relative rounded-3xl p-7 sm:p-10 lg:p-12 overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-7">
+      <div homeReveal class="cta-spotlight relative rounded-3xl p-7 sm:p-10 lg:p-12 overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-7">
         <div class="relative z-10 text-center lg:text-right max-w-xl">
           <h2 class="text-xl sm:text-2xl lg:text-3xl font-black text-[#0B1524] leading-snug mb-2.5">
             تحتاج ترشيح النظام الأنسب لنشاطك؟

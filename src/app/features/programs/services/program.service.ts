@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable, map, expand, EMPTY, reduce } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { SKIP_GLOBAL_LOADING } from '../../../core/services/loading.service';
 import { resolveUploadedFileUrl } from '../../../core/utils/media-url.util';
 import {
   Program,
@@ -24,9 +25,10 @@ export class ProgramService {
   /**
    * جلب جميع البرامج مرتبة حسب rowNo
    */
-  getPrograms(): Observable<Program[]> {
+  getPrograms(background = false): Observable<Program[]> {
     const page = (PageNumber: number) => this.http.get<ProgramsResponse>(this.endpoint, {
       params: { PageNumber, PageSize: 50, SortField: 'Id', SortDirection: 'asc' },
+      context: new HttpContext().set(SKIP_GLOBAL_LOADING, background),
     });
     return page(1).pipe(
       expand((res, index) => index + 1 < (res.totalPages ?? 1) && res.items?.length ? page(index + 2) : EMPTY),
