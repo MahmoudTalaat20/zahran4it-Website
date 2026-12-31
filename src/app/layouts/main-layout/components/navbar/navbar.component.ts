@@ -1,3 +1,4 @@
+import { HomeContentService } from '../../../../features/home/services/home-content.service';
 import { Component, inject, signal, computed, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +15,7 @@ import { AuthService } from '../../../../core/services/auth.service';
   styleUrl: './navbar.component.css',
 })
 export class NavbarComponent implements OnInit, OnDestroy {
+  readonly content = inject(HomeContentService);
   private router = inject(Router);
   cartService = inject(CartService);
   authService = inject(AuthService);

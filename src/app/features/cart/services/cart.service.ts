@@ -5,6 +5,7 @@ import { Observable, of, defer, from, firstValueFrom, shareReplay, timeout } fro
 import { catchError, map, tap, finalize } from 'rxjs/operators';
 import { isTokenExpired, readSessionToken } from '../../../core/utils/session-token';
 import { environment } from '../../../../environments/environment';
+import { resolveUploadedFileUrl } from '../../../core/utils/media-url.util';
 import { SKIP_GLOBAL_LOADING } from '../../../core/services/loading.service';
 import { PRODUCT_PLACEHOLDER } from '../../products/services/product.service';
 import {
@@ -479,15 +480,7 @@ export class CartService {
    * بناء مسار الصورة مع الرجوع للصورة الافتراضية
    */
   imageUrl(path: string | null | undefined): string {
-    if (!path || !path.trim() || path === 'null') {
-      return PRODUCT_PLACEHOLDER.DEFAULT;
-    }
-    const trimmed = path.trim();
-    if (trimmed.startsWith('http')) {
-      return trimmed;
-    }
-    const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-    return `${environment.apiBase}${cleanPath}`;
+    return resolveUploadedFileUrl(path) || PRODUCT_PLACEHOLDER.DEFAULT;
   }
 
   getItemName(item: CartItem, isArabic = true): string {

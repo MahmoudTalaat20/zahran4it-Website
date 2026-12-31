@@ -5,8 +5,8 @@
       <!-- Contact Info: Hotline & Email -->
       <div class="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-3 sm:gap-6">
         <!-- Hotline -->
-        <a 
-          href="tel:01063917687" 
+        <a
+          [href]="'tel:' + content.phones()[0]"
           class="flex items-center gap-1.5 text-slate-300 hover:text-blue-400 transition-colors shrink-0 group"
           title="اتصل بالخط الساخن"
         >
@@ -14,12 +14,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
           </svg>
           <span class="font-medium text-slate-400 hidden sm:inline">الخط الساخن:</span>
-          <span dir="ltr" class="font-semibold text-slate-200 group-hover:text-blue-400 transition-colors">01063-917-687</span>
+          <span dir="ltr" class="font-semibold text-slate-200 group-hover:text-blue-400 transition-colors">{{content.phones()[0]}}</span>
         </a>
 
         <!-- Email -->
-        <a 
-          href="mailto:info@zahran4it.com" 
+        <a
+          href="mailto:info@zahran4it.com"
           class="flex items-center gap-1.5 text-slate-300 hover:text-blue-400 transition-colors shrink-0 group"
           title="راسلنا عبر البريد الإلكتروني"
         >
@@ -36,7 +36,7 @@
         <span class="hidden lg:inline-block w-1.5 h-1.5 rounded-full bg-blue-500"></span>
         <div class="flex items-center gap-1.5" aria-label="روابط التواصل الاجتماعي">
           <a
-            href="https://www.facebook.com/Zahran4it/"
+            [href]="content.links().facebook"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="فيسبوك"
@@ -48,7 +48,7 @@
             </svg>
           </a>
           <a
-            href="https://www.instagram.com/zahran.it/"
+            [href]="content.links().instagram"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="إنستجرام"
@@ -62,7 +62,7 @@
             </svg>
           </a>
           <a
-            href="https://www.tiktok.com/@zahran4itsolutions?_t=8qOyeNUzVAI&_r=1"
+            [href]="content.links().tiktok"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="تيك توك"
@@ -74,7 +74,7 @@
             </svg>
           </a>
           <a
-            href="https://www.youtube.com/@zahran4ti"
+            [href]="content.links().youtube"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="يوتيوب"
@@ -86,7 +86,7 @@
             </svg>
           </a>
           <a
-            href="https://wa.me/201063917687"
+            [href]="content.links().whatsapp"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="واتساب"
@@ -105,18 +105,18 @@
   <!-- Main Navigation Bar -->
   <div class="container mx-auto px-1 lg:px-8">
     <div class="flex items-center justify-between h-20">
-      
+
       <!-- Right Side (RTL Start): Official Logo & Brand Identity -->
-      <a 
-        routerLink="/home" 
+      <a
+        routerLink="/home"
         class="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl p-1 shrink-0"
         aria-label="شركة زهران ZITS - الصفحة الرئيسية"
       >
         <!-- Official Logo Image Container -->
         <div class="relative flex items-center justify-center">
-          <img 
-            src="/logo.png" 
-            alt="شعار شركة زهران ZITS للبرمجيات والأنظمة المتقدمة" 
+          <img
+            src="/logo.png"
+            alt="شعار شركة زهران ZITS للبرمجيات والأنظمة المتقدمة"
             class="h-10 sm:h-12 w-auto object-contain"
             width="46"
             height="46"
@@ -137,15 +137,15 @@
 
       <!-- Center: Main Desktop Navigation (>= 1024px) -->
       <nav class="hidden xl:flex items-center " aria-label="التنقل الرئيسي">
-        
+
         <!-- 1. جميع الاقسام (All Departments Button & Dropdown) -->
-        <div 
-          class="relative" 
-          (mouseenter)="openCategoriesDropdown()" 
+        <div
+          class="relative"
+          (mouseenter)="openCategoriesDropdown()"
           (mouseleave)="closeCategoriesDropdown()"
         >
-          <button 
-            type="button" 
+          <button
+            type="button"
             (click)="toggleCategoriesDropdown()"
             (mouseenter)="openCategoriesDropdown()"
             class="px-3.5 py-2 rounded-xl text-sm font-bold bg-blue-600/15 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 transition-all duration-200 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -163,7 +163,7 @@
 
           <!-- Categories Dropdown Menu -->
           @if (isCategoriesDropdownOpen()) {
-            <div 
+            <div
               class="absolute top-full right-0 pt-2 z-50 animate-in fade-in duration-150"
               (mouseenter)="openCategoriesDropdown()"
               (mouseleave)="closeCategoriesDropdown()"
@@ -180,8 +180,8 @@
                   </a>
                 }
                 <div class="pt-1 mt-1 border-t border-slate-800">
-                  <a 
-                    routerLink="/categories" 
+                  <a
+                    routerLink="/categories"
                     (click)="closeCategoriesDropdown(0)"
                     class="flex items-center justify-between px-3 py-2 text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors"
                   >
@@ -197,9 +197,9 @@
         </div>
 
         <!-- 2. الرئيسية -->
-        <a 
-          routerLink="/home" 
-          routerLinkActive="text-blue-400 bg-blue-500/10 font-bold" 
+        <a
+          routerLink="/home"
+          routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           [routerLinkActiveOptions]="{ exact: true }"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
@@ -207,8 +207,8 @@
         </a>
 
         <!-- 3. البرامج -->
-        <a 
-          routerLink="/programs" 
+        <a
+          routerLink="/programs"
           routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
@@ -216,13 +216,13 @@
         </a>
 
         <!-- 4. المتجر (with Dropdown: المنتجات, عروض اليوم, باقات وخصومات) -->
-        <div 
-          class="relative" 
-          (mouseenter)="openStoreDropdown()" 
+        <div
+          class="relative"
+          (mouseenter)="openStoreDropdown()"
           (mouseleave)="closeStoreDropdown()"
         >
-          <button 
-            type="button" 
+          <button
+            type="button"
             (click)="toggleStoreDropdown()"
             (mouseenter)="openStoreDropdown()"
             routerLinkActive="text-blue-400 font-bold"
@@ -238,14 +238,14 @@
 
           <!-- Store Dropdown Menu Matching Screenshot -->
           @if (isStoreDropdownOpen()) {
-            <div 
+            <div
               class="absolute top-full right-0 pt-2 z-50 animate-in fade-in duration-150"
               (mouseenter)="openStoreDropdown()"
               (mouseleave)="closeStoreDropdown()"
             >
               <div class="w-52 bg-navy border border-slate-700/80 rounded-2xl shadow-2xl p-2 backdrop-blur-xl">
-                <a 
-                  routerLink="/products" 
+                <a
+                  routerLink="/products"
                   (click)="closeStoreDropdown(0)"
                   routerLinkActive="bg-blue-600/15 text-blue-400 font-bold"
                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
@@ -263,8 +263,8 @@
                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors">
                   <span>البراندات</span><span aria-hidden="true">←</span>
                 </a>
-                <a 
-                  routerLink="/products" 
+                <a
+                  routerLink="/products"
                   [queryParams]="{ filter: 'offers' }"
                   (click)="closeStoreDropdown(0)"
                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
@@ -277,7 +277,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                   </svg>
                 </a>
-                <a 
+                <a
                   routerLink="/packages"
                   (click)="closeStoreDropdown(0)"
                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors"
@@ -296,8 +296,8 @@
         </div>
 
         <!-- 5. طلباتى -->
-        <a 
-          routerLink="/my-orders" 
+        <a
+          routerLink="/my-orders"
           routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
@@ -305,8 +305,8 @@
         </a>
 
         <!-- 6. المدونة -->
-        <a 
-          routerLink="/blog" 
+        <a
+          routerLink="/blog"
           routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
@@ -314,8 +314,8 @@
         </a>
 
         <!-- 7. تواصل معنا -->
-        <a 
-          routerLink="/contact" 
+        <a
+          routerLink="/contact"
           routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
@@ -323,8 +323,8 @@
         </a>
 
         <!-- 8. من نحن -->
-        <a 
-          routerLink="/about" 
+        <a
+          routerLink="/about"
           routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
           class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all duration-200"
         >
@@ -336,9 +336,9 @@
       <!-- Left Side (RTL End): Action Controls -->
       <div class="flex items-center gap-1">
         <!-- Search Toggle Button -->
-        <button 
-          (click)="toggleSearch()" 
-          type="button" 
+        <button
+          (click)="toggleSearch()"
+          type="button"
           class="p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           [attr.aria-expanded]="isSearchOpen()"
           aria-label="فتح حقل البحث"
@@ -349,8 +349,8 @@
         </button>
 
         <!-- Shopping Cart Icon with Badge -->
-        <a 
-          routerLink="/cart" 
+        <a
+          routerLink="/cart"
           class="relative p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           [attr.aria-label]="'سلة المشتريات (' + cartService.totalCount() + ' عناصر)'"
         >
@@ -518,9 +518,9 @@
         }
 
         <!-- Mobile / Tablet Menu Toggle Button (< 1280px) -->
-        <button 
-          (click)="toggleMobileMenu()" 
-          type="button" 
+        <button
+          (click)="toggleMobileMenu()"
+          type="button"
           class="xl:hidden p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label="فتح القائمة الرئيسية"
           [attr.aria-expanded]="isMobileMenuOpen()"
@@ -544,8 +544,8 @@
       <div class="py-4 border-t border-slate-800/80 animate-in fade-in duration-200">
         <div class="relative max-w-3xl mx-auto">
           <!-- RTL Search Input -->
-          <input 
-            type="text" 
+          <input
+            type="text"
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
             (keydown)="onSearchKeydown($event)"
@@ -553,7 +553,7 @@
             class="w-full bg-slate-900/90 text-white placeholder-slate-400 text-sm rounded-2xl py-3.5 pr-11 pl-28 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 focus:outline-none transition-all duration-200"
             autofocus
           />
-          
+
           <!-- Search Icon on Right (RTL Start) -->
           <div class="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-slate-400">
             <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -564,9 +564,9 @@
           <!-- Controls on Left (RTL End): Clear (X) + Submit Button -->
           <div class="absolute inset-y-1.5 left-1.5 flex items-center gap-1.5">
             @if (searchQuery()) {
-              <button 
-                (click)="clearSearch()" 
-                type="button" 
+              <button
+                (click)="clearSearch()"
+                type="button"
                 class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
                 aria-label="مسح البحث"
               >
@@ -575,9 +575,9 @@
                 </svg>
               </button>
             }
-            <button 
-              (click)="executeSearch()" 
-              type="button" 
+            <button
+              (click)="executeSearch()"
+              type="button"
               class="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-all flex items-center justify-center shadow-md shadow-blue-600/30"
             >
               بحث
@@ -629,12 +629,12 @@
 
       <!-- Scrollable Drawer Content -->
       <div class="flex-1 overflow-y-auto px-4 py-4">
-        
+
         <!-- Mobile In-Menu Search Input -->
         <div class="mb-4">
           <div class="relative">
-            <input 
-              type="text" 
+            <input
+              type="text"
               [value]="searchQuery()"
               (input)="onSearchInput($event)"
               (keydown)="onSearchKeydown($event)"
@@ -646,9 +646,9 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
-            <button 
-              (click)="executeSearch()" 
-              type="button" 
+            <button
+              (click)="executeSearch()"
+              type="button"
               class="absolute inset-y-1.5 left-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-4 rounded-lg transition-colors"
             >
               بحث
@@ -658,11 +658,11 @@
 
         <!-- Navigation Links List Matching Screenshot -->
         <div class="flex flex-col space-y-1">
-          
+
           <!-- Mobile: جميع الاقسام (Collapsible) -->
           <div>
-            <button 
-              type="button" 
+            <button
+              type="button"
               (click)="toggleMobileCategories()"
               class="w-full px-4 py-3 rounded-xl text-base font-bold bg-blue-600/10 text-blue-400 hover:bg-blue-600/20 transition-colors flex items-center justify-between"
             >
@@ -687,10 +687,10 @@
           </div>
 
           <!-- Mobile: الرئيسية -->
-          <a 
-            routerLink="/home" 
+          <a
+            routerLink="/home"
             (click)="closeMobileMenu()"
-            routerLinkActive="bg-blue-600/15 text-blue-400 font-bold" 
+            routerLinkActive="bg-blue-600/15 text-blue-400 font-bold"
             [routerLinkActiveOptions]="{ exact: true }"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
           >
@@ -701,8 +701,8 @@
           </a>
 
           <!-- Mobile: البرامج -->
-          <a 
-            routerLink="/programs" 
+          <a
+            routerLink="/programs"
             (click)="closeMobileMenu()"
             routerLinkActive="bg-blue-600/15 text-blue-400 font-bold"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
@@ -715,8 +715,8 @@
 
           <!-- Mobile: المتجر (Accordion) -->
           <div>
-            <button 
-              type="button" 
+            <button
+              type="button"
               (click)="toggleMobileStore()"
               class="w-full px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
             >
@@ -737,8 +737,8 @@
           </div>
 
           <!-- Mobile: طلباتى -->
-          <a 
-            routerLink="/my-orders" 
+          <a
+            routerLink="/my-orders"
             (click)="closeMobileMenu()"
             routerLinkActive="bg-blue-600/15 text-blue-400 font-bold"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
@@ -750,8 +750,8 @@
           </a>
 
           <!-- Mobile: المدونة -->
-          <a 
-            routerLink="/blog" 
+          <a
+            routerLink="/blog"
             routerLinkActive="text-blue-400 bg-blue-500/10 font-bold"
             (click)="closeMobileMenu()"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
@@ -763,8 +763,8 @@
           </a>
 
           <!-- Mobile: تواصل معنا -->
-          <a 
-            routerLink="/contact" 
+          <a
+            routerLink="/contact"
             (click)="closeMobileMenu()"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
           >
@@ -775,8 +775,8 @@
           </a>
 
           <!-- Mobile: من نحن -->
-          <a 
-            routerLink="/about" 
+          <a
+            routerLink="/about"
             (click)="closeMobileMenu()"
             class="px-4 py-3 rounded-xl text-base font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center justify-between"
           >
@@ -842,34 +842,34 @@
         <div class="mt-4 pt-4 border-t border-slate-800/80 space-y-3 px-4 text-sm text-slate-400">
           <div class="flex items-center justify-between">
             <span>الخط الساخن:</span>
-            <a href="tel:01063917687" dir="ltr" class="font-bold text-blue-400">01063-917-687</a>
+            <a [href]="'tel:' + content.phones()[0]" dir="ltr" class="font-bold text-blue-400">{{content.phones()[0]}}</a>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-xs">تابعنا على:</span>
             <div class="flex items-center gap-2" aria-label="روابط التواصل الاجتماعي">
-              <a href="https://www.facebook.com/Zahran4it/" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" title="فيسبوك" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-[#1877F2] hover:text-white flex items-center justify-center transition-colors">
+              <a [href]="content.links().facebook" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" title="فيسبوك" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-[#1877F2] hover:text-white flex items-center justify-center transition-colors">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M13.5 21v-8.2h2.75l.41-3.2H13.5V7.55c0-.93.26-1.56 1.59-1.56h1.7V3.13c-.29-.04-1.3-.13-2.47-.13-2.44 0-4.12 1.49-4.12 4.23V9.6H7.44v3.2h2.76V21h3.3z" />
                 </svg>
               </a>
-              <a href="https://www.instagram.com/zahran.it/" target="_blank" rel="noopener noreferrer" aria-label="إنستجرام" title="إنستجرام" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-[#E4405F] hover:text-white flex items-center justify-center transition-colors">
+              <a [href]="content.links().instagram" target="_blank" rel="noopener noreferrer" aria-label="إنستجرام" title="إنستجرام" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-[#E4405F] hover:text-white flex items-center justify-center transition-colors">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
                   <circle cx="12" cy="12" r="4" />
                   <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                 </svg>
               </a>
-              <a href="https://www.tiktok.com/@zahran4itsolutions?_t=8qOyeNUzVAI&_r=1" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" title="تيك توك" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-white hover:text-navy flex items-center justify-center transition-colors">
+              <a [href]="content.links().tiktok" target="_blank" rel="noopener noreferrer" aria-label="تيك توك" title="تيك توك" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-white hover:text-navy flex items-center justify-center transition-colors">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
                 </svg>
               </a>
-              <a href="https://www.youtube.com/@zahran4ti" target="_blank" rel="noopener noreferrer" aria-label="يوتيوب" title="يوتيوب" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-[#FF0000] hover:text-white flex items-center justify-center transition-colors">
+              <a [href]="content.links().youtube" target="_blank" rel="noopener noreferrer" aria-label="يوتيوب" title="يوتيوب" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-[#FF0000] hover:text-white flex items-center justify-center transition-colors">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2C0 8.07 0 12 0 12s0 3.93.5 5.8a3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z" />
                 </svg>
               </a>
-              <a href="https://wa.me/201063917687" target="_blank" rel="noopener noreferrer" aria-label="واتساب" title="واتساب" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-[#25D366] hover:text-white flex items-center justify-center transition-colors">
+              <a [href]="content.links().whatsapp" target="_blank" rel="noopener noreferrer" aria-label="واتساب" title="واتساب" class="w-8 h-8 rounded-lg bg-slate-800/90 text-slate-300 hover:bg-[#25D366] hover:text-white flex items-center justify-center transition-colors">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12.03 2a10 10 0 0 0-8.66 15L2 22l5.13-1.34A10 10 0 1 0 12.03 2zm5.79 14.12c-.24.67-1.42 1.29-1.95 1.37-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.39-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.3-.13.6.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.47.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.37z" />
                 </svg>

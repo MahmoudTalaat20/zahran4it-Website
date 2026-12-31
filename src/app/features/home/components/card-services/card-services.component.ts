@@ -1,16 +1,18 @@
+import { afterNextRender, signal, inject, Component } from '@angular/core';
+import { HomeContentService, imageUrl, textValue } from '../../services/home-content.service';
 import type { ServiceItem } from '../../models/card-services.model';
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-card-services',
   standalone: true,
-  imports: [RouterLink],
+
   templateUrl: './card-services.component.html',
   styleUrl: './card-services.component.css',
 })
 export class CardServicesComponent {
-  readonly services: ServiceItem[] = [
+  readonly content = inject(HomeContentService);
+  private readonly fallback: ServiceItem[] = [
     {
       id: 1,
       title: 'أنظمة نقاط البيع POS',
@@ -87,6 +89,68 @@ export class CardServicesComponent {
       featured: true,
     },
   ];
+  private router = inject(Router);
+  services = signal<ServiceItem[]>(this.fallback);
+  constructor() {
+    afterNextRender(() =>
+      this.content.services().subscribe((rows) => {
+        if (!rows) return;
+        const cards = rows.flatMap((row, id): ServiceItem[] => {
+          const title = textValue(row?.title_Ar) || textValue(row?.title_En);
+          if (!title) return [];
+          const raw = textValue(row.url);
+          const local = /^\/?(products|programs|blog|contact|about|demo-request)(?:[/?#][^\\]*)?$/.test(
+            raw,
+          );
+          const external = /^https?:\/\/[^/\s]+/i.test(raw);
+          const hardware = /شاش|كمبيوتر|حاسب|طابع|أجهزة/.test(title);
+          const route = local
+            ? '/' + raw.replace(/^\//, '')
+            : external
+              ? raw
+              : hardware
+                ? '/products'
+                : '/contact';
+          return [
+            {
+              id,
+              title,
+              description: textValue(row.subTitle_Ar) || textValue(row.subTitle_En),
+              image: imageUrl(row.iconUrl),
+              category: hardware ? 'أجهزة' : 'خدمات',
+              ctaLabel:
+                route === '/contact'
+                  ? 'تواصل معنا'
+                  : route === '/products'
+                    ? 'تصفح المنتجات'
+                    : 'عرض التفاصيل',
+              route,
+              tags: [],
+              icon: hardware ? 'hardware' : 'code',
+              spanClass: '',
+              featured: id === 0,
+            },
+          ];
+        });
+        if (cards.length === 1) cards[0].spanClass = 'md:col-span-2 lg:col-span-3';
+        else if (cards.length % 3 === 2) cards[0].spanClass = 'lg:col-span-2';
+        this.services.set(cards);
+      }),
+    );
+  }
+  follow(event: MouseEvent, route: string) {
+    if (
+      !route.startsWith('/') ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.button !== 0
+    )
+      return;
+    event.preventDefault();
+    void this.router.navigateByUrl(route);
+  }
 }
 
 export type { ServiceItem } from '../../models/card-services.model';

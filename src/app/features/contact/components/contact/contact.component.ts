@@ -1,4 +1,6 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { computed, Component, inject, signal, OnInit } from '@angular/core';
+import {DomSanitizer} from '@angular/platform-browser';
+import { HomeContentService } from '../../../../features/home/services/home-content.service';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { ContactService } from '../../services/contact.service';
@@ -15,6 +17,7 @@ import { WorkingHourGroup } from '../../models/working-hour.model';
   styleUrl: './contact.component.scss',
 })
 export class ContactComponent implements OnInit {
+  readonly content = inject(HomeContentService);
   private readonly fb = inject(FormBuilder);
   private readonly contact = inject(ContactService);
   private readonly workingHoursService = inject(WorkingHoursService);
@@ -23,12 +26,10 @@ export class ContactComponent implements OnInit {
   readonly isAr = true; // flip when i18n is wired
 
   // ── Contact phone numbers ──────────────────────────────────────────────────
-  readonly phones = [
-    '01063917687',
-    '01080036398',
-    '01080036399',
-    '01095693139',
-  ];
+  private readonly sanitizer=inject(DomSanitizer);
+  readonly mapUrl=computed(()=>this.sanitizer.bypassSecurityTrustResourceUrl(
+    'https://www.google.com/maps?output=embed&q='+encodeURIComponent(this.content.address())
+  ));
 
   // ── Working hours state ────────────────────────────────────────────────────
   hoursLoading = signal(true);

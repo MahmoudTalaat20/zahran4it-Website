@@ -6,6 +6,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { resolveUploadedFileUrl } from '../utils/media-url.util';
 import { CartService } from '../../features/cart/services/cart.service';
 import {
   AUTH_APP_ID,
@@ -296,15 +297,7 @@ export class AuthService {
   }
 
   resolvePhotoUrl(path: string | null | undefined): string | null {
-    if (!path || !path.trim() || path === 'null') {
-      return null;
-    }
-    const trimmed = path.trim();
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
-      return trimmed;
-    }
-    const clean = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-    return `${this.baseUrl}${clean}`;
+    return resolveUploadedFileUrl(path) || null;
   }
 
   /**

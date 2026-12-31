@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, timeout } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { resolveUploadedFileUrl } from '../../../core/utils/media-url.util';
 import { AdminBrand, BrandPage, BrandCreate, BrandUpdate, BrandPhoto } from '../models/admin-brand.model';
 
 function record(value: unknown): Record<string, unknown> {
@@ -67,10 +68,6 @@ export class AdminBrandsService {
   }
   removePhoto(id: number) { return this.http.delete(this.url + '/DeletePhoto/' + validId(id)).pipe(timeout(20000)); }
   imageUrl(path: string | null) {
-    if (!path || !/^(https?:\/\/|\/(?!\/)|[\w-]+\/)/i.test(path) || path.includes('\\')) return '';
-    try {
-      const url = new URL(path, environment.apiBase + '/');
-      return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
-    } catch { return ''; }
+    return resolveUploadedFileUrl(path);
   }
 }

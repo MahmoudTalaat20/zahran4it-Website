@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, expand, EMPTY, reduce } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { resolveUploadedFileUrl } from '../../../core/utils/media-url.util';
 import {
   Program,
   ProgramPhoto,
@@ -79,13 +80,6 @@ export class ProgramService {
    * تركيب الرابط النسبي للصورة على الـ Base URL
    */
   photoUrl(path: string | null | undefined): string {
-    if (!path || path.trim() === '') {
-      return '/logo.png';
-    }
-    if (path.startsWith('http://') || path.startsWith('https://')) {
-      return path;
-    }
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    return `${this.baseUrl}${cleanPath}`;
+    return resolveUploadedFileUrl(path) || '/logo.png';
   }
 }

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { resolveUploadedFileUrl } from '../../../core/utils/media-url.util';
 import { OurTeamsResponse, TeamMember } from '../models/team-member.model';
 
 @Injectable({
@@ -20,13 +21,6 @@ export class OurTeamsService {
   }
 
   photoUrl(path: string | null | undefined): string | null {
-    if (!path) {
-      return null;
-    }
-    if (path.startsWith('http://') || path.startsWith('https://')) {
-      return path;
-    }
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    return `${this.baseUrl}${cleanPath}`;
+    return resolveUploadedFileUrl(path) || null;
   }
 }

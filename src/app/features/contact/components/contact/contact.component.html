@@ -18,7 +18,7 @@
         </div>
         <h3 class="text-sm font-bold text-[#0B1524] m-0">العنوان</h3>
         <p class="text-xs text-slate-500 leading-relaxed m-0">
-          المنطقة 12، بجوار سيتي مول<br>مدينة السادات، المنوفية
+          {{content.address()}}
         </p>
       </div>
 
@@ -32,8 +32,8 @@
         </div>
         <h3 class="text-sm font-bold text-[#0B1524] m-0">أرقام الهاتف</h3>
         <div class="grid grid-cols-2 gap-1.5 w-full">
-          @for (phone of phones; track phone) {
-            <a [href]="'tel:+2' + phone"
+          @for (phone of content.phones(); track phone) {
+            <a [href]="'tel:' + phone"
                class="text-[0.7rem] text-primary bg-primary/[0.07] rounded-md py-1 px-2
                       text-center no-underline transition-colors duration-200
                       hover:bg-primary/20 ltr">
@@ -256,7 +256,7 @@
         <iframe
           class="w-full h-full border-0 block"
           title="موقع الشركة على الخريطة"
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3435.9!2d30.5273!3d30.4126!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzDCsDI0JzQ1LjQiTiAzMMKwMzEnMzguMyJF!5e0!3m2!1sar!2seg!4v1234567890"
+          [src]="mapUrl()"
           allowfullscreen
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade">

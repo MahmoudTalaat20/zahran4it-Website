@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Observable, of, throwError, EMPTY, expand, reduce } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
+import { resolveUploadedFileUrl } from '../../../core/utils/media-url.util';
 import {
   Product,
   ProductPhoto,
@@ -190,15 +191,7 @@ export class ProductService {
   }
 
   imageUrl(path: string | null | undefined): string {
-    if (!path || !path.trim() || /^(null|string|undefined)$/i.test(path.trim())) {
-      return PRODUCT_PLACEHOLDER.DEFAULT;
-    }
-    const trimmed = path.trim();
-    if (trimmed.startsWith('http')) {
-      return trimmed;
-    }
-    const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-    return `${environment.apiBase}${cleanPath}`;
+    return resolveUploadedFileUrl(path) || PRODUCT_PLACEHOLDER.DEFAULT;
   }
 
   photoUrl(path: string | null | undefined): string {

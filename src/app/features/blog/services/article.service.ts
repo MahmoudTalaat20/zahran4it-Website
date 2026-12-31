@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Article, ArticleDetailResponse } from '../models/article.model';
 import { environment } from '../../../../environments/environment';
+import { resolveUploadedFileUrl } from '../../../core/utils/media-url.util';
 
 interface HomeArticle extends Partial<Article> { articleId: number; }
 
@@ -55,9 +56,6 @@ export class ArticleService {
   }
 
   photoUrl(path: string | null | undefined): string {
-    const clean = path?.trim();
-    if (!clean || /^(null|string|undefined)$/i.test(clean)) return this.fallbackImageUrl;
-    if (/^https?:\/\//i.test(clean)) return clean;
-    return `${this.baseUrl}${clean.startsWith('/') ? clean : '/' + clean}`;
+    return resolveUploadedFileUrl(path) || this.fallbackImageUrl;
   }
 }
