@@ -1,43 +1,61 @@
-<header class="page-heading">
-  <div class="heading-content">
-    <span class="page-icon" aria-hidden="true">▦</span>
+<header class="page-heading flex items-center flex-wrap justify-between mb-6.5 gap-3">
+  <div class="heading-content flex items-center flex-nowrap min-w-0 gap-3.5">
+    <span class="page-icon w-12 h-12 grid place-items-center rounded-xl bg-tint text-action text-[23px] flex-none max-[520.01px]:w-9.5
+      max-[520.01px]:h-9.5" aria-hidden="true"><svg class="glyph w-[25px] h-[25px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg></span>
     <div>
-      <div class="breadcrumb">إدارة المتجر / <a routerLink="/admin/categories">الأقسام</a> @if (category(); as group) { / {{ group.name_Ar }} }</div>
-      <h1>{{ mode === 'new' ? 'إضافة منتج جديد' : mode === 'edit' ? 'تعديل المنتج' : 'منتجات ' + (category()?.name_Ar || 'القسم') }}</h1>
-      <small>{{ mode ? 'أدخل بيانات المنتج ومواصفاته وأسعاره.' : 'إدارة المنتجات والأسعار وحالة التوفر داخل القسم.' }}</small>
+      <div class="breadcrumb block text-[13px] text-[#526985]">إدارة المتجر / <a class="text-action no-underline focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" routerLink="/admin/categories">الأقسام</a> @if (category(); as group) { / {{ group.name_Ar }} }</div>
+      <h1 class="text-[clamp(24px,2vw,32px)] font-extrabold my-[3px] mx-0">{{ mode === 'new' ? 'إضافة منتج جديد' : mode === 'edit' ? 'تعديل المنتج' : 'منتجات ' + (category()?.name_Ar || 'القسم') }}</h1>
+      <small class="block text-[13px] text-[#526985]">{{ mode ? 'أدخل بيانات المنتج ومواصفاته وأسعاره.' : 'إدارة المنتجات والأسعار وحالة التوفر داخل القسم.' }}</small>
     </div>
   </div>
-  <div class="actions">
-    @if (mode) { <button type="button" (click)="close()" [disabled]="busy() || galleryBusy() || uncertain()">العودة للمنتجات ←</button> }
+  <div class="actions flex items-center flex-wrap gap-3 max-[580.01px]:gap-1.5 max-[520.01px]:w-full">
+    @if (mode) { <button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+                   no-underline min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
+                   disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="close()" [disabled]="busy() || galleryBusy() || uncertain()">العودة للمنتجات <svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button> }
     @else {
-      <a class="button" routerLink="/admin/categories">العودة للأقسام ←</a>
-      @if (category() && !uncertain()) { <a class="button primary" [routerLink]="['/admin/categories',categoryId(),'products','new']">＋ إضافة منتج</a> }
+      <a class="button inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white
+        cursor-pointer no-underline min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto]
+        focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" routerLink="/admin/categories">العودة للأقسام <svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+      @if (category() && !uncertain()) { <a class="button primary inline-flex items-center justify-center border rounded-3xl font-bold text-white bg-action
+        cursor-pointer no-underline border-action min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto]
+        focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [routerLink]="['/admin/categories',categoryId(),'products','new']"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة منتج</a> }
     }
   </div>
 </header>
-@if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
-@if (message()) { <p class="error" role="alert">{{ message() }}</p> }
-@if (photoWarning()) { <p class="photo-warning" role="status">{{ photoWarning() }}</p> }
-@if (uncertain()) { <button type="button" (click)="refresh()" [disabled]="busy()">تحديث والتحقق من البيانات</button> }
-@if (busy()) { <p class="loading" role="status">جارٍ تنفيذ العملية…</p> }
+@if (notice()) { <p class="notice rounded-xl text-center bg-[#e6f5ee] text-[#087659] border-s-4 p-4 my-3" role="status">{{ notice() }}</p> }
+@if (message()) { <p class="error rounded-xl text-center bg-[#fff0f3] text-[#a52848] border-s-4 p-4 my-3" role="alert">{{ message() }}</p> }
+@if (photoWarning()) { <p class="photo-warning rounded-xl text-center bg-[#eaf3fd] border border-[#d5e5f7] text-[#1769ae] text-[13px] py-3 px-4 my-3" role="status">{{ photoWarning() }}</p> }
+@if (uncertain()) { <button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+                      no-underline min-h-11 py-[9px] px-[15px] gap-[7px] disabled:opacity-50 disabled:cursor-default
+                      focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="refresh()" [disabled]="busy()">تحديث والتحقق من البيانات</button> }
+@if (busy()) { <p class="loading rounded-xl text-center bg-white border border-divider text-[#526985] p-4 my-3" role="status">جارٍ تنفيذ العملية…</p> }
 @if (editing()) {
-  <form class="editor" #form="ngForm" (ngSubmit)="save()">
-    <fieldset [disabled]="busy() || galleryBusy() || uncertain()">
-      <section class="form-card">
-        <h2 class="section-title"><span aria-hidden="true">▤</span> البيانات الأساسية</h2>
-        <div class="basic-grid">
-          <div class="fields">
-            <label>القسم<input [value]="category()?.name_Ar || ''" readonly /></label>
-            <label>البراند <em>*</em><select name="brand" [(ngModel)]="draft.brandId" required><option [ngValue]="0" disabled>اختر البراند</option>@for (brand of brands(); track brand.id) { <option [ngValue]="brand.id">{{ brand.name }}</option> }</select></label>
-            <label>اسم المنتج (بالعربية) <em>*</em><input name="nameAr" [(ngModel)]="draft.name_Ar" required placeholder="مثال: جهاز كمبيوتر" /></label>
-            <label>Product name (English) <em>*</em><input dir="ltr" name="nameEn" [(ngModel)]="draft.name_En" required placeholder="e.g. Desktop PC" /></label>
-            <label>الموديل<input name="model" [(ngModel)]="draft.modelName" placeholder="اسم أو رقم الموديل" /></label>
-            <label>حالة المنتج <em>*</em><select name="status" [(ngModel)]="draft.statusId" required><option [ngValue]="0" disabled>اختر الحالة</option>@for (status of statuses(); track status.id) { <option [ngValue]="status.id">{{ status.name }}</option> }</select></label>
-            <label class="full">المواصفات (بالعربية)<textarea name="specAr" [(ngModel)]="draft.specfication_Ar" rows="3" placeholder="أدخل مواصفات المنتج..."></textarea></label>
-            <label class="full">Specifications (English)<textarea dir="ltr" name="specEn" [(ngModel)]="draft.specfication_En" rows="3" placeholder="Enter product specifications..."></textarea></label>
+  <form class="editor max-w-[1040px] m-auto" #form="ngForm" (ngSubmit)="save()">
+    <fieldset class="border-0 min-w-0 p-0" [disabled]="busy() || galleryBusy() || uncertain()">
+      <section class="form-card bg-white border border-divider rounded-2xl mb-4 shadow-[0_4px_14px_#102d5305] p-5.5 max-[800.01px]:p-[17px]">
+        <h2 class="section-title text-[18px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-[9px]"><span class="w-8 h-8 grid place-items-center rounded-xl bg-tint text-action text-[18px]" aria-hidden="true"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></svg></span> البيانات الأساسية</h2>
+        <div class="basic-grid grid grid-cols-[minmax(0,2fr)_minmax(215px,1fr)] gap-6 max-[800.01px]:grid-cols-[minmax(0,1fr)]">
+          <div class="fields grid grid-cols-2 gap-4 max-[520.01px]:grid-cols-[1fr]">
+            <label class="block text-[14px] font-bold min-w-0">القسم<input class="text-navy min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas py-[11px] px-[13px]
+                          max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [value]="category()?.name_Ar || ''" readonly /></label>
+            <label class="block text-[14px] font-bold min-w-0">البراند <em class="text-[#a52848] not-italic">*</em><select class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy min-w-0 py-[11px] px-[13px]
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="brand" [(ngModel)]="draft.brandId" required><option [ngValue]="0" disabled>اختر البراند</option>@for (brand of brands(); track brand.id) { <option [ngValue]="brand.id">{{ brand.name }}</option> }</select></label>
+            <label class="block text-[14px] font-bold min-w-0">اسم المنتج (بالعربية) <em class="text-[#a52848] not-italic">*</em><input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="nameAr" [(ngModel)]="draft.name_Ar" required placeholder="مثال: جهاز كمبيوتر" /></label>
+            <label class="block text-[14px] font-bold min-w-0">Product name (English) <em class="text-[#a52848] not-italic">*</em><input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" dir="ltr" name="nameEn" [(ngModel)]="draft.name_En" required placeholder="e.g. Desktop PC" /></label>
+            <label class="block text-[14px] font-bold min-w-0">الموديل<input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
+                            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="model" [(ngModel)]="draft.modelName" placeholder="اسم أو رقم الموديل" /></label>
+            <label class="block text-[14px] font-bold min-w-0">حالة المنتج <em class="text-[#a52848] not-italic">*</em><select class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy min-w-0 py-[11px] px-[13px]
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="status" [(ngModel)]="draft.statusId" required><option [ngValue]="0" disabled>اختر الحالة</option>@for (status of statuses(); track status.id) { <option [ngValue]="status.id">{{ status.name }}</option> }</select></label>
+            <label class="full block text-[14px] font-bold col-span-full min-w-0">المواصفات (بالعربية)<textarea class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy resize-y py-[11px] px-[13px]
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="specAr" [(ngModel)]="draft.specfication_Ar" rows="3" placeholder="أدخل مواصفات المنتج..."></textarea></label>
+            <label class="full block text-[14px] font-bold col-span-full min-w-0">Specifications (English)<textarea class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy resize-y py-[11px] px-[13px]
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" dir="ltr" name="specEn" [(ngModel)]="draft.specfication_En" rows="3" placeholder="Enter product specifications..."></textarea></label>
           </div>
-          <div class="photo-editor">
-            <div class="photo-heading"><strong>صورة المنتج</strong><small>الصورة الرئيسية للمنتج</small></div>
+          <div class="photo-editor grid content-start grid-cols-[minmax(0,1fr)] gap-2.5 max-[800.01px]:border-t
+            max-[800.01px]:border-t-divider max-[800.01px]:pt-4">
+            <div class="photo-heading max-[800.01px]:col-span-full"><strong class="text-[15px]">صورة المنتج</strong><small class="block text-[13px] text-[#526985]">الصورة الرئيسية للمنتج</small></div>
             <app-image-upload-dropzone
               label="اختيار الصورة الرئيسية"
               [previewSrc]="preview() || mainPhotoUrl() || null"
@@ -45,16 +63,27 @@
               ariaLabel="اختيار صورة المنتج"
               (fileSelected)="handlePhotoFile($event)"
             />
-            <small>اضغط على الصورة أو اسحب صورة جديدة لتغييرها · JPG، PNG، WebP — حتى 5 ميجابايت</small>
-            <label>عنوان الصورة<input name="photoTitle" [(ngModel)]="photoTitle" /></label>
-            <label>وصف الصورة<input name="photoDescription" [(ngModel)]="photoDescription" /></label>
+            <small class="block text-[13px] text-[#526985] max-[800.01px]:col-span-full">اضغط على الصورة أو اسحب صورة جديدة لتغييرها · JPG، PNG، WebP — حتى 5 ميجابايت</small>
+            <label class="block text-[14px] font-bold min-w-0">عنوان الصورة<input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="photoTitle" [(ngModel)]="photoTitle" /></label>
+            <label class="block text-[14px] font-bold min-w-0">وصف الصورة<input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
+                               max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="photoDescription" [(ngModel)]="photoDescription" /></label>
             @if (selected(); as row) {
-              <div class="actions"><button type="button" (click)="savePhoto()" [disabled]="!photo() || reading() || photoRefreshNeeded()">تحديث الصورة الرئيسية</button>
-              @if (mainPhotoUrl()) { <button type="button" class="danger" (click)="askDelete(row,true)" [disabled]="reading() || photoRefreshNeeded()">حذف الصورة الرئيسية</button> }
-              @if (photo()) { <button type="button" (click)="cancelPhotoSelection()" [disabled]="reading()">إلغاء اختيار الصورة</button> }</div>
-              <small>احفظ الصورة الرئيسية من زر تحديث الصورة الرئيسية، بشكل مستقل عن بيانات المنتج والمعرض.</small>
+              <div class="actions flex items-center flex-wrap gap-3 max-[580.01px]:gap-1.5"><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+                no-underline min-h-11 w-full py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
+                disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="savePhoto()" [disabled]="!photo() || reading() || photoRefreshNeeded()">تحديث الصورة الرئيسية</button>
+              @if (mainPhotoUrl()) { <button type="button" class="danger inline-flex items-center justify-center border rounded-3xl font-bold text-[#a52848] bg-[#fff0f3]
+                cursor-pointer no-underline min-h-11 border-[#f4dce2] w-full py-[9px] px-[15px] gap-[7px]
+                max-[580.01px]:flex-[1_1_auto] disabled:opacity-50 disabled:cursor-default focus-visible:outline-2
+                focus-visible:outline-action focus-visible:outline-offset-2" (click)="askDelete(row,true)" [disabled]="reading() || photoRefreshNeeded()">حذف الصورة الرئيسية</button> }
+              @if (photo()) { <button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+                                no-underline min-h-11 w-full py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
+                                disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="cancelPhotoSelection()" [disabled]="reading()">إلغاء اختيار الصورة</button> }</div>
+              <small class="block text-[13px] text-[#526985] max-[800.01px]:col-span-full">احفظ الصورة الرئيسية من زر تحديث الصورة الرئيسية، بشكل مستقل عن بيانات المنتج والمعرض.</small>
               @if (photoRefreshNeeded()) {
-                <button type="button" (click)="refreshMainPhoto()">↻ تحديث الصورة الرئيسية للتحقق</button>
+                <button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+                  no-underline min-h-11 py-[9px] px-[15px] gap-[7px] disabled:opacity-50 disabled:cursor-default
+                  focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="refreshMainPhoto()"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث الصورة الرئيسية للتحقق</button>
               }
             }
           </div>
@@ -63,75 +92,127 @@
       @if (selected(); as row) {
         <app-product-gallery [productId]="row.id" [disabled]="busy() || uncertain()" (busyChange)="galleryBusy.set($event)" />
       } @else {
-        <section class="form-card">
-          <h2 class="section-title"><span aria-hidden="true">▧</span> معرض صور المنتج</h2>
-          <small>احفظ المنتج أولاً، ثم افتح تعديل المنتج لإضافة الصور الإضافية.</small>
+        <section class="form-card bg-white border border-divider rounded-2xl mb-4 shadow-[0_4px_14px_#102d5305] p-5.5 max-[800.01px]:p-[17px]">
+          <h2 class="section-title text-[18px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-[9px]"><span class="w-8 h-8 grid place-items-center rounded-xl bg-tint text-action text-[18px]" aria-hidden="true"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg></span> معرض صور المنتج</h2>
+          <small class="block text-[13px] text-[#526985]">احفظ المنتج أولاً، ثم افتح تعديل المنتج لإضافة الصور الإضافية.</small>
         </section>
       }
-      <section class="form-card">
-        <h2 class="section-title"><span aria-hidden="true">¤</span> التسعير</h2>
-        <div class="fields pricing">
-          <label>السعر الحالي <em>*</em><div class="price-input"><input type="number" min="0" step="0.01" name="newPrice" [(ngModel)]="draft.newPrice" required placeholder="0.00" /><span>ج.م</span></div></label>
-          <label>السعر السابق<div class="price-input"><input type="number" min="0" step="0.01" name="oldPrice" [(ngModel)]="draft.oldPrice" placeholder="اختياري" /><span>ج.م</span></div></label>
+      <section class="form-card bg-white border border-divider rounded-2xl mb-4 shadow-[0_4px_14px_#102d5305] p-5.5 max-[800.01px]:p-[17px]">
+        <h2 class="section-title text-[18px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-[9px]"><span class="w-8 h-8 grid place-items-center rounded-xl bg-tint text-action text-[18px]" aria-hidden="true"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9zM8 8h.1"/></svg></span> التسعير</h2>
+        <div class="fields pricing grid grid-cols-2 gap-4 max-[520.01px]:grid-cols-[1fr]">
+          <label class="block text-[14px] font-bold min-w-0">السعر الحالي <em class="text-[#a52848] not-italic">*</em><div class="price-input relative"><input class="pe-[55px]! min-w-0 block w-full ps-[13px] mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px]
+            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="number" min="0" step="0.01" name="newPrice" [(ngModel)]="draft.newPrice" required placeholder="0.00" /><span class="absolute end-3.5 top-3 text-[#526985]">ج.م</span></div></label>
+          <label class="block text-[14px] font-bold min-w-0">السعر السابق<div class="price-input relative"><input class="pe-[55px]! min-w-0 block w-full ps-[13px] mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px]
+            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="number" min="0" step="0.01" name="oldPrice" [(ngModel)]="draft.oldPrice" placeholder="اختياري" /><span class="absolute end-3.5 top-3 text-[#526985]">ج.م</span></div></label>
         </div>
       </section>
-      <section class="form-card">
-        <h2 class="section-title"><span aria-hidden="true">✦</span> ظهور المنتج في المتجر</h2>
-        <div class="flags">
-          <label class="flag"><span><strong>عرض اليوم</strong><small>تصنيف المنتج ضمن العروض</small></span><input type="checkbox" name="offer" [(ngModel)]="draft.isOffer" /></label>
-          <label class="flag"><span><strong>الأكثر مبيعًا</strong><small>تصنيف المنتج ضمن الأكثر مبيعًا</small></span><input type="checkbox" name="best" [(ngModel)]="draft.isBestSeller" /></label>
-          <label class="flag"><span><strong>وصل حديثًا</strong><small>تصنيف المنتج ضمن المنتجات الجديدة</small></span><input type="checkbox" name="new" [(ngModel)]="draft.isNewArrival" /></label>
+      <section class="form-card bg-white border border-divider rounded-2xl mb-4 shadow-[0_4px_14px_#102d5305] p-5.5 max-[800.01px]:p-[17px]">
+        <h2 class="section-title text-[18px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-[9px]"><span class="w-8 h-8 grid place-items-center rounded-xl bg-tint text-action text-[18px]" aria-hidden="true"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></span> ظهور المنتج في المتجر</h2>
+        <div class="flags grid gap-[9px]">
+          <label class="flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
+            last:border-0"><span><strong>عرض اليوم</strong><small class="block text-[13px] text-[#526985] font-normal mt-1">تصنيف المنتج ضمن العروض</small></span><input class="focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
+            h-6 rounded-[20px] border border-divider bg-[#dbe3ec] cursor-pointer shrink-0 [transition:background_.15s] min-w-0
+            max-[580.01px]:text-[16px]" type="checkbox" name="offer" [(ngModel)]="draft.isOffer" /></label>
+          <label class="flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
+            last:border-0"><span><strong>الأكثر مبيعًا</strong><small class="block text-[13px] text-[#526985] font-normal mt-1">تصنيف المنتج ضمن الأكثر مبيعًا</small></span><input class="focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
+            h-6 rounded-[20px] border border-divider bg-[#dbe3ec] cursor-pointer shrink-0 [transition:background_.15s] min-w-0
+            max-[580.01px]:text-[16px]" type="checkbox" name="best" [(ngModel)]="draft.isBestSeller" /></label>
+          <label class="flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
+            last:border-0"><span><strong>وصل حديثًا</strong><small class="block text-[13px] text-[#526985] font-normal mt-1">تصنيف المنتج ضمن المنتجات الجديدة</small></span><input class="focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
+            h-6 rounded-[20px] border border-divider bg-[#dbe3ec] cursor-pointer shrink-0 [transition:background_.15s] min-w-0
+            max-[580.01px]:text-[16px]" type="checkbox" name="new" [(ngModel)]="draft.isNewArrival" /></label>
         </div>
       </section>
-      <div class="form-actions"><button type="submit" class="primary" [disabled]="!valid() || form.invalid || reading() || busy() || uncertain()">{{ selected() ? 'حفظ التعديلات' : 'حفظ المنتج' }}</button><button type="button" (click)="close()" [disabled]="uncertain()">إلغاء</button></div>
+      <div class="form-actions flex justify-end mt-4.5 flex-wrap gap-3"><button type="submit" class="primary inline-flex items-center justify-center border rounded-3xl font-bold text-white bg-action
+        cursor-pointer no-underline min-h-11 border-action min-w-[110px] py-[9px] px-[15px] gap-[7px] max-[580.01px]:min-w-0
+        max-[580.01px]:px-2 max-[520.01px]:flex-1 disabled:opacity-50 disabled:cursor-default focus-visible:outline-2
+        focus-visible:outline-action focus-visible:outline-offset-2" [disabled]="!valid() || form.invalid || reading() || busy() || uncertain()">{{ selected() ? 'حفظ التعديلات' : 'حفظ المنتج' }}</button><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+        no-underline min-h-11 min-w-[110px] py-[9px] px-[15px] gap-[7px] max-[580.01px]:min-w-0 max-[580.01px]:px-2
+        max-[520.01px]:flex-1 disabled:opacity-50 disabled:cursor-default focus-visible:outline-2
+        focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="close()" [disabled]="uncertain()">إلغاء</button></div>
     </fieldset>
   </form>
-} @else if (loading()) { <p class="empty" role="status">جارٍ تحميل البيانات…</p> }
+} @else if (loading()) { <p class="empty rounded-xl text-center bg-canvas border border-divider text-[#475f79] grid justify-items-center py-7 px-3 my-3
+                           gap-2.5" role="status">جارٍ تحميل البيانات…</p> }
 @else if (mode || !category()) {
-  @if (!busy()) { <div class="empty"><button type="button" (click)="refresh()">إعادة المحاولة</button></div> }
+  @if (!busy()) { <div class="empty rounded-xl text-center bg-white border border-divider text-[#526985] p-4 my-3"><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+    no-underline min-h-11 py-[9px] px-[15px] gap-[7px] disabled:opacity-50 disabled:cursor-default
+    focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="refresh()">إعادة المحاولة</button></div> }
 } @else {
-  <div class="list-heading"><h2>قائمة المنتجات</h2><div class="actions">@if (total() !== null) { <small>{{ total() }} منتج</small> }<button (click)="refresh()" [disabled]="loading() || busy()">↻ تحديث</button></div></div>
-  @if (error()) { <p class="empty" role="alert">تعذر تحميل منتجات القسم أو التحقق من ارتباطها به. أعد المحاولة.</p> }
+  <section class="catalog border border-divider rounded-[22px] bg-white shadow-[0_6px_24px_#102d5308] p-[clamp(12px,1.6vw,22px)]" aria-labelledby="products-title">
+  <div class="list-heading flex items-center flex-wrap justify-between mb-3.5 border-b border-b-divider pb-3.5 gap-3"><h2 class="text-[20px] font-extrabold inline-flex items-center justify-center gap-[7px]" id="products-title"><svg class="glyph w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+    text-action bg-tint text-[14px] rounded-xl font-bold p-2" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg>قائمة المنتجات</h2><div class="actions flex items-center flex-wrap gap-3 max-[580.01px]:w-full max-[580.01px]:justify-between max-[580.01px]:gap-1.5">@if (total() !== null) { <small class="block text-[14px] text-action bg-tint rounded-3xl font-bold py-1.5 px-3">{{ total() }} منتج</small> }<button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+    no-underline min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-none disabled:opacity-50
+    disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" (click)="refresh()" [disabled]="loading() || busy()"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث</button></div></div>
+  @if (error()) { <p class="empty rounded-xl text-center bg-[#fff0f3] border border-divider text-[#a52848] border-s-4 p-4 my-3" role="alert">تعذر تحميل منتجات القسم أو التحقق من ارتباطها به. أعد المحاولة.</p> }
   @else {
-    <div class="product-list">
+    <div class="product-list grid gap-3">
       @for (item of rows(); track item.id) {
-        <article class="product-card">
-          <div class="product-main">
-            <div class="photo">
-              @if (images.imageUrl(item.photoURL ?? null); as src) { <img [src]="src" alt="" loading="lazy" (error)="$any($event.target).hidden=true" /> }
-              <span aria-hidden="true">▦</span>
+        <article class="product-card grid grid-cols-[minmax(0,1fr)_minmax(130px,auto)_auto] items-center min-h-[115px] bg-white border
+          border-divider rounded-[14px] shadow-[0_4px_14px_#102d5305] p-4.5 gap-4.5
+          max-[1150.01px]:grid-cols-[minmax(0,1fr)_auto] max-[1150.01px]:gap-3 max-[580.01px]:p-2.5 max-[580.01px]:gap-2
+          [&:hover]:border-[#b1d2f6] [&:hover]:bg-canvas">
+          <div class="product-main flex items-center min-w-0 gap-[15px] max-[580.01px]:gap-[9px]">
+            <div class="photo w-[73px] h-[73px] relative grid place-items-center rounded-xl overflow-hidden shrink-0 bg-tint text-action
+              text-[24px] max-[580.01px]:w-11.5 max-[580.01px]:h-11.5">
+              @if (images.imageUrl(item.photoURL ?? null); as src) { <img class="absolute inset-0 w-full h-full object-contain z-1 bg-white" [src]="src" alt="" loading="lazy" (error)="$any($event.target).hidden=true" /> }
+              <span aria-hidden="true"><svg class="glyph w-7 h-7 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg></span>
             </div>
-            <div class="identity">
-              <strong>{{ item.name_Ar || item.name_En || 'منتج' }}</strong>
-              <small>{{ item.brandName_Ar || item.brandName_En || '—' }} @if (item.modelName) { · {{ item.modelName }} }</small>
-              <div class="prices">
-                @if ((item.newPrice ?? item.oldPrice) != null) { <b>{{ (item.newPrice ?? item.oldPrice) | number:'1.0-2' }} ج.م</b> } @else { <small>السعر غير متاح</small> }
-                @if (item.oldPrice != null && item.newPrice != null && item.oldPrice > item.newPrice) { <del>{{ item.oldPrice | number:'1.0-2' }} ج.م</del> }
+            <div class="identity min-w-0 wrap-anywhere">
+              <strong class="text-[17px] max-[580.01px]:text-[15px]">{{ item.name_Ar || item.name_En || 'منتج' }}</strong>
+              <small class="block text-[13px] text-[#526985] my-1">{{ item.brandName_Ar || item.brandName_En || '—' }} @if (item.modelName) { · {{ item.modelName }} }</small>
+              <div class="prices flex items-center flex-wrap gap-2.5">
+                @if ((item.newPrice ?? item.oldPrice) != null) { <b class="text-action text-[16px]">{{ (item.newPrice ?? item.oldPrice) | number:'1.0-2' }} ج.م</b> } @else { <small class="block text-[13px] text-[#526985] my-1">السعر غير متاح</small> }
+                @if (item.oldPrice != null && item.newPrice != null && item.oldPrice > item.newPrice) { <del class="text-[13px] text-[#526985]">{{ item.oldPrice | number:'1.0-2' }} ج.م</del> }
               </div>
             </div>
           </div>
-          <div class="product-tags">
-            <span class="badge">{{ item.productStatusName_Ar || item.productStatusName_En || 'حالة غير محددة' }}</span>
-            @if (item.isOffer) { <span class="badge tint">عرض</span> }
-            @if (item.isBestSeller) { <span class="badge tint">الأكثر مبيعًا</span> }
-            @if (item.isNewArrival) { <span class="badge tint">جديد</span> }
+          <div class="product-tags flex flex-wrap max-w-[300px] min-w-0 gap-1.5 max-[1150.01px]:max-w-none max-[1150.01px]:col-span-full
+            max-[1150.01px]:row-start-2">
+            <span class="badge text-[13px] font-bold rounded-[20px] bg-[#eef2f6] text-[#526985] py-[5px] px-2.5">{{ item.productStatusName_Ar || item.productStatusName_En || 'حالة غير محددة' }}</span>
+            @if (item.isOffer) { <span class="badge tint text-[13px] font-bold rounded-[20px] bg-tint text-action py-[5px] px-2.5">عرض</span> }
+            @if (item.isBestSeller) { <span class="badge tint text-[13px] font-bold rounded-[20px] bg-tint text-action py-[5px] px-2.5">الأكثر مبيعًا</span> }
+            @if (item.isNewArrival) { <span class="badge tint text-[13px] font-bold rounded-[20px] bg-tint text-action py-[5px] px-2.5">جديد</span> }
           </div>
-          <details class="item-menu">
-            <summary [attr.aria-label]="'إجراءات ' + (item.name_Ar || item.name_En)">⋮</summary>
-            <div class="menu-content">
-              @if (!uncertain()) { <a [routerLink]="['/admin/categories',categoryId(),'products',item.id,'edit']">✎ تعديل</a> }
-              <button class="danger" type="button" (click)="askDelete(item)" [disabled]="busy() || uncertain()">حذف المنتج</button>
+          <details class="item-menu relative self-start max-[1150.01px]:[grid-column:2] max-[1150.01px]:row-start-1">
+            <summary class="list-none grid place-items-center cursor-pointer w-11 h-11 border border-divider rounded-[14px] text-action text-[24px]
+              focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [attr.aria-label]="'إجراءات ' + (item.name_Ar || item.name_En)"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.2M12 12v.2M12 19v.2" stroke-width="4"/></svg></summary>
+            <div class="menu-content absolute end-0 top-12 z-3 bg-white border border-divider rounded-2xl shadow-[0_12px_30px_#0b152420]
+              min-w-[164px] grid p-1.5 gap-[5px]">
+              @if (!uncertain()) { <a class="font-bold text-action no-underline rounded-lg flex items-center min-h-11 py-2 px-3 gap-2 [&:hover]:bg-tint
+                focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [routerLink]="['/admin/categories',categoryId(),'products',item.id,'edit']"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg> تعديل</a> }
+              <button class="danger inline-flex items-center justify-center border rounded-[10px] font-bold text-[#a52848]
+                bg-[#fff0f3] cursor-pointer no-underline min-h-11 border-[#f4dce2] text-[14px] whitespace-nowrap py-[9px] px-[15px]
+                gap-[7px] disabled:opacity-50 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action
+                focus-visible:outline-offset-2" type="button" (click)="askDelete(item)" [disabled]="busy() || uncertain()"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف المنتج</button>
             </div>
           </details>
         </article>
-      } @empty { <div class="empty">لا توجد منتجات في هذا القسم.</div> }
+      } @empty { <div class="empty rounded-xl text-center bg-canvas border border-divider text-[#475f79] grid justify-items-center py-7 px-3 my-3
+                   gap-2.5" role="status"><svg class="glyph w-10.5 h-10.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+        bg-white rounded-[14px] text-action p-2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg>لا توجد منتجات في هذا القسم.</div> }
     </div>
-    @if(page() > 1 || more()) { <footer><button (click)="load(page()-1)" [disabled]="page() <= 1 || busy() || uncertain()">السابق</button><span>صفحة {{ page() }}</span><button (click)="load(page()+1)" [disabled]="!more() || busy() || uncertain()">التالي</button></footer> }
-    @if (!uncertain()) { <div class="bottom-add"><a class="button primary" [routerLink]="['/admin/categories',categoryId(),'products','new']">＋ إضافة منتج</a></div> }
+    @if(page() > 1 || more()) { <footer class="flex items-center flex-wrap justify-center mt-4.5 border-t border-t-divider pt-4 text-[14px] font-bold gap-3
+      max-[580.01px]:gap-1.5"><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-canvas
+      cursor-pointer no-underline min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:px-[9px] disabled:opacity-50
+      disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" (click)="load(page()-1)" [disabled]="page() <= 1 || busy() || uncertain()">السابق</button><span aria-current="page">صفحة {{ page() }}</span><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-canvas
+      cursor-pointer no-underline min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:px-[9px] disabled:opacity-50
+      disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" (click)="load(page()+1)" [disabled]="!more() || busy() || uncertain()">التالي</button></footer> }
+    @if (!uncertain()) { <div class="bottom-add flex justify-end mt-4.5 gap-3"><a class="button primary inline-flex items-center justify-center border rounded-3xl font-bold text-white bg-action
+      cursor-pointer no-underline border-action min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto]
+      focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [routerLink]="['/admin/categories',categoryId(),'products','new']"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة منتج</a></div> }
   }
+  </section>
 }
-<dialog #confirm aria-labelledby="product-confirm-title">
-  <div class="delete-icon" aria-hidden="true">!</div><h2 id="product-confirm-title">{{ deleteImage() ? 'تأكيد حذف الصورة' : 'تأكيد حذف المنتج' }}</h2>
-  <p>هل تريد حذف {{ deleteImage() ? 'صورة' : '' }} المنتج «{{ deleteTarget()?.name_Ar }}»؟</p>
-  <div class="actions"><button type="button" class="danger filled" (click)="deleteConfirmed()">تأكيد الحذف</button><button type="button" (click)="confirm.close()">إلغاء</button></div>
+<dialog class="border border-divider rounded-[18px] w-[min(440px,90vw)] text-center shadow-[0_18px_80px_#0b15244d] p-6 m-auto
+  max-[580.01px]:p-4.5 backdrop:bg-[#0b152480] backdrop:[backdrop-filter:blur(3px)]" #confirm aria-labelledby="product-confirm-title">
+  <div class="delete-icon grid place-items-center mt-0 mb-3 w-10.5 h-10.5 rounded-full bg-[#fff0f3] text-[#a52848] font-extrabold
+    text-[25px] mx-auto" aria-hidden="true">!</div><h2 class="text-[18px] font-extrabold" id="product-confirm-title">{{ deleteImage() ? 'تأكيد حذف الصورة' : 'تأكيد حذف المنتج' }}</h2>
+  <p class="my-3.5 mx-0">هل تريد حذف {{ deleteImage() ? 'صورة' : '' }} المنتج «{{ deleteTarget()?.name_Ar }}»؟</p>
+  <div class="actions flex items-center flex-wrap justify-center gap-3 max-[580.01px]:gap-1.5"><button type="button" class="danger filled inline-flex items-center justify-center border rounded-3xl font-bold text-white
+                         bg-[#a52848] cursor-pointer no-underline min-h-11 border-[#f4dce2] py-[9px] px-[15px] gap-[7px]
+                         max-[580.01px]:flex-[1_1_auto] disabled:opacity-50 disabled:cursor-default focus-visible:outline-2
+                         focus-visible:outline-action focus-visible:outline-offset-2" (click)="deleteConfirmed()">تأكيد الحذف</button><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+    no-underline min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
+    disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="confirm.close()">إلغاء</button></div>
 </dialog>

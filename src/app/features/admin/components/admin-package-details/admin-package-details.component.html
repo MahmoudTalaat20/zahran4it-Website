@@ -1,67 +1,94 @@
-<header class="heading">
+<header class="heading flex items-center justify-between flex-wrap mb-5 gap-3">
   <div>
-    <div class="breadcrumb">
-      إدارة المتجر / <a routerLink="/admin/packages">الباقات</a>
+    <div class="breadcrumb text-[14px] text-[#526985] mb-1">
+      إدارة المتجر / <a class="text-action font-bold focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3" routerLink="/admin/packages">الباقات</a>
       @if (pkg(); as p) {
         / {{ p.name_Ar || p.name_En }}
       }
     </div>
-    <h1>منتجات الباقة</h1>
+    <h1 class="text-[clamp(24px,2vw,32px)] font-extrabold flex items-center gap-2"><svg class="glyph w-7.5 h-7.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+          text-action" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg>منتجات الباقة</h1>
   </div>
-  <div class="actions">
-    <a class="button" routerLink="/admin/packages">العودة للباقات ←</a>
+  <div class="actions flex items-center justify-between flex-wrap gap-3 max-[580.01px]:w-full max-[580.01px]:gap-[7px]">
+    <a class="button inline-flex items-center justify-center rounded-3xl bg-white text-action border border-divider text-[14px]
+      font-bold no-underline cursor-pointer min-h-11 py-2.5 px-4 gap-1.5 max-[580.01px]:flex-[1_1_auto]
+      max-[580.01px]:px-2.5 focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+      [&:hover]:shadow-[0_0_0_2px_#287cd835]" routerLink="/admin/packages">العودة للباقات <svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
     @if (pkg(); as p) {
-      <a class="button edit" [routerLink]="['/admin/packages', p.id, 'edit']">✎ تعديل الباقة</a>
+      <a class="button edit inline-flex items-center justify-center rounded-3xl bg-tint text-action border border-divider text-[14px]
+        font-bold no-underline cursor-pointer min-h-11 py-2.5 px-4 gap-1.5 max-[580.01px]:flex-[1_1_auto]
+        max-[580.01px]:px-2.5 focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+        [&:hover]:shadow-[0_0_0_2px_#287cd835]" [routerLink]="['/admin/packages', p.id, 'edit']"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg> تعديل الباقة</a>
     }
   </div>
 </header>
 
 @if (notice()) {
-  <p class="notice" role="status">{{ notice() }}</p>
+  <p class="notice rounded-xl text-center bg-[#e6f5ee] text-[#087659] border-s-4 border-s-current p-4 my-3" role="status">{{ notice() }}</p>
 }
 @if (message()) {
-  <p class="error" role="alert">
+  <p class="error rounded-xl text-center bg-[#fff0f3] text-[#ac2142] grid justify-items-center border-s-4 border-s-current p-4 my-3
+    gap-3" role="alert">
     {{ message() }}
     @if (error()) {
-      <button type="button" (click)="initialize()">إعادة المحاولة</button>
+      <button class="inline-flex items-center justify-center rounded-3xl bg-white text-action border border-divider text-[14px] font-bold
+        no-underline cursor-pointer min-h-11 py-2.5 px-4 gap-1.5 disabled:opacity-50 disabled:cursor-default
+        focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+        [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" type="button" (click)="initialize()">إعادة المحاولة</button>
     }
   </p>
 }
 
 @if (loading()) {
-  <p class="empty" role="status">جارٍ تحميل محتويات الباقة…</p>
+  <p class="empty bg-white border border-divider rounded-xl shadow-[0_5px_18px_#102d5306] text-center grid justify-items-center
+    py-7 px-3 my-3 gap-3" role="status">جارٍ تحميل محتويات الباقة…</p>
 } @else if (pkg(); as p) {
-  <section class="summary-card">
-    <div>
-      <small>اسم الباقة</small>
-      <strong>{{ p.name_Ar || p.name_En }}</strong>
+  <section class="summary-card grid grid-cols-4 mb-5 p-0 gap-3.5 max-[1150.01px]:grid-cols-2 max-[580.01px]:gap-[9px]" aria-label="ملخص الباقة">
+    <div class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] p-4 max-[580.01px]:p-3 last:bg-navy">
+      <small class="flex text-[#526985] text-[14px] items-center font-bold mb-2.5 gap-2 max-[580.01px]:text-[13px]
+        max-[580.01px]:gap-[5px]"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+               text-action" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg>اسم الباقة</small>
+      <strong class="text-[18px] max-[580.01px]:text-[16px]">{{ p.name_Ar || p.name_En }}</strong>
     </div>
-    <div>
-      <small>الخصم</small>
-      <strong>{{ p.discount }}%</strong>
+    <div class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] p-4 max-[580.01px]:p-3 last:bg-navy">
+      <small class="flex text-[#526985] text-[14px] items-center font-bold mb-2.5 gap-2 max-[580.01px]:text-[13px]
+        max-[580.01px]:gap-[5px]"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+               text-action" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9zM8 8h.1"/></svg>الخصم</small>
+      <strong class="text-[18px] max-[580.01px]:text-[16px]"><bdi>{{ p.discount }}%</bdi></strong>
     </div>
-    <div>
-      <small>قبل الخصم</small>
-      <strong>{{ p.totalBeforeDiscount != null ? (p.totalBeforeDiscount | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+    <div class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] p-4 max-[580.01px]:p-3 last:bg-navy">
+      <small class="flex text-[#526985] text-[14px] items-center font-bold mb-2.5 gap-2 max-[580.01px]:text-[13px]
+        max-[580.01px]:gap-[5px]"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+               text-action" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></svg>قبل الخصم</small>
+      <strong class="text-[18px] max-[580.01px]:text-[16px]">{{ p.totalBeforeDiscount != null ? (p.totalBeforeDiscount | number:'1.0-2') + ' ج.م' : '—' }}</strong>
     </div>
-    <div>
-      <small>السعر النهائي</small>
-      <strong class="final">{{ p.final != null ? (p.final | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+    <div class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] p-4 max-[580.01px]:p-3 last:bg-navy">
+      <small class="flex text-[#526985] text-[14px] items-center font-bold mb-2.5 gap-2 max-[580.01px]:text-[13px]
+        max-[580.01px]:gap-[5px]"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+               text-action" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>السعر النهائي</small>
+      <strong class="final text-[21px] text-white max-[580.01px]:text-[16px]">{{ p.final != null ? (p.final | number:'1.0-2') + ' ج.م' : '—' }}</strong>
     </div>
   </section>
 
-  <section class="add-card">
-    <h2>＋ إضافة منتج إلى الباقة</h2>
-    <form class="add-form" (ngSubmit)="addProduct()">
-      <label>
+  <section class="add-card bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-5.5 py-5 px-5.5
+    max-[580.01px]:p-3">
+    <h2 class="text-[18px] font-extrabold mb-3.5 flex items-center pb-3 border-b border-b-divider gap-[9px]"><svg class="glyph w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+          rounded-xl text-action bg-tint p-[9px]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة منتج إلى الباقة</h2>
+    @let options = filteredProducts();
+    <form class="add-form grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_100px_auto] items-end gap-3.5 max-[1150.01px]:grid-cols-2
+      max-[580.01px]:grid-cols-[minmax(0,1fr)]" (ngSubmit)="addProduct()">
+      <label class="block text-[13px] font-bold min-w-0">
         تصفية المنتجات
-        <input type="search" name="productSearch" [(ngModel)]="productSearch" placeholder="ابحث باسم المنتج..." [disabled]="busy()" />
+        <input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[14px] min-w-0 min-h-11 py-2.5 px-3
+          max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+          placeholder:text-[#526985]" type="search" name="productSearch" [(ngModel)]="productSearch" placeholder="ابحث باسم المنتج..." [disabled]="busy()" />
       </label>
-      <label>
-        المنتج <em>*</em>
-        <select name="selectedProductId" [(ngModel)]="selectedProductId" [disabled]="busy()" required>
+      <label class="block text-[13px] font-bold min-w-0">
+        المنتج <em class="not-italic text-[#ac2142]">*</em>
+        <select class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[14px] min-w-0 min-h-11 py-2.5 px-3
+          max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3" name="selectedProductId" [(ngModel)]="selectedProductId" [disabled]="busy()" required>
           <option [ngValue]="0" disabled>اختر المنتج</option>
-          @for (prod of filteredProducts(); track prod.id) {
+          @for (prod of options; track prod.id) {
             <option [ngValue]="prod.id">
               {{ prod.name_Ar || prod.name_En }}
               @if (prod.price != null) {
@@ -71,69 +98,110 @@
           }
         </select>
       </label>
-      <label>
-        الكمية <em>*</em>
-        <input type="number" min="1" step="1" name="quantity" [(ngModel)]="quantity" [disabled]="busy()" required />
+      <label class="block text-[13px] font-bold min-w-0">
+        الكمية <em class="not-italic text-[#ac2142]">*</em>
+        <input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[14px] min-w-0 min-h-11 py-2.5 px-3
+          max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+          placeholder:text-[#526985]" type="number" min="1" step="1" name="quantity" [(ngModel)]="quantity" [disabled]="busy()" required />
       </label>
-      <button type="submit" class="primary" [disabled]="busy()">
+      <button type="submit" class="primary inline-flex items-center justify-center rounded-3xl bg-action text-white border text-[14px]
+        font-bold no-underline cursor-pointer min-h-11 border-action py-2.5 px-4 gap-1.5 disabled:opacity-50
+        disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+        [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" [disabled]="busy()">
         {{ busy() ? 'جارٍ الإضافة…' : 'إضافة للباقة' }}
       </button>
     </form>
+    @if (!options.length) {
+      <p class="filter-hint bg-canvas text-[#475f79] rounded-xl mb-0 mt-3 p-3" role="status">{{ productSearch.trim() ? 'لا توجد منتجات مطابقة للتصفية. جرّب اسمًا آخر.' : 'لا توجد منتجات متاحة للاختيار.' }}</p>
+    }
   </section>
 
-  @if (rows().length) {
-    <div class="columns">
-      <span>المنتج</span>
-      <span>السعر</span>
-      <span>الكمية</span>
-      <span>الإجمالي</span>
-      <span>الإجراء</span>
-    </div>
-    @for (item of rows(); track item.id) {
-      <article class="detail-row">
-        <div class="identity">
-          <div class="thumb">
-            @if (api.imageUrl(item.imageURL); as src) {
-              <img [src]="src" [alt]="item.productName_Ar || item.productName_En" (error)="$any($event.target).hidden = true" />
-            }
+  <section class="block bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] p-5 max-[580.01px]:p-3" aria-labelledby="contents-title">
+    <h2 class="text-[18px] font-extrabold mb-3.5 flex items-center pb-3 border-b border-b-divider gap-[9px]" id="contents-title"><svg class="glyph w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+                              rounded-xl text-action bg-tint p-[9px]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>محتويات الباقة</h2>
+    @if (rows().length) {
+      <div class="columns grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_150px_110px_100px] items-center text-[14px] font-bold
+        text-[#526985] bg-canvas rounded-xl mb-2.5 py-3.5 px-5 gap-3.5 max-[1150.01px]:hidden">
+        <span class="last:text-center">المنتج</span>
+        <span class="last:text-center">السعر</span>
+        <span class="last:text-center">الكمية</span>
+        <span class="last:text-center">الإجمالي</span>
+        <span class="last:text-center">الإجراء</span>
+      </div>
+      @for (item of rows(); track item.id) {
+        <article class="detail-row bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] grid
+          grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_150px_110px_100px] items-center mb-2.5 border-s-4 border-s-action py-3.5
+          px-5 gap-3.5 max-[1150.01px]:grid-cols-2 max-[580.01px]:text-[14px] max-[580.01px]:p-3 max-[580.01px]:gap-3
+          [&:hover]:bg-canvas last:mb-0">
+          <div class="identity flex items-center min-w-0 gap-3 max-[1150.01px]:col-span-full">
+            <div class="thumb w-12 h-12 rounded-[10px] bg-tint overflow-hidden shrink-0 text-action grid place-items-center relative">
+              <svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg>
+              @if (api.imageUrl(item.imageURL); as src) {
+                <img class="w-full h-full object-contain bg-white absolute inset-0" [src]="src" [alt]="item.productName_Ar || item.productName_En" (error)="$any($event.target).hidden = true" />
+              }
+            </div>
+            <div>
+              <strong>{{ item.productName_Ar || item.productName_En }}</strong>
+              @if (item.productName_En) {
+                <small class="block text-[#526985] text-[13px]" dir="ltr">{{ item.productName_En }}</small>
+              }
+            </div>
           </div>
+
           <div>
-            <strong>{{ item.productName_Ar || item.productName_En }}</strong>
-            @if (item.productName_En) {
-              <small dir="ltr">{{ item.productName_En }}</small>
+            <small class="field hidden text-[#526985] text-[13px] max-[1150.01px]:block max-[1150.01px]:font-semibold">السعر</small>
+            <strong>{{ item.productPackagePrice != null ? (item.productPackagePrice | number:'1.0-2') + ' ج.م' : '—' }}</strong>
+            @if (item.productStandardPrice != null) {
+              <small class="block text-[#526985] text-[13px]">السعر العادي: {{ item.productStandardPrice | number:'1.0-2' }} ج.م</small>
             }
           </div>
-        </div>
 
-        <div>
-          <strong>{{ item.productPackagePrice != null ? (item.productPackagePrice | number:'1.0-2') + ' ج.م' : '—' }}</strong>
-          @if (item.productStandardPrice != null) {
-            <small>السعر العادي: {{ item.productStandardPrice | number:'1.0-2' }} ج.م</small>
-          }
-        </div>
+          <div class="qty-edit flex items-center gap-2 max-[1150.01px]:col-span-full max-[1150.01px]:flex-wrap max-[580.01px]:border-t
+            max-[580.01px]:border-t-divider max-[580.01px]:pt-3">
+            <small class="field hidden text-[#526985] text-[13px] max-[1150.01px]:block max-[1150.01px]:font-semibold max-[1150.01px]:me-auto">الكمية</small>
+            <input class="block w-17 mt-0 border border-divider rounded-[10px] bg-canvas text-[14px] min-w-0 min-h-11 text-center py-2.5 px-3
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+              placeholder:text-[#526985]" type="number" min="1" step="1" [(ngModel)]="item.quantity" [ngModelOptions]="{standalone: true}" [disabled]="busy()" aria-label="الكمية" />
+            <button type="button" class="edit inline-flex items-center justify-center rounded-3xl bg-tint text-action border border-divider text-[14px] font-bold
+              no-underline cursor-pointer min-h-11 py-2.5 px-4 gap-1.5 disabled:opacity-50 disabled:cursor-default
+              focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+              [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" (click)="updateQuantity(item)" [disabled]="busy()">حفظ</button>
+          </div>
 
-        <div class="qty-edit">
-          <input type="number" min="1" step="1" [(ngModel)]="item.quantity" [ngModelOptions]="{standalone: true}" [disabled]="busy()" aria-label="الكمية" />
-          <button type="button" class="edit" (click)="updateQuantity(item)" [disabled]="busy()">حفظ</button>
-        </div>
+          <strong class="subtotal text-action max-[1150.01px]:row-start-2 max-[1150.01px]:[grid-column:2]"><small class="field hidden text-[#526985] text-[13px] max-[1150.01px]:block max-[1150.01px]:font-semibold">الإجمالي</small>{{ item.total != null ? (item.total | number:'1.0-2') + ' ج.م' : '—' }}</strong>
 
-        <strong>{{ item.total != null ? (item.total | number:'1.0-2') + ' ج.م' : '—' }}</strong>
-
-        <div class="actions">
-          <button type="button" class="danger" (click)="askRemove(item)" [disabled]="busy()">حذف</button>
-        </div>
-      </article>
+          <div class="actions flex items-center justify-between flex-wrap gap-3 max-[1150.01px]:col-span-full max-[580.01px]:w-full
+            max-[580.01px]:gap-[7px]">
+            <button type="button" class="danger inline-flex items-center justify-center rounded-3xl bg-[#fff0f3] text-[#a52848] border
+              text-[14px] font-bold no-underline cursor-pointer min-h-11 border-[#f4dce2] w-full py-2.5 px-4 gap-1.5
+              max-[1150.01px]:w-auto max-[1150.01px]:ms-auto max-[580.01px]:flex-[1_1_auto] max-[580.01px]:px-2.5
+              disabled:opacity-50 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action
+              focus-visible:outline-offset-3 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" (click)="askRemove(item)" [disabled]="busy()"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف</button>
+          </div>
+        </article>
+      }
+    } @else {
+      <p class="empty bg-canvas border border-divider rounded-xl shadow-[0_5px_18px_#102d5306] mt-3 mb-0 text-center grid
+        justify-items-center text-[#475f79] py-7 px-3 gap-3" role="status"><svg class="glyph w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+        rounded-xl text-action bg-tint p-[9px]" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg>لا توجد منتجات مضافة لهذه الباقة بعد.</p>
     }
-  } @else {
-    <p class="empty">لا توجد منتجات مضافة لهذه الباقة بعد.</p>
-  }
+  </section>
 }
 
-<dialog #confirm aria-labelledby="detail-delete-title">
-  <h2 id="detail-delete-title">حذف منتج من الباقة</h2>
-  <p>هل تريد إزالة «{{ deleteTarget()?.productName_Ar || deleteTarget()?.productName_En }}» من الباقة؟</p>
-  <div class="actions">
-    <button type="button" (click)="confirm.close()">رجوع</button>
-    <button type="button" class="danger filled" (click)="removeConfirmed()" [disabled]="busy()">تأكيد الحذف</button>
+<dialog class="border border-divider rounded-[20px] w-[min(420px,90vw)] text-center shadow-[0_18px_80px_#0b15244d] p-6 m-auto
+  max-[580.01px]:p-4 backdrop:bg-[#0b152480] backdrop:[backdrop-filter:blur(3px)]" #confirm aria-labelledby="detail-delete-title">
+  <h2 class="text-[18px] font-extrabold mb-3.5 flex items-center justify-center gap-[9px]" id="detail-delete-title"><svg class="glyph w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+    rounded-xl text-[#a52848] bg-[#fff0f3] p-[9px]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف منتج من الباقة</h2>
+  <p class="my-3">هل تريد إزالة «{{ deleteTarget()?.productName_Ar || deleteTarget()?.productName_En }}» من الباقة؟</p>
+  <div class="actions flex items-center justify-center flex-wrap mt-4.5 gap-3 max-[580.01px]:w-full max-[580.01px]:gap-[7px]">
+    <button class="inline-flex items-center justify-center rounded-3xl bg-white text-action border border-divider text-[14px] font-bold
+      no-underline cursor-pointer min-h-11 py-2.5 px-4 gap-1.5 max-[580.01px]:flex-[1_1_auto] max-[580.01px]:px-2.5
+      disabled:opacity-50 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action
+      focus-visible:outline-offset-3 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" type="button" (click)="confirm.close()">رجوع</button>
+    <button type="button" class="danger filled inline-flex items-center justify-center rounded-3xl bg-[#a52848] text-white border
+      text-[14px] font-bold no-underline cursor-pointer min-h-11 border-[#f4dce2] py-2.5 px-4 gap-1.5
+      max-[580.01px]:flex-[1_1_auto] max-[580.01px]:px-2.5 disabled:opacity-50 disabled:cursor-default
+      focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+      [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" (click)="removeConfirmed()" [disabled]="busy()">تأكيد الحذف</button>
   </div>
 </dialog>

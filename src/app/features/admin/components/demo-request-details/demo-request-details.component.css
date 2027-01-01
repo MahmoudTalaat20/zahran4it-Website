@@ -1,6 +1,25 @@
-footer {
-  justify-content: flex-start;
+:host {
+  direction: rtl;
 }
-p[role='status'] {
-  color: #08765b;
+dd:has(.badge) {
+  background: transparent;
+  padding: 4px 0;
+}
+.badge[data-state='2'] {
+  background: #e6f7f1;
+  color: #08684e;
+}
+.badge::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (max-width: 580px) {
+  footer > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }

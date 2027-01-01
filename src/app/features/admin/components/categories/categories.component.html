@@ -1,93 +1,161 @@
-<header class="heading">
-  <div class="page-title">
-    <span class="page-icon" aria-hidden="true">▦</span>
-    <div><small>إدارة المتجر / الأقسام</small><h1>{{ mode === 'new' ? 'إضافة قسم جديد' : mode === 'edit' ? 'تعديل القسم' : 'الأقسام' }}</h1>
-      <p>{{ mode ? 'البيانات الأساسية وصورة القسم وظهوره في الموقع.' : 'إدارة أقسام المتجر والمنتجات التابعة لكل قسم.' }}</p></div>
+<header class="heading flex items-center justify-between flex-wrap mb-6 gap-3 max-[900.01px]:gap-[15px]">
+  <div class="page-title flex items-center gap-3.5">
+    <span class="page-icon grid place-items-center bg-tint text-action rounded-xl w-12 h-12 text-[24px] flex-none max-[720.01px]:w-9.5
+      max-[720.01px]:h-9.5" aria-hidden="true"><svg class="glyph w-[25px] h-[25px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span>
+    <div><small class="text-[#526985] text-[14px] block">إدارة المتجر / الأقسام</small><h1 class="text-[clamp(25px,2vw,34px)] font-extrabold">{{ mode === 'new' ? 'إضافة قسم جديد' : mode === 'edit' ? 'تعديل القسم' : 'الأقسام' }}</h1>
+      <p class="text-[#526985] text-[14px] mt-1">{{ mode ? 'البيانات الأساسية وصورة القسم وظهوره في الموقع.' : 'إدارة أقسام المتجر والمنتجات التابعة لكل قسم.' }}</p></div>
   </div>
   @if (!mode) {
-    <div class="actions">
-      <button (click)="refresh()" [disabled]="loading() || busy()">↻ تحديث</button>
-      @if (!uncertain()) { <a class="button primary" routerLink="/admin/categories/new">＋ إضافة قسم</a> }
+    <div class="actions flex items-center justify-start flex-wrap gap-3 max-[580.01px]:w-full max-[580.01px]:gap-1.5">
+      <button class="rounded-3xl bg-white text-action border border-divider text-[15px] font-bold cursor-pointer inline-flex items-center
+        justify-center min-h-11 py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
+        disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
+        focus-visible:outline-action focus-visible:outline-offset-2" (click)="refresh()" [disabled]="loading() || busy()"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث</button>
+      @if (!uncertain()) { <a class="button primary bg-action text-white border-action inline-flex items-center justify-center rounded-3xl border
+                             text-[15px] font-bold no-underline min-h-11 py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto]
+                             focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" routerLink="/admin/categories/new"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة قسم</a> }
     </div>
-  } @else { <button (click)="close()" [disabled]="busy()">العودة للأقسام ←</button> }
+  } @else { <button class="rounded-3xl bg-white text-action border border-divider text-[15px] font-bold cursor-pointer inline-flex items-center
+              justify-center min-h-11 py-2.5 px-4 gap-[7px] disabled:opacity-50 disabled:cursor-default
+              [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
+              focus-visible:outline-offset-2" (click)="close()" [disabled]="busy()">العودة للأقسام <svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button> }
 </header>
-@if (notice()) { <p role="status" class="notice">{{ notice() }}</p> }
-@if (error()) { <p role="alert" class="error">{{ error() }}</p> }
-@if (uncertain() && mode) { <button (click)="refresh()">العودة للقائمة للتحقق من البيانات</button> }
+@if (notice()) { <p role="status" class="notice rounded-xl text-center bg-[#e6f5ee] text-[#087659] border-s-4 p-4 my-3">{{ notice() }}</p> }
+@if (error()) { <p role="alert" class="error rounded-xl text-center bg-[#fff0f3] text-[#a52848] border-s-4 p-4 my-3">{{ error() }}</p> }
+@if (uncertain() && mode) { <button class="rounded-3xl bg-white text-action border border-divider text-[15px] font-bold cursor-pointer inline-flex items-center
+                              justify-center min-h-11 py-2.5 px-4 gap-[7px] disabled:opacity-50 disabled:cursor-default
+                              [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
+                              focus-visible:outline-offset-2" (click)="refresh()">العودة للقائمة للتحقق من البيانات</button> }
 
 @if (editing()) {
-  <section class="editor">
+  <section class="editor bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] max-w-[960px] p-6 mx-auto
+    max-[900.01px]:p-4">
     <form (ngSubmit)="save()" #categoryForm="ngForm">
-      <h2 class="section-title"><span>▤</span> البيانات الأساسية</h2>
-      <div class="fields">
-        <label>اسم القسم بالعربية <span>*</span>
-          <input name="nameAr" [(ngModel)]="nameAr" required [disabled]="busy() || uncertain()" placeholder="مثال: أجهزة الكمبيوتر" />
+      <h2 class="section-title text-[21px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-2.5"><span class="grid place-items-center bg-tint text-action rounded-xl w-8.5 h-8.5 text-[18px]"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></svg></span> البيانات الأساسية</h2>
+      <div class="fields grid grid-cols-2 mb-5 gap-4.5 max-[900.01px]:grid-cols-[1fr]">
+        <label class="block text-[14px] font-bold mb-3 min-w-0">اسم القسم بالعربية <span class="text-[#a52848]">*</span>
+          <input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] min-w-0 py-[11px] px-3.5
+            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="nameAr" [(ngModel)]="nameAr" required [disabled]="busy() || uncertain()" placeholder="مثال: أجهزة الكمبيوتر" />
         </label>
-        <label>اسم القسم بالإنجليزية <span>*</span>
-          <input name="nameEn" [(ngModel)]="nameEn" required dir="ltr" [disabled]="busy() || uncertain()" placeholder="Computers" />
+        <label class="block text-[14px] font-bold mb-3 min-w-0">اسم القسم بالإنجليزية <span class="text-[#a52848]">*</span>
+          <input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] min-w-0 py-[11px] px-3.5
+            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="nameEn" [(ngModel)]="nameEn" required dir="ltr" [disabled]="busy() || uncertain()" placeholder="Computers" />
         </label>
       </div>
-      <label class="check"><input type="checkbox" name="top" [(ngModel)]="top" [disabled]="busy() || uncertain()" />
-        <span><strong>عرض ضمن الأقسام المميزة</strong><small>Top 5 — إظهار القسم ضمن الأقسام المميزة في الموقع.</small></span>
+      <label class="check flex text-[14px] font-bold mb-3 items-center bg-tint rounded-xl min-w-0 p-4 gap-3"><input class="focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 accent-action w-5 h-5 min-w-0
+                             flex-none max-[580.01px]:text-[16px]" type="checkbox" name="top" [(ngModel)]="top" [disabled]="busy() || uncertain()" />
+        <span><strong>عرض ضمن الأقسام المميزة</strong><small class="text-[#526985] text-[14px] block mt-1">Top 5 — إظهار القسم ضمن الأقسام المميزة في الموقع.</small></span>
       </label>
       @if (!selected()) {
         <ng-container [ngTemplateOutlet]="photoFields" />
       }
-      <div class="actions">
-        <button class="primary" type="submit" [disabled]="categoryForm.invalid || !nameAr.trim() || !nameEn.trim() || busy() || uncertain() || reading()">{{ busy() ? 'جارٍ الحفظ…' : 'حفظ القسم' }}</button>
-        <button type="button" (click)="close()" [disabled]="busy()">إلغاء</button>
+      <div class="actions flex items-center justify-end flex-wrap border-t border-t-divider pt-5 gap-3 max-[580.01px]:gap-1.5">
+        <button class="primary rounded-3xl bg-action text-white border text-[15px] font-bold cursor-pointer inline-flex
+          items-center justify-center min-h-11 border-action py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto]
+          disabled:opacity-50 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]
+          focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="submit" [disabled]="categoryForm.invalid || !nameAr.trim() || !nameEn.trim() || busy() || uncertain() || reading()">{{ busy() ? 'جارٍ الحفظ…' : 'حفظ القسم' }}</button>
+        <button class="rounded-3xl bg-white text-action border border-divider text-[15px] font-bold cursor-pointer inline-flex items-center
+          justify-center min-h-11 py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
+          disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
+          focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="close()" [disabled]="busy()">إلغاء</button>
       </div>
     </form>
     @if (selected(); as row) {
-      <section class="photo-panel">
-        <h2>صورة القسم</h2>
-        <p class="hint">يمكن تحديث الصورة بشكل مستقل عن بيانات القسم.</p>
+      <section class="photo-panel border-t border-t-divider mt-6 pt-6">
+        <h2 class="section-title text-[21px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-2.5"><span class="grid place-items-center bg-tint text-action rounded-xl w-8.5 h-8.5 text-[18px]"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg></span>صورة القسم</h2>
+        <p class="hint text-[#526985] text-[14px]">يمكن تحديث الصورة بشكل مستقل عن بيانات القسم.</p>
         <ng-container [ngTemplateOutlet]="photoFields" />
-        <div class="actions">
-          <button class="primary" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain()">حفظ الصورة</button>
-          @if (row.photoURL) { <button class="danger" (click)="askDelete(row,'photo')" [disabled]="busy() || uncertain()">حذف الصورة</button> }
+        <div class="actions flex items-center justify-start flex-wrap gap-3 max-[580.01px]:gap-1.5">
+          <button class="primary rounded-3xl bg-action text-white border text-[15px] font-bold cursor-pointer inline-flex
+            items-center justify-center min-h-11 border-action py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto]
+            disabled:opacity-50 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]
+            focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain()">حفظ الصورة</button>
+          @if (row.photoURL) { <button class="danger rounded-3xl bg-[#fff0f3] text-[#a52848] border text-[15px] font-bold cursor-pointer inline-flex
+            items-center justify-center min-h-11 border-[#f4dce2] py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto]
+            disabled:opacity-50 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]
+            focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" (click)="askDelete(row,'photo')" [disabled]="busy() || uncertain()">حذف الصورة</button> }
         </div>
       </section>
     }
   </section>
 } @else if (mode) {
-  @if (busy()) { <p class="empty" role="status">جارٍ تحميل بيانات القسم…</p> }
-  @else { <div class="empty"><button (click)="refresh()">إعادة المحاولة</button></div> }
+  @if (busy()) { <p class="empty bg-canvas border border-divider rounded-xl shadow-[0_5px_18px_#102d5306] text-center grid justify-items-center
+                   text-[#475f79] py-7 px-3 my-3 gap-2.5" role="status">جارٍ تحميل بيانات القسم…</p> }
+  @else { <div class="empty bg-white border border-divider rounded-xl shadow-[0_5px_18px_#102d5306] text-center p-4 my-3"><button class="rounded-3xl bg-white text-action border border-divider text-[15px] font-bold cursor-pointer inline-flex items-center
+                               justify-center min-h-11 py-2.5 px-4 gap-[7px] disabled:opacity-50 disabled:cursor-default
+                               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
+                               focus-visible:outline-offset-2" (click)="refresh()">إعادة المحاولة</button></div> }
 } @else {
-  <form class="search" (ngSubmit)="load(1, search)">
-    <input name="search" type="search" [(ngModel)]="search" placeholder="ابحث باسم القسم..." aria-label="البحث في الأقسام" />
-    <button class="primary" type="submit" [disabled]="loading() || busy()">بحث</button>
+  <form class="search flex items-center justify-between flex-nowrap bg-white border border-divider rounded-[30px]
+    shadow-[0_5px_18px_#102d5306] ps-4 pe-1.5 mb-4.5 text-action py-1.5 gap-2" (ngSubmit)="load(1, search)">
+    <svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg>
+    <input class="flex-1 min-w-0 block w-full border-0 rounded-[10px] bg-transparent text-[15px] text-navy p-1.5 m-0
+      max-[500.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2
+      placeholder:text-[#526985]" name="search" type="search" [(ngModel)]="search" placeholder="ابحث باسم القسم..." aria-label="البحث في الأقسام" />
+    <button class="primary rounded-3xl bg-action text-white border text-[15px] font-bold cursor-pointer inline-flex
+      items-center justify-center min-h-11 border-action py-[7px] px-5.5 gap-[7px] disabled:opacity-50
+      disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
+      focus-visible:outline-action focus-visible:outline-offset-2" type="submit" [disabled]="loading() || busy()">بحث</button>
   </form>
-  <div class="list-heading"><h2>قائمة الأقسام</h2><small>{{ total() ?? rows().length }} قسم</small></div>
-  @if (loading()) { <p class="empty" role="status">جارٍ تحميل الأقسام…</p> }
+  <section class="catalog border border-divider rounded-[22px] bg-white shadow-[0_6px_24px_#102d5308] p-[clamp(12px,1.6vw,22px)]" aria-labelledby="categories-title">
+  <div class="list-heading flex items-center justify-between flex-wrap mb-3.5 border-b border-b-divider pb-3.5 gap-3"><h2 class="text-[20px] font-extrabold inline-flex items-center justify-center gap-[7px]" id="categories-title"><svg class="glyph w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+    text-action bg-tint text-[14px] rounded-xl font-bold p-2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>قائمة الأقسام</h2><small class="text-action text-[14px] block bg-tint rounded-3xl font-bold py-1.5 px-3">{{ total() ?? rows().length }} قسم</small></div>
+  @if (loading()) { <p class="empty bg-canvas border border-divider rounded-xl shadow-[0_5px_18px_#102d5306] text-center grid justify-items-center
+                      text-[#475f79] py-7 px-3 my-3 gap-2.5" role="status">جارٍ تحميل الأقسام…</p> }
   @else if (rows().length) {
     <div class="category-list">
     @for (row of rows(); track row.id) {
-      <article class="category-card">
-        <div class="identity">
-          <div class="thumb">
-            @if (api.imageUrl(row.photoURL); as img) { <img [src]="img" alt="" loading="lazy" (error)="$any($event.target).hidden = true" /> }
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <article class="category-card bg-white border border-divider rounded-[14px] shadow-[0_5px_18px_#102d5306] grid
+        grid-cols-[minmax(0,1fr)_auto_auto] items-center wrap-anywhere mb-3 border-s border-s-divider min-h-23.5 py-4 px-5
+        gap-6 max-[800.01px]:grid-cols-[minmax(0,1fr)_auto] max-[800.01px]:p-3.5 max-[800.01px]:gap-2.5
+        max-[500.01px]:grid-cols-[minmax(0,1fr)] [&:hover]:border-[#b1d2f6] [&:hover]:bg-canvas">
+        <div class="identity flex items-center min-w-0 gap-3 max-[800.01px]:col-span-full">
+          <div class="thumb relative grid place-items-center rounded-xl w-14.5 h-14.5 bg-tint shrink-0 overflow-hidden max-[500.01px]:w-12
+            max-[500.01px]:h-12">
+            @if (api.imageUrl(row.photoURL); as img) { <img class="absolute inset-0 w-full h-full object-cover z-1" [src]="img" alt="" loading="lazy" (error)="$any($event.target).hidden = true" /> }
+            <svg class="w-6 stroke-action fill-none stroke-[1.5]" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           </div>
-          <div class="category-name"><strong>{{ row.name_Ar || '—' }}</strong> <bdi class="english">{{ row.name_EN || '—' }}</bdi>
-            <a class="view-products" [routerLink]="['/admin/categories', row.id, 'products']">عرض المنتجات ←</a>
+          <div class="category-name min-w-0"><strong class="text-[17px]">{{ row.name_Ar || '—' }}</strong> <bdi class="english text-[13px] text-[#526985] ms-2.5 max-[720.01px]:ms-0 max-[720.01px]:block">{{ row.name_EN || '—' }}</bdi>
+            <a class="view-products focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 flex
+              w-[fit-content] text-action font-bold text-[14px] mt-[5px] no-underline items-center max-w-full gap-1.5
+              [&:hover]:underline" [routerLink]="['/admin/categories', row.id, 'products']">عرض المنتجات <svg class="glyph w-4 h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
           </div>
         </div>
-        <span class="badge" [class.featured]="row.isInTop5">{{ row.isInTop5 ? 'مميز في الرئيسية' : 'غير مميز' }}</span>
-        <div class="actions item-actions">
-          @if (!uncertain()) { <a class="button edit" [routerLink]="['/admin/categories', row.id, 'edit']" [attr.aria-label]="'تعديل ' + row.name_Ar">✎ تعديل</a> }
-          <button class="danger" (click)="askDelete(row,'category')" [disabled]="busy() || uncertain()" [attr.aria-label]="'حذف ' + row.name_Ar">حذف</button>
+        <span class="badge justify-self-start text-[14px] font-bold rounded-3xl bg-[#eff2f6] text-[#526985] py-1.5 px-[13px]" [class.featured]="row.isInTop5">{{ row.isInTop5 ? 'مميز في الرئيسية' : 'غير مميز' }}</span>
+        <div class="actions item-actions flex items-center justify-end flex-wrap gap-3 max-[720.01px]:gap-1.5 max-[500.01px]:border-t
+          max-[500.01px]:border-t-divider max-[500.01px]:pt-2.5">
+          @if (!uncertain()) { <a class="button edit bg-tint inline-flex items-center justify-center rounded-3xl text-action border border-divider text-[15px]
+            font-bold no-underline min-h-11 py-2.5 px-4 gap-[7px] max-[720.01px]:py-2 max-[720.01px]:px-2.5
+            max-[580.01px]:flex-[1_1_auto] focus-visible:outline-2 focus-visible:outline-action
+            focus-visible:outline-offset-2" [routerLink]="['/admin/categories', row.id, 'edit']" [attr.aria-label]="'تعديل ' + row.name_Ar"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg> تعديل</a> }
+          <button class="danger rounded-3xl bg-[#fff0f3] text-[#a52848] border text-[15px] font-bold cursor-pointer inline-flex
+            items-center justify-center min-h-11 border-[#f4dce2] py-2.5 px-4 gap-[7px] max-[720.01px]:py-2 max-[720.01px]:px-2.5
+            max-[580.01px]:flex-[1_1_auto] disabled:opacity-50 disabled:cursor-default
+            [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
+            focus-visible:outline-offset-2" (click)="askDelete(row,'category')" [disabled]="busy() || uncertain()" [attr.aria-label]="'حذف ' + row.name_Ar"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف</button>
         </div>
       </article>
     }
     </div>
-    <footer><button (click)="load(page()-1)" [disabled]="page() <= 1 || loading() || busy()">السابق</button><span>صفحة {{ page() }}</span><button (click)="load(page()+1)" [disabled]="!more() || loading() || busy()">التالي</button></footer>
-    @if (!uncertain()) { <div class="bottom-add"><a class="button primary" routerLink="/admin/categories/new">＋ إضافة قسم</a></div> }
-  } @else { <p class="empty">{{ error() ? 'لم يتم تحميل الأقسام.' : 'لا توجد أقسام لعرضها.' }}</p> }
+    <footer class="flex items-center justify-center flex-wrap mt-5 border-t border-t-divider pt-4 text-[14px] font-bold gap-3
+      max-[580.01px]:gap-1.5"><button class="rounded-3xl bg-canvas text-action border border-divider text-[15px] font-bold cursor-pointer inline-flex items-center
+              justify-center min-h-11 py-2.5 px-4 gap-[7px] max-[580.01px]:px-[9px] disabled:opacity-50 disabled:cursor-default
+              [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
+              focus-visible:outline-offset-2" (click)="load(page()-1)" [disabled]="page() <= 1 || loading() || busy()">السابق</button><span aria-current="page">صفحة {{ page() }}</span><button class="rounded-3xl bg-canvas text-action border border-divider text-[15px] font-bold cursor-pointer inline-flex items-center
+      justify-center min-h-11 py-2.5 px-4 gap-[7px] max-[580.01px]:px-[9px] disabled:opacity-50 disabled:cursor-default
+      [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
+      focus-visible:outline-offset-2" (click)="load(page()+1)" [disabled]="!more() || loading() || busy()">التالي</button></footer>
+    @if (!uncertain()) { <div class="bottom-add flex justify-end mt-4"><a class="button primary bg-action text-white border-action inline-flex items-center justify-center rounded-3xl border
+      text-[15px] font-bold no-underline min-h-11 py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto]
+      focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" routerLink="/admin/categories/new"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة قسم</a></div> }
+  } @else { <p class="empty bg-canvas border border-divider rounded-xl shadow-[0_5px_18px_#102d5306] text-center grid justify-items-center
+              text-[#475f79] py-7 px-3 my-3 gap-2.5" role="status"><svg class="glyph w-10.5 h-10.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
+    bg-white rounded-[14px] text-action p-2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>{{ error() ? 'لم يتم تحميل الأقسام.' : appliedSearch ? 'لا توجد أقسام مطابقة للبحث.' : 'لا توجد أقسام لعرضها.' }}</p> }
+  </section>
 }
 
 <ng-template #photoFields>
-  <div class="photo-fields">
+  <div class="photo-fields grid grid-cols-2 mb-5 py-4 px-0 gap-4.5 max-[900.01px]:grid-cols-[1fr]">
     <div>
       <app-image-upload-dropzone
         label="إضافة صورة للقسم"
@@ -96,18 +164,27 @@
         ariaLabel="اختيار صورة القسم"
         (fileSelected)="handlePhotoFile($event)"
       />
-      <small>JPG، PNG، WebP — حتى 5 ميجابايت.</small>
+      <small class="text-[#526985] text-[14px] block">JPG، PNG، WebP — حتى 5 ميجابايت.</small>
     </div>
     <div>
-      <label>عنوان الصورة <input [(ngModel)]="photoTitle" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>
-      <label>وصف الصورة <input [(ngModel)]="photoDescription" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>
+      <label class="block text-[14px] font-bold mb-3">عنوان الصورة <input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
+                            focus-visible:outline-action focus-visible:outline-offset-2" [(ngModel)]="photoTitle" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>
+      <label class="block text-[14px] font-bold mb-3">وصف الصورة <input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
+                          focus-visible:outline-action focus-visible:outline-offset-2" [(ngModel)]="photoDescription" [ngModelOptions]="{standalone: true}" [disabled]="busy() || uncertain()" /></label>
     </div>
   </div>
 </ng-template>
 
-<dialog #confirm>
-  <h2>{{ action() === 'photo' ? 'حذف صورة القسم' : 'حذف القسم' }}</h2>
-  <p>هل تريد {{ action() === 'photo' ? 'حذف صورة' : 'حذف' }} «{{ deleteTarget()?.name_Ar }}»؟</p>
-  <p class="hint">{{ action() === 'category' ? 'قد يمنع الخادم الحذف إذا كان القسم مرتبطًا بمنتجات.' : 'ستتم إزالة الصورة الحالية.' }}</p>
-  <div class="actions"><button (click)="confirm.close()">رجوع</button><button class="danger filled" (click)="deleteConfirmed()" [disabled]="busy()">تأكيد الحذف</button></div>
+<dialog class="border border-divider rounded-[20px] w-[min(440px,90vw)] text-center shadow-[0_18px_80px_#0b15244d] p-6 m-auto
+  max-[580.01px]:p-4.5 backdrop:bg-[#0b152480] backdrop:[backdrop-filter:blur(3px)]" #confirm aria-labelledby="category-confirm-title">
+  <h2 class="text-[21px] font-extrabold" id="category-confirm-title">{{ action() === 'photo' ? 'حذف صورة القسم' : 'حذف القسم' }}</h2>
+  <p class="my-3">هل تريد {{ action() === 'photo' ? 'حذف صورة' : 'حذف' }} «{{ deleteTarget()?.name_Ar }}»؟</p>
+  <p class="hint text-[#526985] text-[14px] my-3">{{ action() === 'category' ? 'قد يمنع الخادم الحذف إذا كان القسم مرتبطًا بمنتجات.' : 'ستتم إزالة الصورة الحالية.' }}</p>
+  <div class="actions flex items-center justify-center flex-wrap mt-5 gap-3 max-[580.01px]:gap-1.5"><button class="rounded-3xl bg-white text-action border border-divider text-[15px] font-bold cursor-pointer inline-flex items-center
+                         justify-center min-h-11 py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
+                         disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
+                         focus-visible:outline-action focus-visible:outline-offset-2" (click)="confirm.close()">رجوع</button><button class="danger filled rounded-3xl bg-[#a52848] text-white border text-[15px] font-bold cursor-pointer
+    inline-flex items-center justify-center min-h-11 border-[#f4dce2] py-2.5 px-4 gap-[7px] max-[580.01px]:flex-[1_1_auto]
+    disabled:opacity-50 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]
+    focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" (click)="deleteConfirmed()" [disabled]="busy()">تأكيد الحذف</button></div>
 </dialog>

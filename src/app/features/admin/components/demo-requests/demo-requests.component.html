@@ -1,72 +1,144 @@
 <router-outlet (activate)="showingDetails.set(true)" (deactivate)="showingDetails.set(false)" />
-<div [hidden]="showingDetails()">
-  <header>
+<div dir="rtl" [hidden]="showingDetails()">
+  <header class="flex items-center flex-wrap justify-between mb-5 gap-3">
     <div>
-      <small>إدارة المتجر</small>
-      <h1>طلبات النسخ التجريبية</h1>
+      <small class="text-[14px] text-[#526985] block">إدارة المتجر</small>
+      <h1 class="font-extrabold text-[clamp(25px,2vw,34px)]">طلبات النسخ التجريبية</h1>
     </div>
-    <button [disabled]="loading()" (click)="load(page())">↻ تحديث البيانات</button>
+    <button class="flex items-center justify-center min-h-11 bg-white text-action border border-divider text-[15px] font-bold rounded-xl
+      cursor-pointer text-center py-2.5 px-4 gap-2 max-[1240.01px]:py-[9px] max-[1240.01px]:px-3 max-[580.01px]:w-full
+      focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3 disabled:opacity-50
+      disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" [disabled]="loading()" (click)="load(page())">
+      <svg class="w-5 h-5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>
+      تحديث البيانات
+    </button>
   </header>
   @if (notice()) {
-    <p role="status">{{ notice() }}</p>
+    <p class="notice grid justify-items-center text-center bg-[#e6f7f1] rounded-2xl text-[#09664e] mb-4 p-3 gap-2.5" role="status">{{ notice() }}</p>
   }
-  <form (submit)="$event.preventDefault(); filter.set(0); load(1, term.value)">
-    <input
+  <form class="focus-within:outline-2 focus-within:outline-action focus-within:outline-offset-3 flex items-center flex-nowrap
+    justify-between mb-5 bg-white border border-divider rounded-[30px] shadow-[0_5px_18px_#102d5306] ps-4 pe-1.5
+    text-action py-1.5 gap-3 max-[580.01px]:gap-1.5" (submit)="$event.preventDefault(); filter.set(0); load(1, term.value)">
+    <svg class="w-5 h-5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input class="flex-1 min-w-0 text-navy p-1.5 placeholder:text-[#526985]"
       #term
       type="search"
       aria-label="بحث في الطلبات"
       placeholder="ابحث في طلبات النسخ التجريبية"
       [disabled]="loading()"
     />
-    <button class="primary" [disabled]="loading()">بحث</button>
+    <button type="submit" class="primary flex items-center justify-center min-h-11 bg-white text-action border border-divider text-[15px] font-bold
+      rounded-3xl cursor-pointer text-center py-[7px] px-5.5 gap-2 max-[580.01px]:px-3.5 focus-visible:outline-2
+      focus-visible:outline-action focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-default
+      [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" [disabled]="loading()">بحث</button>
   </form>
-  <div class="tabs">
-    <small>حالة الطلب في الصفحة الحالية</small>
+  <div class="tabs flex items-center flex-wrap bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4.5 p-3
+    gap-2 max-[580.01px]:gap-1.5" role="group" aria-labelledby="demo-filter">
+    <small class="text-[14px] text-[#526985] flex items-center font-bold me-2 gap-2 max-[1240.01px]:w-full" id="demo-filter">
+      <svg class="w-5 h-5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 18h9m4 0h5"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg>
+      حالة الطلب في الصفحة الحالية
+    </small>
     @for (label of filters; track label) {
-      <button
+      <button class="flex items-center justify-center min-h-11 bg-white text-action border border-divider text-[15px] font-bold
+        rounded-[30px] cursor-pointer text-center py-1.5 px-4 gap-2 max-[1240.01px]:px-3 max-[580.01px]:text-[14px]
+        max-[580.01px]:flex-[1_0_auto] max-[580.01px]:px-[9px] focus-visible:outline-2 focus-visible:outline-action
+        focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-default
+        [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]"
         [class.primary]="filter() === $index"
         [attr.aria-pressed]="filter() === $index"
         (click)="filter.set($index)"
       >
+        @if (filter() === $index) {
+          <svg class="w-5 h-5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        }
         {{ label }}
       </button>
     }
   </div>
+  <section class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] p-5 max-[580.01px]:p-3" aria-label="طلبات النسخ التجريبية">
   @if (loading()) {
-    <p role="status">جارٍ تحميل الطلبات…</p>
+    <div role="status" class="loading text-[#475f79]">
+      جارٍ تحميل الطلبات…
+      @for (n of [1,2,3]; track n) {
+        <div class="skeleton grid grid-cols-[2fr_3fr_1fr] mt-3 border border-divider rounded-2xl py-6 px-4 gap-[12%]" aria-hidden="true"><i class="h-4 rounded-xl bg-[#e6eef8]"></i><i class="h-4 rounded-xl bg-[#e6eef8]"></i><i class="h-4 rounded-xl bg-[#e6eef8]"></i></div>
+      }
+    </div>
   } @else if (error()) {
-    <p role="alert">{{ error() }} <button (click)="load(page())">إعادة المحاولة</button></p>
+    <p class="grid justify-items-center text-center bg-[#fff0f3] rounded-2xl text-[#ac2142] py-6 px-3 gap-2.5" role="alert">
+      <svg class="w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] bg-white
+        text-inherit rounded-xl font-bold p-2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v.1"/></svg>
+      {{ error() }} <button class="flex items-center justify-center min-h-11 bg-white text-action border border-divider text-[15px] font-bold rounded-xl
+                      cursor-pointer text-center py-2.5 px-4 gap-2 max-[1240.01px]:py-[9px] max-[1240.01px]:px-3 focus-visible:outline-2
+                      focus-visible:outline-action focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-default
+                      [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" (click)="load(page())">إعادة المحاولة</button>
+    </p>
   } @else {
-    <header>
-      <h2>قائمة الطلبات</h2>
+    <header class="flex items-center flex-wrap justify-between mb-5 border-b border-b-divider pb-3.5 gap-3">
+      <h2 class="flex items-center font-extrabold text-[21px] gap-2">
+        <svg class="w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] bg-tint
+          text-action rounded-xl font-bold p-2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-2-14 5 3.5-5 3.5z"/></svg>
+        قائمة الطلبات
+      </h2>
       @if (total() !== null) {
-        <small>إجمالي نتائج البحث {{ total() }}</small>
+        <small class="count text-[14px] text-action block bg-tint rounded-3xl font-bold py-1.5 px-3" role="status">إجمالي نتائج البحث {{ total() }}</small>
       }
     </header>
-    <div class="columns">
-      <span>رقم الطلب</span><span>العميل</span><span>الشركة</span><span>النشاط</span><span>البرنامج</span><span>الحالة</span
-      ><span>الإجراء</span>
+    @if (visible().length) {
+    <div class="columns text-[14px] text-[#526985] grid grid-cols-[.8fr_1.4fr_1fr_1fr_1.3fr_106px_116px] items-center wrap-anywhere
+      font-bold bg-canvas mb-2.5 rounded-xl border-s-4 border-s-transparent p-3.5 gap-3 max-[1240.01px]:hidden">
+      <span class="last:text-center">رقم الطلب</span><span class="last:text-center">العميل</span><span class="last:text-center">الشركة</span><span class="last:text-center">النشاط</span><span class="last:text-center">البرنامج</span><span class="last:text-center">الحالة</span
+      ><span class="last:text-center">الإجراء</span>
     </div>
+    }
     @for (row of visible(); track row.id) {
-      <article [attr.data-state]="state(row)">
-        <bdi>#{{ row.id }}</bdi>
+      <article class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] grid
+        grid-cols-[.8fr_1.4fr_1fr_1fr_1.3fr_106px_116px] items-center wrap-anywhere text-[15px] min-h-20 mb-3 border-s-4
+        border-s-[var(--tone)] p-3.5 gap-3 max-[1240.01px]:grid-cols-2 max-[1240.01px]:items-start max-[1240.01px]:p-4
+        max-[580.01px]:p-3 [&:hover]:bg-canvas" [attr.data-state]="state(row)">
+        <bdi class="font-extrabold text-action"><span class="sr-only">رقم الطلب </span>#{{ row.id }}</bdi>
         <div>
-          <strong>{{ row.name || 'غير متاح' }}</strong><small
+          <small class="field text-[14px] text-[#526985] hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">العميل</small>
+          <strong>{{ row.name || 'غير متاح' }}</strong><small class="text-[14px] text-[#526985] block"
             ><bdi>{{ row.phone }}</bdi></small
           >
         </div>
-        <span>{{ row.companyName || '—' }}</span><span>{{ row.activityType || '—' }}</span>
-        <span class="program"><bdi>{{ row.programName || "غير محدد" }}</bdi></span>
-        <b>{{ filters[state(row)] }}</b>
-        <button [routerLink]="[row.id]">التفاصيل ←</button>
+        <span><small class="field text-[14px] text-[#526985] hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">الشركة</small>{{ row.companyName || '—' }}</span>
+        <span><small class="field text-[14px] text-[#526985] hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">النشاط</small>{{ row.activityType || '—' }}</span>
+        <span class="program"><small class="field text-[14px] text-[#526985] hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">البرنامج</small><bdi>{{ row.programName || "غير محدد" }}</bdi></span>
+        <b class="text-[var(--tone)] bg-[color-mix(in_srgb,var(--tone)_9%,white)] rounded-3xl justify-self-start text-[14px] py-1.5
+          px-3 max-[1240.01px]:justify-self-end max-[1240.01px]:[grid-area:1_/_2] max-[580.01px]:px-2">{{ filters[state(row)] }}</b>
+        <button class="flex items-center justify-center min-h-11 bg-tint text-action border text-[15px] font-bold rounded-3xl
+          cursor-pointer text-center border-transparent p-2 gap-2 max-[1240.01px]:col-span-full focus-visible:outline-2
+          focus-visible:outline-action focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-default
+          [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" [routerLink]="[row.id]">
+          التفاصيل <span class="sr-only">للطلب {{ row.id }}</span>
+          <svg class="w-5 h-5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
       </article>
     } @empty {
-      <p>لا توجد طلبات مطابقة في هذه الصفحة.</p>
+      <p class="grid justify-items-center text-center bg-canvas rounded-2xl py-6 px-3 gap-2.5" role="status">
+        <svg class="w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] bg-tint
+          text-action rounded-xl font-bold p-2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 7 4h10l4 9v7H3zM3 13h5l2 3h4l2-3h5"/></svg>
+        <strong>لا توجد طلبات مطابقة في هذه الصفحة.</strong>
+        @if (filter()) {
+          <small class="text-[14px] text-[#526985] block">اختر «الكل» لعرض جميع حالات الطلبات في هذه الصفحة.</small>
+        } @else if (search) {
+          <small class="text-[14px] text-[#526985] block">جرّب كلمة بحث أخرى.</small>
+        }
+      </p>
     }
-    <footer>
-      <button [disabled]="page() <= 1" (click)="load(page() - 1)">السابق</button>
-      صفحة {{ page() }}
-      <button [disabled]="!more()" (click)="load(page() + 1)">التالي</button>
+    <footer class="flex items-center flex-wrap justify-center mt-4 border-t border-t-divider pt-4 pb-0 font-bold px-0 gap-3
+      max-[580.01px]:text-[14px] max-[580.01px]:gap-1.5">
+      <button class="flex items-center justify-center min-h-11 bg-canvas text-action border border-divider text-[15px] font-bold rounded-3xl
+        cursor-pointer text-center py-2.5 px-4 gap-2 max-[1240.01px]:py-[9px] max-[1240.01px]:px-3 max-[580.01px]:text-[14px]
+        max-[580.01px]:px-[9px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+        disabled:opacity-50 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" [disabled]="page() <= 1" (click)="load(page() - 1)">السابق</button>
+      <span aria-current="page">صفحة {{ page() }}</span>
+      <button class="flex items-center justify-center min-h-11 bg-canvas text-action border border-divider text-[15px] font-bold rounded-3xl
+        cursor-pointer text-center py-2.5 px-4 gap-2 max-[1240.01px]:py-[9px] max-[1240.01px]:px-3 max-[580.01px]:text-[14px]
+        max-[580.01px]:px-[9px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
+        disabled:opacity-50 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" [disabled]="!more()" (click)="load(page() + 1)">التالي</button>
     </footer>
   }
+  </section>
 </div>
