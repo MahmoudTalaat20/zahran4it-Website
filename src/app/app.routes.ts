@@ -71,6 +71,16 @@ export const routes: Routes = [
           { path: ':programId/photos', data: { mode: 'photos' }, loadComponent: () => import('./features/admin/components/admin-programs/admin-programs.component').then(m => m.AdminProgramsComponent) },
         ],
       },
+      {
+        path: 'articles',
+        canActivate: [authGuard, adminGuard],
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/admin/components/admin-articles/admin-articles.component').then(m => m.AdminArticlesComponent) },
+          { path: 'new', data: { mode: 'new' }, loadComponent: () => import('./features/admin/components/admin-articles/admin-articles.component').then(m => m.AdminArticlesComponent) },
+          { path: ':articleId/edit', data: { mode: 'edit' }, loadComponent: () => import('./features/admin/components/admin-articles/admin-articles.component').then(m => m.AdminArticlesComponent) },
+          { path: ':articleId/photos', data: { mode: 'photos' }, loadComponent: () => import('./features/admin/components/admin-articles/admin-articles.component').then(m => m.AdminArticlesComponent) },
+        ],
+      },
       { path: 'home-settings', canActivate: [authGuard, adminGuard], loadComponent: () => import('./features/admin/components/admin-home-settings/admin-home-settings.component').then(m => m.AdminHomeSettingsComponent) },
       {
         path: 'home-content',
