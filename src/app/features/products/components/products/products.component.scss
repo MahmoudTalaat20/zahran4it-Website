@@ -24,13 +24,13 @@
 }
 
 
-.store-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem; }
-.store-controls { display:flex; align-items:center; gap:.65rem; flex-wrap:nowrap; width:min(100%, 400px); }
-.store-search { display:flex; align-items:center; gap:.6rem; flex:1; min-width:0; background:white; border:1px solid var(--color-divider); color:#64748b; padding:.7rem .9rem; border-radius:12px; }
-.store-search:focus-within { border-color:#287cd8; outline:2px solid #287cd820; }
+.store-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem; background:white; border:1px solid var(--color-divider); border-radius:1.25rem; padding:1rem 1.25rem; box-shadow:0 6px 20px -16px rgba(11,21,36,0.16); }
+.store-controls { display:flex; align-items:center; gap:.65rem; flex-wrap:nowrap; width:min(100%, 420px); }
+.store-search { display:flex; align-items:center; gap:.6rem; flex:1; min-width:0; background:var(--color-canvas); border:1px solid var(--color-divider); color:#64748b; padding:.7rem 1rem; border-radius:9999px; transition:border-color .2s, box-shadow .2s; }
+.store-search:focus-within { border-color:#287cd8; background:white; box-shadow:0 0 0 3px #287cd81f; }
 .store-search input { width:100%; min-width:0; outline:none; background:transparent; color:var(--color-navy); font-size:.875rem; }
 .filter-anchor { position:relative; flex:none; }
-.filter-trigger { display:flex; gap:.45rem; align-items:center; border:1px solid #c9dcef; color:#1769ae; background:white; border-radius:12px; padding:.7rem .85rem; font-weight:700; font-size:.85rem; cursor:pointer; }
+.filter-trigger { display:flex; gap:.45rem; align-items:center; border:1px solid #c9dcef; color:#1964b6; background:white; border-radius:9999px; padding:.7rem 1rem; font-weight:700; font-size:.85rem; cursor:pointer; transition:all .2s; }
 .filter-trigger:hover,.filter-trigger.is-active { background:#eaf3fd; border-color:#287cd8; }
 .filter-count { background:#1769ae; color:white; border-radius:20px; min-width:1.25rem; text-align:center; font-size:.7rem; }
 .filter-panel { position:absolute; inset-inline-end:0; top:calc(100% + .6rem); z-index:30; width:min(310px, calc(100vw - 2rem)); border:1px solid var(--color-divider); border-radius:16px; background:white; padding:.85rem; box-shadow:0 12px 35px #0b15241f; animation:filter-in .16s ease-out; max-height:70vh; overflow:auto; }

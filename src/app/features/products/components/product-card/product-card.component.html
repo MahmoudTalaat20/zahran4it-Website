@@ -4,10 +4,10 @@
   tabindex="0"
   role="button"
   [attr.aria-label]="displayName"
-  class="zits-scale-in zits-card-hover group relative flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden cursor-pointer focus:outline-none focus:ring-2"
+  class="zits-scale-in zits-card-hover group relative flex flex-col h-full bg-white rounded-2xl border border-divider shadow-[0_6px_22px_-16px_rgba(11,21,36,0.22)] overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary"
 >
   <!-- Card Header & Image Container -->
-  <div class="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden flex items-center justify-center border-b border-slate-100">
+  <div class="relative w-full aspect-[4/3] bg-canvas overflow-hidden flex items-center justify-center border-b border-divider/70">
     @if (hasValidImage) {
       <img
         [src]="imageUrl"
@@ -17,104 +17,111 @@
         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
       />
     } @else {
-      <!-- Clean neutral placeholder: light gray box with product icon -->
-      <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-100 to-slate-200/80 text-slate-400 select-none">
-        <div class="w-16 h-16 rounded-2xl bg-white/80 shadow-inner flex items-center justify-center mb-2 text-slate-400 group-hover:scale-110 group-hover:text-blue-500 transition-all duration-300">
+      <!-- Clean neutral placeholder -->
+      <div class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-100 to-tint/60 text-slate-400 select-none">
+        <div class="w-16 h-16 rounded-2xl bg-white shadow-xs flex items-center justify-center mb-2 text-primary/70 group-hover:scale-110 group-hover:text-primary transition-all duration-300">
           <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
         </div>
-        <span class="text-xs font-medium text-slate-500">
+        <span class="text-xs font-semibold text-slate-500">
           {{ isArabic ? 'صورة غير متوفرة' : 'No Photo' }}
         </span>
       </div>
     }
 
-    <!-- Badges Row Top: Status + Discount -->
-    <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
-      <!-- Status Badge -->
-      <span
-        [class.bg-emerald-500]="isAvailable"
-        [class.text-white]="isAvailable"
-        [class.bg-rose-500]="!isAvailable"
-        [class.text-white]="!isAvailable"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm backdrop-blur-xs"
-      >
-        <span
-          class="w-1.5 h-1.5 rounded-full"
-          [class.bg-white]="true"
-        ></span>
-        {{ displayStatus }}
-      </span>
-
-      <!-- Discount Badge (if offer) -->
-      @if (product.isOffer && discountPercent > 0) {
-        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-600 text-white shadow-sm animate-pulse">
-          -{{ discountPercent }}%
-        </span>
-      } @else if (product.isOffer) {
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-sm">
-          {{ isArabic ? 'عرض خاص' : 'Special Offer' }}
-        </span>
-      }
-    </div>
-
-    <!-- Badges Row Bottom on Image: Best Seller / New Arrival -->
-    <div class="absolute bottom-2.5 start-2.5 flex flex-wrap gap-1.5 pointer-events-none">
-      @if (product.isBestSeller) {
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-white shadow-sm">
-          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.527.82-1.144 2.15-1.144 3.447 0 .867.24 1.637.643 2.247.094.143.14.305.14.472 0 .44-.356.796-.796.796-.135 0-.263-.033-.377-.094a4.996 4.996 0 01-1.89-2.003 1 1 0 00-1.785.642C4.85 11.238 6.55 14.25 10 14.25c3.08 0 5.25-2.26 5.25-5.25 0-2.355-1.185-4.49-2.855-6.447z" clip-rule="evenodd" />
-          </svg>
-          {{ isArabic ? 'الأكثر مبيعاً' : 'Best Seller' }}
-        </span>
-      }
-
-      @if (product.isNewArrival) {
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 text-white shadow-sm">
-          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          {{ isArabic ? 'وصل حديثاً' : 'New Arrival' }}
-        </span>
-      }
-    </div>
-  </div>
-
-  <!-- Card Body -->
-  <div class="flex-1 p-4 sm:p-5 flex flex-col justify-between">
-    <div>
-      <!-- Category & Brand meta row -->
-      <div class="flex items-center justify-between gap-2 text-xs mb-2">
-        @if (displayCategory) {
-          <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold text-[11px] border border-blue-100">
-            {{ displayCategory }}
+    <!-- Top Overlay Row: Rating & Status (start) + Offer/Discount Pill (end) -->
+    <div class="absolute top-3 inset-x-3 flex items-start justify-between gap-2 pointer-events-none">
+      <div class="flex flex-wrap items-center gap-1.5">
+        @if (ratingSummary().count > 0) {
+          <span
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-navy/85 text-white backdrop-blur-xs shadow-sm"
+            [attr.aria-label]="isArabic ? 'التقييم ' + ratingSummary().average + ' من 5' : 'Rating ' + ratingSummary().average + ' out of 5'"
+          >
+            <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            <span dir="ltr">{{ ratingSummary().average }}</span>
           </span>
         }
-        @if (displayBrand) {
-          <span class="text-slate-500 font-medium text-[11px] truncate" [title]="displayBrand">
-            {{ displayBrand }}
+
+        <span
+          [class.bg-emerald-600]="isAvailable"
+          [class.bg-rose-600]="!isAvailable"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold text-white shadow-sm"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+          {{ displayStatus }}
+        </span>
+      </div>
+
+      <!-- Discount / Offer Badge -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        @if (product.isOffer && discountPercent > 0) {
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-black bg-primary text-white shadow-sm">
+            -{{ discountPercent }}%
+          </span>
+        } @else if (product.isOffer) {
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-action text-white shadow-sm">
+            {{ isArabic ? 'عرض خاص' : 'Special Offer' }}
           </span>
         }
       </div>
+    </div>
+
+    <!-- Bottom Overlay Badges: Best Seller / New Arrival -->
+    @if (product.isBestSeller || product.isNewArrival) {
+      <div class="absolute bottom-2.5 start-2.5 flex flex-wrap gap-1.5 pointer-events-none">
+        @if (product.isNewArrival) {
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow-sm">
+            {{ isArabic ? 'جديد' : 'New' }}
+          </span>
+        }
+        @if (product.isBestSeller) {
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-navy/85 text-white backdrop-blur-xs shadow-sm">
+            {{ isArabic ? 'الأكثر مبيعاً' : 'Best Seller' }}
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Card Body -->
+  <div class="flex-1 p-4 flex flex-col justify-between gap-3">
+    <div>
+      <!-- Category & Brand meta row -->
+      @if (displayCategory || displayBrand) {
+        <div class="flex items-center justify-between gap-2 text-xs mb-2">
+          @if (displayCategory) {
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-tint text-action font-bold text-[11px]">
+              {{ displayCategory }}
+            </span>
+          }
+          @if (displayBrand) {
+            <span class="text-slate-500 font-semibold text-[11px] truncate" [title]="displayBrand">
+              {{ displayBrand }}
+            </span>
+          }
+        </div>
+      }
 
       <!-- Product Name -->
       <h3
-        class="text-base sm:text-[17px] font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug mb-2"
+        class="text-base font-extrabold text-navy group-hover:text-primary transition-colors line-clamp-2 leading-snug mb-1.5"
         [title]="displayName"
       >
         {{ displayName }}
       </h3>
 
-      <!-- Short specs snippet if available -->
+      <!-- Short specs snippet -->
       @if (displaySpecs) {
         <p class="text-xs text-slate-500 line-clamp-1 mb-2">
           {{ displaySpecs }}
         </p>
       }
 
-      <!-- Product Rating -->
-      <div class="flex items-center gap-1.5 mb-3" [attr.aria-label]="isArabic ? 'التقييم ' + ratingSummary().average + ' من 5' : 'Rating ' + ratingSummary().average + ' out of 5'">
+      <!-- Compact Star & Review Count Row -->
+      <div class="flex items-center gap-1.5" [attr.aria-label]="isArabic ? 'التقييم ' + ratingSummary().average + ' من 5' : 'Rating ' + ratingSummary().average + ' out of 5'">
         <div class="flex items-center gap-0.5 text-amber-400">
           @for (star of [1, 2, 3, 4, 5]; track star) {
             <svg
@@ -139,19 +146,19 @@
     </div>
 
     <!-- Card Footer: Price & Action CTA -->
-    <div class="pt-3 border-t border-slate-100 flex items-end justify-between gap-2 mt-auto">
+    <div class="pt-3 border-t border-divider/80 flex items-center justify-between gap-2 mt-auto">
       <!-- Price block -->
       <div class="flex flex-col">
         @if (product.isOffer && product.oldPrice && product.oldPrice > (product.newPrice || 0)) {
-          <span class="text-xs text-slate-400 line-through font-medium">
+          <span class="text-[11px] text-slate-400 line-through font-medium">
             {{ product.oldPrice | number:'1.0-2' }} {{ isArabic ? 'ج.م' : 'EGP' }}
           </span>
         }
         <div class="flex items-baseline gap-1">
-          <span class="text-lg sm:text-xl font-black text-slate-900">
+          <span class="text-lg font-black text-primary">
             {{ (product.newPrice || 0) | number:'1.0-2' }}
           </span>
-          <span class="text-xs font-bold text-black">
+          <span class="text-xs font-bold text-navy">
             {{ isArabic ? 'ج.م' : 'EGP' }}
           </span>
         </div>
@@ -166,10 +173,10 @@
             (keyup.enter)="onAddToCart($event)"
             [disabled]="isAddingToCart()"
             [class]="addedToCart()
-              ? 'inline-flex items-center justify-center p-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'
+              ? 'inline-flex items-center justify-center w-9 h-9 rounded-full text-xs font-bold bg-emerald-600 text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'
               : addToCartFailed()
-                ? 'inline-flex items-center justify-center p-2 rounded-xl text-xs font-bold bg-rose-600 text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'
-                : 'inline-flex items-center justify-center p-2 rounded-xl text-xs font-bold bg-[#287CD8] hover:bg-blue-700 text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'"
+                ? 'inline-flex items-center justify-center w-9 h-9 rounded-full text-xs font-bold bg-rose-600 text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'
+                : 'inline-flex items-center justify-center w-9 h-9 rounded-full text-xs font-bold bg-primary hover:bg-action text-white transition-all duration-300 shadow-xs cursor-pointer active:scale-90 disabled:opacity-60'"
             [title]="addToCartFailed() ? (cartService.lastActionError() || (isArabic ? 'تعذرت الإضافة، حاول مرة أخرى' : 'Failed to add')) : (isArabic ? 'أضف إلى السلة' : 'Add to Cart')"
             [attr.aria-label]="isArabic ? 'أضف ' + displayName + ' إلى السلة' : 'Add ' + displayName + ' to cart'"
           >
@@ -194,7 +201,7 @@
         <button
           type="button"
           (click)="onCardClick(); $event.stopPropagation()"
-          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-blue-600 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-xs cursor-pointer"
+          class="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold text-action bg-tint group-hover:bg-primary group-hover:text-white transition-all duration-300 cursor-pointer"
           [attr.aria-label]="isArabic ? 'عرض تفاصيل ' + displayName : 'View details of ' + displayName"
         >
           <span>{{ isArabic ? 'التفاصيل' : 'Details' }}</span>

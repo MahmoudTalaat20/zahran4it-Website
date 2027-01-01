@@ -64,8 +64,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           @for (entry of filtered(); track entry.id) {
             <a routerLink="/products" [queryParams]="queryParams(entry)" class="directory-card group flex flex-col rounded-2xl bg-white border border-divider p-4 shadow-xs hover:border-blue-300 hover:shadow-md transition focus-visible:outline-2 focus-visible:outline-action">
-              <div class="rounded-xl bg-canvas flex items-center justify-center h-40 overflow-hidden">
-                <img class="h-full w-full object-contain p-3" [src]="imageUrl(entry)" [alt]="entry.nameAr || entry.nameEn" (error)="imageError($event)" loading="lazy">
+              <div class="rounded-xl bg-canvas flex items-center justify-center h-40 overflow-hidden border border-divider/60">
+                <img class="h-full w-full object-contain p-3 group-hover:scale-105 transition-transform duration-300" [src]="imageUrl(entry)" [alt]="entry.nameAr || entry.nameEn" (error)="imageError($event)" loading="lazy">
               </div>
               <div class="flex-1 py-4">
                 <h3 class="font-extrabold text-base break-words">{{ entry.nameAr || entry.nameEn }}</h3>
