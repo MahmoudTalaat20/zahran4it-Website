@@ -5,10 +5,3 @@
   color: var(--ink);
   font-size: 16px;
 }
-.section-title:before {
-  content: '';
-  width: 4px;
-  height: 20px;
-  border-radius: 4px;
-  background: var(--blue);
-}

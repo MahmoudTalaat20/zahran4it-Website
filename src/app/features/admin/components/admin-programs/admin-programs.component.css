@@ -22,11 +22,13 @@
 .gallery-card {
   display: flex;
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: stretch;
   padding: 14px;
   margin: 0;
 }
 .gallery-card .identity {
+  flex: 1 0 auto;
   flex-direction: column;
   align-items: stretch;
 }

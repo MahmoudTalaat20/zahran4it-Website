@@ -1,23 +1,27 @@
-<header class="heading flex items-center justify-between flex-wrap mb-6 gap-3">
+<header class="heading wrap-anywhere max-sm:[&>.actions]:w-full max-sm:[&>button]:w-full flex items-center justify-between flex-wrap mb-6 gap-3">
   <div class="page-title flex items-center gap-3.5">
     <span class="page-icon grid place-items-center bg-tint text-action rounded-xl w-12 h-12 shrink-0 max-[700.01px]:w-9.5
       max-[700.01px]:h-9.5" aria-hidden="true"><svg class="w-[25px] fill-none stroke-current stroke-[1.6]" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8m-4-4v4"/></svg></span>
     <div><small class="text-[#526985] text-[13px] block">إدارة الموقع / الصفحة الرئيسية</small><h1 class="text-[clamp(25px,2vw,34px)] font-extrabold">إعدادات الصفحة الرئيسية</h1><p class="text-[#526985] text-[13px]">تحكم في محتوى الصفحة والأقسام وبيانات التواصل.</p></div>
   </div>
-  <button class="inline-flex items-center justify-center rounded-xl bg-white text-action border border-divider text-[15px] font-bold
-    cursor-pointer py-2.5 px-4 disabled:opacity-50 disabled:cursor-default
+  <button class="inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px] font-bold
+    cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
     [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
-    focus-visible:outline-offset-2" type="button" (click)="load()" [disabled]="loading() || busy()">↻ تحديث البيانات</button>
+    focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" type="button" (click)="load()" [disabled]="loading() || busy()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث البيانات</button>
 </header>
-@if (notice()) { <p class="notice rounded-xl text-center bg-[#e6f5ee] text-[#087659] p-4 my-3" role="status">{{notice()}}</p> }
-@if (error()) { <p class="error rounded-xl text-center bg-[#fff0f3] text-[#ac2142] p-4 my-3" role="alert">{{error()}}</p> }
-@if (loading()) { <p class="empty bg-white border border-divider rounded-xl shadow-[0_5px_18px_#102d5306] text-center p-4 my-3" role="status">جاري تحميل الإعدادات...</p> }
+@if (notice()) { <p class="notice my-4 flex items-center gap-3 rounded-2xl border-s-4 p-4 text-sm font-semibold wrap-anywhere border-emerald-600 bg-emerald-50 text-emerald-800" role="status"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8 12l3 3 5-6"/></svg>{{notice()}}</p> }
+@if (error()) { <p class="error my-4 flex items-center gap-3 rounded-2xl border-s-4 p-4 text-sm font-semibold wrap-anywhere border-rose-600 bg-rose-50 text-rose-800" role="alert"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6m0 4v.1"/></svg>{{error()}}</p> }
+@if (loading()) { <div role="status" class="my-4 rounded-2xl border border-divider bg-white p-5 text-sm font-semibold text-slate-700">
+    <span class="flex items-center gap-2"><svg class="size-5 text-action motion-safe:animate-spin shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>جارٍ تحميل الإعدادات…</span>
+    <div aria-hidden="true" class="mt-4 grid gap-3 motion-safe:animate-pulse"><div class="h-4 w-2/3 rounded-full bg-blue-100"></div><div class="h-4 w-1/2 rounded-full bg-slate-100"></div></div>
+  </div> }
+@if (!loading() && !error() && !draft) { <p role="status" class="rounded-2xl border border-divider bg-white p-6 text-center text-slate-700">لا توجد إعدادات متاحة للعرض.</p> }
 @if (draft; as f) {
   <form (ngSubmit)="save()" #settingsForm="ngForm">
     <fieldset class="border-0 min-w-0 p-0 disabled:opacity-80" [disabled]="blocked() || !!imageKind()">
-      <section class="panel bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 p-6 max-[700.01px]:p-4">
-        <h2 class="section-title text-[20px] font-extrabold pb-3.5 border-b border-b-divider mb-5 flex items-center gap-2.5">الواجهة الرئيسية</h2>
-        <div class="fields grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-[1fr]">
+      <section class="panel wrap-anywhere [&_input]:min-w-0 [&_select]:min-w-0 max-sm:[&_textarea]:text-base max-sm:[&_input]:text-base bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 p-6 max-[700.01px]:p-4">
+        <h2 class="section-title mb-4 flex items-center gap-2.5 border-b border-divider pb-3 text-lg font-extrabold"><svg class="size-9 rounded-xl bg-tint p-2 text-action shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>الواجهة الرئيسية</h2>
+        <div class="fields [&>*]:min-w-0 grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-1">
           <label class="block text-[14px] font-bold">العنوان بالعربية<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
             focus-visible:outline-action focus-visible:outline-offset-2" name="lpTitleAr" [(ngModel)]="f.lpTitle_Ar"/></label>
           <label class="block text-[14px] font-bold">العنوان (English)<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
@@ -28,21 +32,21 @@
             focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="lpSubEn" [(ngModel)]="f.lpSubTitle_En" rows="3" dir="ltr"></textarea></label>
         </div>
       </section>
-      <section class="panel bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 p-6 max-[700.01px]:p-4">
-        <h2 class="section-title text-[20px] font-extrabold pb-3.5 border-b border-b-divider mb-5 flex items-center gap-2.5">عرض الأقسام في الصفحة الرئيسية</h2>
-        <div class="switch-grid grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-[1fr]">
+      <section class="panel wrap-anywhere [&_input]:min-w-0 [&_select]:min-w-0 max-sm:[&_textarea]:text-base max-sm:[&_input]:text-base bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 p-6 max-[700.01px]:p-4">
+        <h2 class="section-title mb-4 flex items-center gap-2.5 border-b border-divider pb-3 text-lg font-extrabold"><svg class="size-9 rounded-xl bg-tint p-2 text-action shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 18h9m4 0h5M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM16 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg>عرض الأقسام في الصفحة الرئيسية</h2>
+        <div class="switch-grid [&>*]:min-w-0 grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-1">
           @for (flag of flags; track flag.key) {
-            <label class="switch-row flex text-[14px] font-bold items-center justify-between bg-canvas rounded-xl p-3.5 gap-3"><span>{{flag.label}}</span><input type="checkbox" role="switch" class="switch focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none w-11 h-6
+            <label class="switch-row has-checked:border-blue-200 has-checked:bg-tint cursor-pointer border border-divider flex text-[14px] font-bold items-center justify-between bg-canvas rounded-xl p-3.5 gap-3"><span>{{flag.label}}</span><input type="checkbox" role="switch" class="switch focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none w-11 h-6
               shrink-0 bg-[#b8c6d4] rounded-[20px] relative cursor-pointer [transition:background_.2s]" [name]="flag.key" [ngModel]="f[flag.key] !== false" (ngModelChange)="f[flag.key] = $event"/></label>
           }
         </div>
-        <div class="fields settings-fields grid grid-cols-3 mt-5 gap-4 max-[700.01px]:grid-cols-[1fr]">
+        <div class="fields [&>*]:min-w-0 settings-fields grid grid-cols-3 mt-5 gap-4 max-[700.01px]:grid-cols-1">
           <label class="block text-[14px] font-bold">البرنامج الافتراضي<select class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
             focus-visible:outline-action focus-visible:outline-offset-2" name="defaultProgram" [(ngModel)]="f.defaultProgrammId">
             <option [ngValue]="null">بدون تحديد</option>
             @if (f.defaultProgrammId !== null && !hasOption(f.defaultProgrammId)) { <option [ngValue]="f.defaultProgrammId">البرنامج الحالي (#{{f.defaultProgrammId}})</option> }
             @for (option of options(); track option.id) { <option [ngValue]="option.id">{{option.name}}</option> }
-          </select>@if (optionsError()) { <small class="text-[#526985] text-[13px] block">تعذر تحميل البرامج. تم الاحتفاظ بالقيمة الحالية.</small> }</label>
+          </select>@if (optionsError()) { <small class="text-[#526985] text-[13px] block" role="alert">تعذّر تحميل البرامج. تم الاحتفاظ بالقيمة الحالية.</small> }</label>
           <label class="block text-[14px] font-bold">عدد المقالات في الصفحة الرئيسية<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
             focus-visible:outline-action focus-visible:outline-offset-2" name="articlesCount" type="number" min="0" step="1" [(ngModel)]="f.homeArticlesCount"/></label>
           <label class="block text-[14px] font-bold">عدد العملاء في الصفحة الرئيسية<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
@@ -51,9 +55,9 @@
         <small class="text-[#526985] text-[13px] block">يعرض الموقع حتى 30 عنصرًا في كل من المقالات والعملاء.</small>
       </section>
       @for (group of groups.slice(1); track group.label) {
-        <section class="panel bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 p-6 max-[700.01px]:p-4">
-          <h2 class="section-title text-[20px] font-extrabold pb-3.5 border-b border-b-divider mb-5 flex items-center gap-2.5">{{group.label}}</h2>
-          <div class="fields grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-[1fr]">
+        <section class="panel wrap-anywhere [&_input]:min-w-0 [&_select]:min-w-0 max-sm:[&_textarea]:text-base max-sm:[&_input]:text-base bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 p-6 max-[700.01px]:p-4">
+          <h2 class="section-title mb-4 flex items-center gap-2.5 border-b border-divider pb-3 text-lg font-extrabold"><svg class="size-9 rounded-xl bg-tint p-2 text-action shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>{{group.label}}</h2>
+          <div class="fields [&>*]:min-w-0 grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-1">
             <label class="block text-[14px] font-bold">العنوان بالعربية<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
               focus-visible:outline-action focus-visible:outline-offset-2" [name]="group.title[0]" [(ngModel)]="f[group.title[0]]"/></label>
             <label class="block text-[14px] font-bold">العنوان (English)<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
@@ -65,9 +69,9 @@
           </div>
         </section>
       }
-      <section class="panel bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 p-6 max-[700.01px]:p-4">
-        <h2 class="section-title text-[20px] font-extrabold pb-3.5 border-b border-b-divider mb-5 flex items-center gap-2.5">بيانات التواصل</h2>
-        <div class="fields grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-[1fr]">
+      <section class="panel wrap-anywhere [&_input]:min-w-0 [&_select]:min-w-0 max-sm:[&_textarea]:text-base max-sm:[&_input]:text-base bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 p-6 max-[700.01px]:p-4">
+        <h2 class="section-title mb-4 flex items-center gap-2.5 border-b border-divider pb-3 text-lg font-extrabold"><svg class="size-9 rounded-xl bg-tint p-2 text-action shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>بيانات التواصل</h2>
+        <div class="fields [&>*]:min-w-0 grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-1">
           <label class="block text-[14px] font-bold">العنوان بالعربية<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
             focus-visible:outline-action focus-visible:outline-offset-2" name="address" [(ngModel)]="f.address"/></label>
           <label class="block text-[14px] font-bold">العنوان (English)<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
@@ -76,7 +80,7 @@
             focus-visible:outline-action focus-visible:outline-offset-2" name="phones" [(ngModel)]="f.ourNumbers" dir="ltr" placeholder="+20..."/><small class="text-[#526985] text-[13px] block">افصل بين الأرقام بفاصلة.</small></label>
         </div>
         <h3 class="font-bold text-[16px] mb-3 mt-5.5">روابط التواصل الاجتماعي</h3>
-        <div class="fields grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-[1fr]">
+        <div class="fields [&>*]:min-w-0 grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-1">
           @for (link of links; track link.key) {
             <label class="block text-[14px] font-bold">{{link.label}}<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
               focus-visible:outline-action focus-visible:outline-offset-2" type="url" dir="ltr" [name]="link.key" [(ngModel)]="f[link.key]" placeholder="https://..."/></label>
@@ -84,51 +88,51 @@
         </div>
       </section>
     </fieldset>
-    <div class="save-bar flex items-center justify-between flex-wrap bg-white border border-divider rounded-[18px]
+    <div class="save-bar max-sm:[&>button]:w-full max-sm:[&>small]:w-full max-sm:text-center flex items-center justify-between flex-wrap bg-white border border-divider rounded-[18px]
       shadow-[0_4px_24px_#102d5314] mb-4 sticky bottom-3 z-2 py-3.5 px-5 gap-3 max-[700.01px]:bottom-1">
       <small class="text-[#526985] text-[13px] block">{{dirty() ? 'توجد تعديلات لم تُحفظ بعد' : 'لا توجد تعديلات غير محفوظة'}} @if (!valid()) { — تحقق من الروابط والأعداد. }</small>
-      <button class="primary inline-flex items-center justify-center rounded-xl bg-action text-white border text-[15px]
-        font-bold cursor-pointer border-action py-2.5 px-4 disabled:opacity-50 disabled:cursor-default
+      <button class="primary inline-flex items-center justify-center rounded-full bg-action text-white border text-[15px]
+        font-bold cursor-pointer border-action py-2 px-4 disabled:opacity-50 disabled:cursor-default
         [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
-        focus-visible:outline-offset-2" type="submit" [disabled]="blocked() || !dirty() || !valid() || settingsForm.invalid || !!imageKind()">{{busy() ? 'جاري تنفيذ العملية...' : 'حفظ الإعدادات'}}</button>
+        focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" type="submit" [disabled]="blocked() || !dirty() || !valid() || settingsForm.invalid || !!imageKind()">{{busy() ? 'جاري تنفيذ العملية...' : 'حفظ الإعدادات'}}</button>
     </div>
   </form>
 }
 @if (current(); as s) {
-  <section class="panel images bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 mt-5 p-6
+  <section class="panel wrap-anywhere [&_input]:min-w-0 [&_select]:min-w-0 max-sm:[&_textarea]:text-base max-sm:[&_input]:text-base images bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 mt-5 p-6
     max-[700.01px]:p-4">
-    <h2 class="section-title text-[20px] font-extrabold pb-3.5 border-b border-b-divider mb-5 flex items-center gap-2.5">صور الصفحة الرئيسية</h2>
+    <h2 class="section-title mb-4 flex items-center gap-2.5 border-b border-divider pb-3 text-lg font-extrabold"><svg class="size-9 rounded-xl bg-tint p-2 text-action shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg>صور الصفحة الرئيسية</h2>
     <p class="hint text-[#526985] text-[13px] mb-4">يتم حفظ كل صورة بشكل مستقل عن باقي الإعدادات. @if(dirty()) { احفظ الإعدادات أولًا لتعديل الصور. }</p>
-    <div class="image-grid grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-[1fr]">
+    <div class="image-grid [&>*]:min-w-0 grid grid-cols-2 gap-4 max-[700.01px]:grid-cols-1">
       @for (kind of imageKinds; track kind) {
-        <article class="image-card border border-divider rounded-[14px] flex flex-col wrap-anywhere p-4 gap-3">
+        <article class="image-card min-w-0 hover:border-blue-200 border border-divider rounded-[14px] flex flex-col wrap-anywhere p-4 gap-3">
           <h3 class="font-bold text-[16px] m-0">{{imageLabels[kind]}}</h3>
           @if (api.imageUrl(s[kind].path); as url) {
             <div class="thumbnail relative grid place-items-center h-[180px] overflow-hidden bg-canvas text-[#526985] rounded-[10px]
               text-[14px]"><span>صورة غير متاحة</span><img class="absolute inset-0 w-full h-full object-contain bg-white [&[hidden]]:hidden" [src]="url" [alt]="s[kind].title || imageLabels[kind]" (error)="$any($event.target).hidden = true"/></div>
           } @else { <div class="thumbnail relative grid place-items-center h-[180px] overflow-hidden bg-canvas text-[#526985] rounded-[10px]
-                      text-[14px]">لا توجد صورة</div> }
+                      text-[14px]"><span class="grid justify-items-center gap-2"><svg class="size-9 rounded-xl bg-tint p-2 text-action shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg>لا توجد صورة</span></div> }
           @if (imageKind() === kind) {
             <app-image-upload-dropzone [previewSrc]="preview() || null" [disabled]="blocked()" label="اختر صورة جديدة" hint="JPG, PNG, WebP — حتى 5 ميجابايت" (fileSelected)="selectPhoto($event)"/>
             <label class="block text-[14px] font-bold">عنوان الصورة<input class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] py-[11px] px-3.5 focus-visible:outline-2
               focus-visible:outline-action focus-visible:outline-offset-2" [(ngModel)]="photoTitle" [disabled]="blocked()"/></label>
             <label class="block text-[14px] font-bold">وصف الصورة<textarea class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-[15px] resize-y py-[11px] px-3.5
                                focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [(ngModel)]="photoDescription" rows="2" [disabled]="blocked()"></textarea></label>
-            @if (photoError()) { <p class="error rounded-xl text-center bg-[#fff0f3] text-[#ac2142] p-4 my-3" role="alert">{{photoError()}}</p> }
-            <div class="actions flex items-center justify-start flex-wrap mt-auto gap-3"><button class="primary inline-flex items-center justify-center rounded-xl bg-action text-white border text-[15px]
-              font-bold cursor-pointer border-action py-2.5 px-4 disabled:opacity-50 disabled:cursor-default
+            @if (photoError()) { <p class="error my-4 flex items-center gap-3 rounded-2xl border-s-4 p-4 text-sm font-semibold wrap-anywhere border-rose-600 bg-rose-50 text-rose-800" role="alert"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6m0 4v.1"/></svg>{{photoError()}}</p> }
+            <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto flex items-center justify-start flex-wrap mt-auto gap-3"><button class="primary inline-flex items-center justify-center rounded-full bg-action text-white border text-[15px]
+              font-bold cursor-pointer border-action py-2 px-4 disabled:opacity-50 disabled:cursor-default
               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
-              focus-visible:outline-offset-2" type="button" (click)="changeImage(kind)" [disabled]="blocked() || reading() || !photo() || !!photoError()">حفظ الصورة</button><button class="inline-flex items-center justify-center rounded-xl bg-white text-action border border-divider text-[15px] font-bold
-              cursor-pointer py-2.5 px-4 disabled:opacity-50 disabled:cursor-default
+              focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" type="button" (click)="changeImage(kind)" [disabled]="blocked() || reading() || !photo() || !!photoError()">حفظ الصورة</button><button class="inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px] font-bold
+              cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
-              focus-visible:outline-offset-2" type="button" (click)="resetPhoto()" [disabled]="busy()">إلغاء</button></div>
+              focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" type="button" (click)="resetPhoto()" [disabled]="busy()">إلغاء</button></div>
           } @else {
             @if (s[kind].title) { <small class="text-[#526985] text-[13px] block">{{s[kind].title}}</small> }
             @if (s[kind].description) { <small class="text-[#526985] text-[13px] block">{{s[kind].description}}</small> }
-            <div class="actions flex items-center justify-start flex-wrap mt-auto gap-3"><button class="inline-flex items-center justify-center rounded-xl bg-white text-action border border-divider text-[15px] font-bold
-              cursor-pointer py-2.5 px-4 disabled:opacity-50 disabled:cursor-default
+            <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto flex items-center justify-start flex-wrap mt-auto gap-3"><button class="inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px] font-bold
+              cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
-              focus-visible:outline-offset-2" type="button" (click)="editImage(kind)" [disabled]="blocked() || dirty() || !!imageKind()">{{s[kind].path ? 'تغيير الصورة' : 'إضافة صورة'}}</button>
+              focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" type="button" (click)="editImage(kind)" [disabled]="blocked() || dirty() || !!imageKind()">{{s[kind].path ? 'تغيير الصورة' : 'إضافة صورة'}}</button>
               @if (s[kind].path) { <button type="button" class="danger inline-flex items-center justify-center rounded-xl bg-[#fff0f3] text-[#a52848] border text-[15px]
                 font-bold cursor-pointer border-[#f4dce2] py-2.5 px-4 disabled:opacity-50 disabled:cursor-default
                 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
