@@ -6,29 +6,6 @@
   --line: var(--color-divider);
   --tone: var(--blue);
 }
-.active {
-  color: var(--blue);
-  background: var(--color-tint);
-}
-dialog .danger {
-  background: #fff0f3;
-  color: #ac2142;
-}
-dialog .primary {
-  background: var(--primary);
-  color: white;
-}
-
-.badge:before {
-  content: '';
-  display: inline-block;
-  background: var(--tone);
-  width: 7px;
-  height: 7px;
-  border-radius: 100%;
-  margin-inline-end: 7px;
-}
-
 [data-state='1'] {
   --tone: #087659;
 }
@@ -38,178 +15,14 @@ dialog .primary {
 [data-state='3'] {
   --tone: #6545ab;
 }
-nav button.active {
-  color: var(--blue);
-  border-radius: 24px;
-  box-shadow: inset -4px 0 var(--primary);
-}
-.order-list h2,
-.row-actions .active {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.tabs .active {
-  color: white;
-  background: var(--blue);
-}
-.row-actions .active {
-  grid-column: 1/-1;
-  justify-content: center;
-  padding-inline: 4px;
-}
-.row-actions button:not(:only-child) {
-  min-height: 36px;
-  padding: 5px 2px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.order-list h2 svg {
-  color: var(--blue);
-}
-.order-list .columns {
-  background: var(--color-canvas);
-  padding-block: 10px;
-  border-radius: 12px;
-  margin-bottom: 10px;
-}
-.order-list article {
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-}
-.order-list .badge {
-  padding-inline: 9px;
-}
-.order-list small:not(.result-count) {
-  color: #475f79;
-}
-.order-list .loading-label {
-  display: block;
-  margin-bottom: 12px;
-}
-.skeleton i:last-child {
-  height: 36px;
-  width: 100%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton i {
-    animation: pulse-row 1.3s ease-in-out infinite alternate;
-  }
-  @keyframes pulse-row {
-    to {
-      background: #dce7f3;
-    }
-  }
-}
 @media (max-width: 1250px) {
   .shell {
     --cols: 1.15fr 1.1fr 1fr 0.9fr 132px;
   }
 }
-@media (max-width: 1020px) {
-  aside.open {
-    transform: translateX(0);
-  }
-}
-@media (max-width: 790px) {
-  .order-list .field-label {
-    display: block;
-    font-size: 13px;
-  }
-  .order-list article {
-    align-items: start;
-    padding: 14px 12px;
-  }
-  .order-list .badge {
-    align-self: center;
-  }
-  .order-list .row-actions {
-    border-top: 1px solid var(--line);
-    padding-top: 12px;
-  }
-  .order-list .row-actions button {
-    min-height: 44px;
-  }
-  .skeleton i:last-child {
-    grid-column: 1/-1;
-  }
-}
-@media (max-width: 480px) {
-  .cards .badge:before {
-    display: none;
-  }
-}
-
-dialog.decision {
-  width: min(92vw, 448px);
-  padding: clamp(18px, 4vw, 28px);
-  background: white;
-}
-.decision header {
-  display: block;
-  text-align: center;
-  margin: 0;
-}
-.decision header button {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: transparent;
-  color: #64748b;
-  font-size: 24px;
-}
-.decision h2 {
-  font-size: 20px;
-}
-.decision-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 12px;
-  border-radius: 50%;
-  background: #ebf4ff;
-  color: #287cd8;
-}
-.decision-icon.reject {
-  background: #fff1f3;
-  color: #be2345;
-}
-.decision .ask {
-  padding: 0;
-}
-.decision p {
-  color: #596979;
-  font-size: 15px;
-  line-height: 1.8;
-}
-.decision strong {
-  color: var(--ink);
-}
-.decision footer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.decision footer button {
-  min-height: 44px;
-  padding: 8px;
-}
-.decision footer button:last-child {
-  background: #206bc0;
-  color: white;
-  border: none;
-}
-.decision footer button.danger {
-  background: #b91c42;
-}
 .steps [aria-current]::before {
   outline: 3px solid var(--color-tint);
   outline-offset: 2px;
-}
-.order-view .line:nth-of-type(odd) {
-  background: var(--color-canvas);
-  border-radius: 12px;
 }
 .steps li::before {
   content: '';
@@ -231,10 +44,6 @@ dialog.decision {
   height: 3px;
   background: var(--line);
 }
-.steps .done {
-  color: #087659;
-  font-weight: 700;
-}
 .steps li.done::before {
   content: '✓';
   background: #087659;
@@ -242,55 +51,6 @@ dialog.decision {
 .steps li.done::after {
   background: #087659;
 }
-@media (min-width: 1100px) {
-  .order-view dl {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .order-view dt {
-    grid-row: 1;
-    color: #526985;
-  }
-}
-@media screen and (max-width: 900px) {
-  .order-view {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .order-heading {
-    flex-wrap: wrap;
-  }
-}
-@media screen and (max-width: 600px) {
-  .order-view {
-    gap: 12px;
-  }
-  .order-view h2 {
-    font-size: 18px;
-  }
-  .order-view dl {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3px;
-  }
-  .order-view dt {
-    margin-top: 6px;
-    color: #475f79;
-  }
-  .steps li {
-    font-size: 13px;
-  }
-  .facts {
-    grid-template-columns: 1fr;
-  }
-  .facts > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .controls button {
-    flex: auto;
-  }
-}
-
 @media print {
   /* Cover the site's dark body on each printed page, including the last one. */
   :host {
