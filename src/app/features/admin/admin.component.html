@@ -113,6 +113,25 @@
           الباقات
         </button>
         </details>
+        <details class="mb-2 border-b border-divider" [open]="section() === 'team' || section() === 'working-hours'">
+          <summary class="cursor-pointer px-3 py-2 font-bold text-slate-600 focus-visible:outline-action">إدارة الشركة</summary>
+          <button type="button" routerLink="/admin/team" (click)="closeMobileMenu()"
+            [class.active]="section() === 'team'" [attr.aria-current]="section() === 'team' ? 'page' : null"
+            class="mb-2 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 font-bold text-slate-600 focus-visible:outline-action">
+            <svg aria-hidden="true" class="size-5 fill-none stroke-current stroke-[1.7]" viewBox="0 0 24 24" stroke-linecap="round">
+              <circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2m0-17a4 4 0 0 1 0 8m2 3q4 1 4 6"/>
+            </svg>
+            فريق العمل
+          </button>
+          <button type="button" routerLink="/admin/working-hours" (click)="closeMobileMenu()"
+            [class.active]="section() === 'working-hours'" [attr.aria-current]="section() === 'working-hours' ? 'page' : null"
+            class="mb-2 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 font-bold text-slate-600 focus-visible:outline-action">
+            <svg aria-hidden="true" class="size-5 fill-none stroke-current stroke-[1.7]" viewBox="0 0 24 24" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+            </svg>
+            مواعيد العمل
+          </button>
+        </details>
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/programs" (click)="closeMobileMenu()" [class.active]="section() === 'programs'">

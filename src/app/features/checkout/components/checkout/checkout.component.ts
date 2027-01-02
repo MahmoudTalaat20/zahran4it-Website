@@ -8,6 +8,8 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { DropdownItem } from '../../../../core/models/auth.model';
 import { CartService } from '../../../cart/services/cart.service';
 import { OrderService } from '../../services/order.service';
+import { UserAddressService } from '../../../profile/services/user-address.service';
+import { UserAddress } from '../../../profile/models/user-address.model';
 
 @Component({
   selector: 'app-checkout',
@@ -21,6 +23,12 @@ export class CheckoutComponent implements OnInit {
   private authService = inject(AuthService);
   cartService = inject(CartService);
   private orderService = inject(OrderService);
+  private addressService = inject(UserAddressService);
+
+  savedAddresses = this.addressService.addresses;
+  loadingAddresses = this.addressService.isLoading;
+  selectedAddressId = signal<number | 'custom'>('custom');
+  private pendingCityId: number | null = null;
 
   governments = signal<DropdownItem[]>([]);
   cities = signal<DropdownItem[]>([]);
@@ -75,6 +83,53 @@ export class CheckoutComponent implements OnInit {
 
     this.loadPhones();
     this.loadMethods();
+    this.loadSavedAddresses();
+  }
+
+  loadSavedAddresses(): void {
+    this.addressService.getMyAddresses().subscribe({
+      next: (list) => {
+        if (list.length > 0 && this.selectedAddressId() === 'custom' && !this.checkoutForm.controls.address.value) {
+          this.selectSavedAddress(list[0]);
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  selectSavedAddress(addr: UserAddress): void {
+    this.selectedAddressId.set(addr.id);
+    const { governmentId, cityId, address } = this.checkoutForm.controls;
+    address.setValue(addr.address);
+    this.pendingCityId = addr.cityId;
+
+    if (governmentId.value === addr.governmentId && this.cities().some((c) => c.id === addr.cityId)) {
+      cityId.enable({ emitEvent: false });
+      cityId.setValue(addr.cityId, { emitEvent: false });
+      this.pendingCityId = null;
+      return;
+    }
+
+    if (governmentId.value === addr.governmentId) {
+      this.cityRequests.next(addr.governmentId);
+    } else {
+      governmentId.setValue(addr.governmentId);
+    }
+  }
+
+  useCustomAddress(): void {
+    this.selectedAddressId.set('custom');
+    this.pendingCityId = null;
+    this.checkoutForm.patchValue({ governmentId: 0, address: '' });
+    this.checkoutForm.controls.cityId.reset({ value: 0, disabled: true }, { emitEvent: false });
+  }
+
+  addressGovName(addr: UserAddress): string {
+    return (
+      addr.governmentName_Ar ||
+      this.governments().find((g) => g.id === addr.governmentId)?.name ||
+      `محافظة #${addr.governmentId}`
+    );
   }
 
   phones = signal<string[]>([]);
@@ -173,7 +228,13 @@ export class CheckoutComponent implements OnInit {
       if (!list) return;
       this.cities.set(list);
       this.cityError.set(!list.length);
-      if (list.length) cityId.enable({ emitEvent: false });
+      if (list.length) {
+        cityId.enable({ emitEvent: false });
+        if (this.pendingCityId && list.some(c => c.id === this.pendingCityId)) {
+          cityId.setValue(this.pendingCityId, { emitEvent: false });
+        }
+      }
+      this.pendingCityId = null;
     });
 
     governmentId.valueChanges.pipe(distinctUntilChanged(), takeUntilDestroyed())

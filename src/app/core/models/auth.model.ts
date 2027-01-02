@@ -79,6 +79,17 @@ export interface DropdownItem {
   name: string;
 }
 
+export interface UpdateUserProfileRequest {
+  fullName: string;
+  email: string;
+  mobile: string;
+  defaultLang?: string;
+  governmentId?: number;
+  cityId?: number;
+  address?: string;
+  addressId?: number;
+}
+
 /**
  * Client-side session representation derived from login response / user input
  */
@@ -93,5 +104,10 @@ export interface AuthUserSession {
   userTypeId?: number;
   isAdmin?: boolean;
   deviceId?: number;
+  defaultLang?: string;
+  isInTop?: boolean;
+  governmentId?: number;
+  cityId?: number;
+  address?: string;
   raw?: unknown;
 }

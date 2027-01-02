@@ -112,37 +112,285 @@
 
     <!-- Personal Details Card -->
     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6">
-      <h3 class="text-lg font-extrabold text-[#0B1524] mb-4 pb-3 border-b border-slate-100">
-        المعلومات الشخصية
-      </h3>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+        <h3 class="text-lg font-extrabold text-[#0B1524]">
+          المعلومات الشخصية
+        </h3>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-        <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
-          <span class="block text-[11px] font-semibold text-slate-400 mb-1">الاسم بالكامل</span>
-          <span class="font-bold text-[#0B1524]">{{ authService.displayName() }}</span>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
-          <span class="block text-[11px] font-semibold text-slate-400 mb-1">اسم المستخدم</span>
-          <span class="font-bold text-[#0B1524]" dir="ltr">
-            {{ authService.currentUser()?.username || '—' }}
-          </span>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
-          <span class="block text-[11px] font-semibold text-slate-400 mb-1">البريد الإلكتروني</span>
-          <span class="font-bold text-[#0B1524]" dir="ltr">
-            {{ authService.currentUser()?.email || '—' }}
-          </span>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
-          <span class="block text-[11px] font-semibold text-slate-400 mb-1">رقم الهاتف</span>
-          <span class="font-bold text-[#0B1524]" dir="ltr">
-            {{ authService.currentUser()?.mobile || '—' }}
-          </span>
-        </div>
+        @if (!isEditingProfile()) {
+          <button
+            type="button"
+            (click)="startEditProfile()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAF3FD] hover:bg-blue-100 text-[#287CD8] text-xs font-bold transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>تعديل البيانات</span>
+          </button>
+        }
       </div>
+
+      @if (profileError(); as pErr) {
+        <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold" role="alert">
+          {{ pErr }}
+        </div>
+      }
+      @if (profileSuccess(); as pOk) {
+        <div class="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold" role="status">
+          {{ pOk }}
+        </div>
+      }
+
+      @if (isEditingProfile()) {
+        <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الاسم بالكامل *</label>
+              <input
+                type="text"
+                formControlName="fullName"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white"
+              />
+              @if (profileForm.controls.fullName.touched && profileForm.controls.fullName.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">يرجى إدخال الاسم بالكامل (حرفان على الأقل).</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم الهاتف *</label>
+              <input
+                type="tel"
+                dir="ltr"
+                formControlName="mobile"
+                placeholder="01xxxxxxxxx"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white"
+              />
+              @if (profileForm.controls.mobile.touched && profileForm.controls.mobile.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">يرجى إدخال رقم موبايل مصري صحيح.</p>
+              }
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني *</label>
+              <input
+                type="email"
+                dir="ltr"
+                formControlName="email"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#287CD8] focus:bg-white"
+              />
+              @if (profileForm.controls.email.touched && profileForm.controls.email.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">يرجى إدخال بريد إلكتروني صحيح.</p>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            <button
+              type="submit"
+              [disabled]="isSavingProfile()"
+              class="px-5 py-2.5 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60"
+            >
+              {{ isSavingProfile() ? 'جاري الحفظ...' : 'حفظ التعديلات' }}
+            </button>
+            <button
+              type="button"
+              (click)="cancelEditProfile()"
+              [disabled]="isSavingProfile()"
+              class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all cursor-pointer disabled:opacity-60"
+            >
+              إلغاء
+            </button>
+          </div>
+        </form>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
+            <span class="block text-[11px] font-semibold text-slate-400 mb-1">الاسم بالكامل</span>
+            <span class="font-bold text-[#0B1524]">{{ authService.displayName() }}</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
+            <span class="block text-[11px] font-semibold text-slate-400 mb-1">اسم المستخدم</span>
+            <span class="font-bold text-[#0B1524]" dir="ltr">
+              {{ authService.currentUser()?.username || '—' }}
+            </span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
+            <span class="block text-[11px] font-semibold text-slate-400 mb-1">البريد الإلكتروني</span>
+            <span class="font-bold text-[#0B1524]" dir="ltr">
+              {{ authService.currentUser()?.email || '—' }}
+            </span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
+            <span class="block text-[11px] font-semibold text-slate-400 mb-1">رقم الهاتف</span>
+            <span class="font-bold text-[#0B1524]" dir="ltr">
+              {{ authService.currentUser()?.mobile || '—' }}
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Saved Addresses Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#0B1524]">عناويني المحفوظة</h3>
+          <p class="text-xs text-slate-500 mt-0.5">احفظ عناوين التوصيل لتسهيل إتمام الطلبات القادمة.</p>
+        </div>
+        <button
+          type="button"
+          (click)="toggleAddressForm()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+          [class]="isAddressFormOpen()
+            ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            : 'bg-[#287CD8] hover:bg-blue-700 text-white shadow-xs'"
+        >
+          <span>{{ isAddressFormOpen() ? 'إغلاق النموذج' : '＋ إضافة عنوان جديد' }}</span>
+        </button>
+      </div>
+
+      @if (addressError(); as aErr) {
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold" role="alert">
+          {{ aErr }}
+        </div>
+      }
+      @if (addressSuccess(); as aOk) {
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold" role="status">
+          {{ aOk }}
+        </div>
+      }
+
+      @if (isAddressFormOpen()) {
+        <form [formGroup]="addressForm" (ngSubmit)="onAddAddress()" class="p-4 sm:p-5 rounded-2xl bg-canvas border border-slate-200/80 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">المحافظة *</label>
+              <select
+                formControlName="governmentId"
+                (change)="onGovernmentChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8]"
+              >
+                <option [ngValue]="0">اختر المحافظة</option>
+                @for (gov of governments(); track gov.id) {
+                  <option [ngValue]="gov.id">{{ gov.name }}</option>
+                }
+              </select>
+              @if (addressForm.controls.governmentId.touched && addressForm.controls.governmentId.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">يرجى اختيار المحافظة.</p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">المدينة / المركز *</label>
+              <select
+                formControlName="cityId"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8] disabled:opacity-60"
+              >
+                <option [ngValue]="0">{{ isLoadingCities() ? 'جاري التحميل...' : 'اختر المدينة' }}</option>
+                @for (city of cities(); track city.id) {
+                  <option [ngValue]="city.id">{{ city.name }}</option>
+                }
+              </select>
+              @if (addressForm.controls.cityId.touched && addressForm.controls.cityId.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">يرجى اختيار المدينة.</p>
+              }
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">العنوان بالتفصيل *</label>
+              <input
+                type="text"
+                formControlName="address"
+                placeholder="الشارع، رقم العقار، الدور، علامة مميزة"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#287CD8]"
+              />
+              @if (addressForm.controls.address.touched && addressForm.controls.address.invalid) {
+                <p class="mt-1 text-[11px] font-semibold text-rose-600">أدخل العنوان بالتفصيل (5 أحرف على الأقل).</p>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="submit"
+              [disabled]="isSavingAddress() || isLoadingCities()"
+              class="px-5 py-2.5 rounded-xl bg-[#287CD8] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60"
+            >
+              {{ isSavingAddress() ? 'جاري الحفظ...' : 'حفظ العنوان' }}
+            </button>
+            <button
+              type="button"
+              (click)="toggleAddressForm()"
+              [disabled]="isSavingAddress()"
+              class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              إلغاء
+            </button>
+          </div>
+        </form>
+      }
+
+      @if (addressService.isLoading()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-pulse">
+          <div class="h-24 rounded-xl bg-slate-100"></div>
+          <div class="h-24 rounded-xl bg-slate-100"></div>
+        </div>
+      } @else if (addressService.addresses().length === 0) {
+        <div class="p-6 rounded-xl bg-canvas border border-dashed border-slate-300 text-center">
+          <p class="text-sm font-semibold text-slate-600">لا توجد عناوين محفوظة حتى الآن.</p>
+          <p class="text-xs text-slate-400 mt-1">أضف عنوانك الأول لتسهيل خطوة التوصيل عند الطلب.</p>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          @for (addr of addressService.addresses(); track addr.id) {
+            <div class="p-4 rounded-xl bg-canvas border border-slate-200/80 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#287CD8]">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#EAF3FD]">{{ addressGovName(addr) }}</span>
+                  @if (addr.cityName_Ar) {
+                    <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">{{ addr.cityName_Ar }}</span>
+                  }
+                </div>
+                <p class="text-sm font-bold text-[#0B1524] leading-relaxed">{{ addr.address }}</p>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/70">
+                @if (confirmDeleteAddressId() === addr.id) {
+                  <span class="text-[11px] font-semibold text-rose-600 me-auto">تأكيد الحذف؟</span>
+                  <button
+                    type="button"
+                    (click)="cancelDeleteAddress()"
+                    [disabled]="deletingAddressId() === addr.id"
+                    class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-xs font-bold cursor-pointer"
+                  >
+                    تراجع
+                  </button>
+                  <button
+                    type="button"
+                    (click)="confirmDeleteAddress(addr.id)"
+                    [disabled]="deletingAddressId() === addr.id"
+                    class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {{ deletingAddressId() === addr.id ? 'جارٍ الحذف...' : 'نعم، احذف' }}
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="askDeleteAddress(addr.id)"
+                    class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    حذف العنوان
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
     </div>
 
     <!-- Change Password Card -->

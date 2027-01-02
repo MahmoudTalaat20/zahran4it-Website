@@ -21,6 +21,7 @@ import {
   RegisterRequest,
   SendOtpRequest,
   SetLoggedInDeviceRequest,
+  UpdateUserProfileRequest,
   ValidateOtpRequest,
 } from '../models/auth.model';
 
@@ -326,17 +327,75 @@ export class AuthService {
         const updated: AuthUserSession = {
           ...existing,
           userId,
+          userTypeId: this.pickNumber(data, ['userTypeId']) ?? existing.userTypeId,
           fullName: this.pickString(data, ['fullName', 'fullname', 'name']) || existing.fullName,
           username: this.pickString(data, ['username', 'userName']) || existing.username,
           email: this.pickString(data, ['email']) || existing.email,
           mobile: this.pickString(data, ['mobile', 'phone']) || existing.mobile,
           photoURL: this.pickString(data, ['photoURL', 'photoUrl']) ?? existing.photoURL,
+          defaultLang: this.pickString(data, ['defaultLang']) ?? existing.defaultLang,
+          isInTop: typeof data['isInTop'] === 'boolean' ? data['isInTop'] : existing.isInTop,
+          governmentId: this.pickNumber(data, ['governmentId']) ?? existing.governmentId,
+          cityId: this.pickNumber(data, ['cityId']) ?? existing.cityId,
+          address: this.pickString(data, ['address']) ?? existing.address,
         };
         this.saveSession(updated);
         return updated;
       }),
       catchError(() => of(this.currentUser()))
     );
+  }
+
+  /**
+   * PUT /api/Users/{id}
+   * تحديث البيانات الشخصية للمستخدم
+   */
+  updateUserProfile(payload: UpdateUserProfileRequest): Observable<AuthApiResponse<unknown>> {
+    const userId = this.getCurrentUserId();
+    if (!userId) {
+      return throwError(() => new Error('تعذر تحديد معرف المستخدم الحالي.'));
+    }
+
+    const existing = this.currentUser();
+    const body = {
+      id: userId,
+      userTypeId: existing?.userTypeId ?? 1,
+      fullName: payload.fullName.trim(),
+      email: payload.email.trim(),
+      mobile: payload.mobile.trim(),
+      defaultLang: payload.defaultLang || existing?.defaultLang || 'ar',
+      isInTop: existing?.isInTop ?? false,
+      governmentId: payload.governmentId ?? existing?.governmentId ?? 0,
+      cityId: payload.cityId ?? existing?.cityId ?? 0,
+      address: payload.address?.trim() ?? existing?.address ?? '',
+    };
+
+    let params = new HttpParams();
+    if (payload.addressId && payload.addressId > 0) {
+      params = params.set('addressId', payload.addressId.toString());
+    }
+
+    return this.http
+      .put<AuthApiResponse<unknown>>(`${this.usersEndpoint}/${userId}`, body, { params })
+      .pipe(
+        tap(() => {
+          const current = this.currentUser();
+          if (current) {
+            this.saveSession({
+              ...current,
+              userId,
+              fullName: body.fullName,
+              email: body.email,
+              mobile: body.mobile,
+              defaultLang: body.defaultLang,
+              governmentId: body.governmentId,
+              cityId: body.cityId,
+              address: body.address,
+            });
+          }
+        }),
+        catchError((err) => this.handleError(err))
+      );
   }
 
   /**

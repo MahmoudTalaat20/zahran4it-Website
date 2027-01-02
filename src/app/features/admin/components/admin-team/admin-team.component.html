@@ -1,0 +1,118 @@
+<div class="@container [&_button]:cursor-pointer [&_button]:transition-colors [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-50 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-action">
+  <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <svg class="size-12 rounded-2xl bg-tint p-3 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2m0-17a4 4 0 0 1 0 8m2 3q4 1 4 6"/>
+      </svg>
+      <div><p class="text-sm text-slate-600">إدارة الشركة</p><h1 class="text-2xl font-extrabold md:text-3xl">فريق العمل</h1></div>
+    </div>
+    <div class="flex gap-2 max-sm:w-full">
+      <button class="min-h-11 rounded-full border border-divider bg-white px-4 font-bold text-action hover:bg-tint max-sm:flex-1" [disabled]="loading() || busy()" (click)="load()">تحديث</button>
+      <button class="flex min-h-11 items-center justify-center gap-2 rounded-full bg-action px-5 font-bold text-white hover:bg-blue-700 max-sm:flex-auto" [disabled]="loading() || busy() || uncertain()" (click)="open('new')">
+        <svg class="size-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>إضافة عضو
+      </button>
+    </div>
+  </header>
+  <form role="search" class="mb-5 flex items-center gap-2 rounded-full border border-divider bg-white p-1.5 ps-4 shadow-sm focus-within:ring-2 focus-within:ring-action" (ngSubmit)="load(1, search)">
+    <svg class="size-5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" class="min-w-0 flex-1 py-2 outline-none placeholder:text-slate-500" name="search" [(ngModel)]="search" placeholder="ابحث في فريق العمل" aria-label="بحث في فريق العمل" [disabled]="loading() || busy()">
+    <button class="min-h-11 rounded-full bg-action px-5 font-bold text-white hover:bg-blue-700" [disabled]="loading() || busy()">بحث</button>
+  </form>
+  @if (notice()) { <p role="status" class="mb-4 rounded-xl bg-emerald-50 p-4 text-emerald-800">{{ notice() }}</p> }
+  @if (busy() && !panel.open) { <p role="status" class="mb-3 text-action">جارٍ تحميل بيانات العضو…</p> }
+  @if (error()) {
+    <div role="alert" class="rounded-2xl bg-rose-50 p-6 text-center text-rose-800">
+      <p>{{ error() }}</p>
+      <button (click)="load()" class="mt-3 min-h-11 rounded-full border border-rose-200 bg-white px-5 font-bold">تحديث القائمة</button>
+    </div>
+  } @else {
+    <section class="rounded-[22px] border border-divider bg-white p-3 shadow-[0_6px_24px_#102d5308] sm:p-5" aria-labelledby="team-heading" [attr.aria-busy]="loading()">
+      <header class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-divider pb-4">
+        <h2 class="flex items-center gap-2 text-lg font-extrabold" id="team-heading">{{ applied ? 'نتائج البحث' : 'أعضاء الفريق' }}
+          @if (!loading() && total() !== null) { <span class="rounded-full bg-tint px-3 py-1 text-sm text-action">{{ total() }}</span> }
+        </h2>
+        @if (applied) { <button class="min-h-11 px-2 font-bold text-action" [disabled]="loading() || busy()" (click)="load(1, '')">عرض الكل</button> }
+      </header>
+      <div class="grid grid-cols-1 gap-4 @[500px]:grid-cols-2 @[760px]:grid-cols-3 @[1020px]:grid-cols-4">
+        @if (loading()) {
+          <span class="sr-only" role="status">جارٍ تحميل فريق العمل…</span>
+          @for (i of [1,2,3,4]; track i) { <div class="h-64 rounded-2xl bg-canvas motion-safe:animate-pulse" aria-hidden="true"></div> }
+        } @else {
+          @for (row of rows(); track row.id) {
+            <article class="flex min-w-0 flex-col items-center rounded-2xl border border-divider p-4 text-center transition-shadow hover:border-blue-200 hover:shadow-md">
+              <div class="relative mb-4 mt-2">
+                <div class="relative grid size-24 place-items-center overflow-hidden rounded-full bg-tint text-3xl font-extrabold text-action ring-4 ring-canvas">
+                  <span aria-hidden="true">{{ row.name.charAt(0) || '—' }}</span>
+                  @if (row.photoURL) {
+                    <img class="absolute inset-0 size-full object-cover" [src]="row.photoURL" alt="" loading="lazy" (error)="$any($event.target).hidden = true">
+                  }
+                </div>
+                <button class="absolute -bottom-1 -end-2 grid size-11 place-items-center rounded-full border-2 border-white bg-tint text-action shadow-sm hover:bg-blue-100" (click)="open('photo', row)" [disabled]="busy()" [attr.aria-label]="'إدارة صورة ' + (row.name || row.id)" title="إدارة الصورة">
+                  <svg class="size-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+                </button>
+              </div>
+              <h3 class="mb-1 max-w-full text-lg font-extrabold" dir="auto">{{ row.name || 'بدون اسم' }}</h3>
+              <p class="mb-5 max-w-full text-sm text-slate-600" dir="auto">{{ row.title || 'المسمى غير محدد' }}</p>
+              <footer class="mt-auto grid w-full grid-cols-2 gap-2 border-t border-divider pt-3 text-sm font-bold">
+                <button class="flex min-h-11 items-center justify-center gap-1 rounded-full bg-tint text-action hover:bg-blue-100" [disabled]="busy()" (click)="open('edit', row)" [attr.aria-label]="'تعديل ' + (row.name || row.id)">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>تعديل
+                </button>
+                <button class="flex min-h-11 items-center justify-center gap-1 rounded-full bg-rose-50 text-rose-800 hover:bg-rose-100" [disabled]="busy()" (click)="open('remove', row)" [attr.aria-label]="'حذف ' + (row.name || row.id)">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>حذف
+                </button>
+              </footer>
+            </article>
+          } @empty {
+            <p role="status" class="col-span-full rounded-2xl bg-canvas px-3 py-12 text-center text-slate-600">{{ applied ? 'لا يوجد أعضاء يطابقون البحث.' : 'لا يوجد أعضاء في هذه الصفحة.' }}</p>
+          }
+        }
+      </div>
+      @if (!loading() && (more() || page() > 1)) {
+        <footer class="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm font-bold">
+          <button class="min-h-11 rounded-full bg-tint px-4 text-action" [disabled]="busy() || page() === 1" (click)="load(page()-1)">السابق</button>
+          <span aria-current="page">صفحة {{ page() }}</span>
+          <button class="min-h-11 rounded-full bg-tint px-4 text-action" [disabled]="busy() || !more()" (click)="load(page()+1)">التالي</button>
+        </footer>
+      }
+    </section>
+  }
+  <dialog #panel class="m-auto max-h-[90dvh] w-[min(94vw,480px)] overflow-auto rounded-3xl bg-white p-5 text-navy shadow-xl backdrop:bg-navy/50 backdrop:backdrop-blur-sm sm:p-7" aria-labelledby="team-action" (close)="resetPhoto()" (cancel)="busy() && $event.preventDefault()">
+    @let action = mode();
+    @let deleting = action === 'remove' || action === 'removePhoto';
+    <h2 id="team-action" class="mb-4 border-b border-divider pb-4 text-xl font-extrabold">{{ headings[action] }}</h2>
+    <form (ngSubmit)="save()">
+      <fieldset class="min-w-0 space-y-4" [disabled]="busy()">
+        @if (deleting) {
+          <p class="rounded-xl bg-rose-50 p-4 leading-8 text-rose-900">هل تريد حذف {{ action === 'remove' ? 'العضو' : 'صورة العضو' }} <strong>{{ name || selected()?.id }}</strong>؟ {{ action === 'removePhoto' ? 'ستبقى بيانات العضو كما هي.' : 'لا يمكن التراجع عن الحذف.' }}</p>
+        } @else {
+          @if (action !== 'photo') {
+            <label class="grid gap-2 text-sm font-bold">اسم العضو
+              <input required name="name" [(ngModel)]="name" dir="auto" class="min-h-12 min-w-0 rounded-xl border border-divider bg-canvas px-3 text-base focus:outline-action">
+            </label>
+            <label class="grid gap-2 text-sm font-bold">المسمى الوظيفي
+              <input required name="title" [(ngModel)]="title" dir="auto" class="min-h-12 min-w-0 rounded-xl border border-divider bg-canvas px-3 text-base focus:outline-action">
+            </label>
+          } @else { <p class="font-bold">{{ name || selected()?.id }}</p> }
+          @if (action !== 'edit') {
+            <app-image-upload-dropzone [label]="action === 'new' ? 'صورة العضو (اختيارية)' : 'اختر صورة جديدة'"
+              hint="JPG أو PNG أو WebP حتى 5 ميجابايت" [previewSrc]="preview() || selected()?.photoURL || null"
+              [disabled]="busy() || reading()" (fileSelected)="choose($event)" />
+            @if (reading()) { <p role="status">جارٍ قراءة الصورة…</p> }
+            @if (photoError()) { <p role="alert" class="text-rose-800">{{ photoError() }}</p> }
+            @if (preview() || photoError()) {
+              <button type="button" class="min-h-11 font-bold text-action" (click)="resetPhoto()">إلغاء اختيار الصورة</button>
+            } @else if (action === 'photo' && selected()?.photoURL) {
+              <button type="button" class="min-h-11 font-bold text-rose-800" (click)="mode.set('removePhoto')">حذف الصورة</button>
+            }
+          }
+        }
+      </fieldset>
+      <footer class="mt-5 flex flex-wrap gap-3 border-t border-divider pt-4 font-bold">
+        <button type="button" class="min-h-11 flex-auto rounded-full border border-divider whitespace-nowrap px-2 text-sm sm:px-4 text-action" [disabled]="busy()" (click)="panel.close()">إلغاء</button>
+        <button type="submit" class="min-h-11 flex-auto rounded-full whitespace-nowrap px-2 text-sm sm:px-4 text-white" [class]="deleting ? 'bg-rose-700' : 'bg-action'" [disabled]="!canSave()">
+          {{ busy() ? 'جارٍ التنفيذ…' : deleting ? 'تأكيد الحذف' : action === 'new' ? 'إضافة العضو' : action === 'photo' ? 'حفظ الصورة' : 'حفظ التعديلات' }}
+        </button>
+      </footer>
+    </form>
+  </dialog>
+</div>

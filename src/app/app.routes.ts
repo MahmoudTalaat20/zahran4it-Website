@@ -101,6 +101,16 @@ export const routes: Routes = [
           { path: 'reviews/:contentId/edit', data: { section: 'reviews', mode: 'edit' }, loadComponent: () => import('./features/admin/components/admin-home-content/admin-home-content.component').then(m => m.AdminHomeContentComponent) },
         ],
       },
+      {
+        path: 'team',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/admin/components/admin-team/admin-team.component').then(m => m.AdminTeamComponent),
+      },
+      {
+        path: 'working-hours',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/admin/components/admin-hours/admin-hours.component').then(m => m.AdminHoursComponent),
+      },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],
     canActivate: [authGuard, adminGuard],

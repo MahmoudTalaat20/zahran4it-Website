@@ -2,7 +2,11 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs/operators';
 import { AuthService } from '../../../../core/services/auth.service';
+import { DropdownItem } from '../../../../core/models/auth.model';
+import { UserAddressService } from '../../services/user-address.service';
+import { UserAddress } from '../../models/user-address.model';
 
 @Component({
   selector: 'app-profile',
@@ -13,12 +17,28 @@ import { AuthService } from '../../../../core/services/auth.service';
 })
 export class ProfileComponent implements OnInit {
   authService = inject(AuthService);
+  addressService = inject(UserAddressService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
   isLoading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
+
+  isEditingProfile = signal<boolean>(false);
+  isSavingProfile = signal<boolean>(false);
+  profileError = signal<string | null>(null);
+  profileSuccess = signal<string | null>(null);
+
+  governments = signal<DropdownItem[]>([]);
+  cities = signal<DropdownItem[]>([]);
+  isLoadingCities = signal<boolean>(false);
+  isAddressFormOpen = signal<boolean>(false);
+  isSavingAddress = signal<boolean>(false);
+  deletingAddressId = signal<number | null>(null);
+  confirmDeleteAddressId = signal<number | null>(null);
+  addressError = signal<string | null>(null);
+  addressSuccess = signal<string | null>(null);
 
   isPhotoUpdating = signal<boolean>(false);
   photoError = signal<string | null>(null);
@@ -30,6 +50,18 @@ export class ProfileComponent implements OnInit {
     return this.authService.resolvePhotoUrl(this.authService.currentUser()?.photoURL);
   });
 
+  profileForm = this.fb.nonNullable.group({
+    fullName: ['', [Validators.required, Validators.minLength(2)]],
+    email: ['', [Validators.required, Validators.email]],
+    mobile: ['', [Validators.required, Validators.pattern(/^01[0125]\d{8}$/)]],
+  });
+
+  addressForm = this.fb.nonNullable.group({
+    governmentId: [0, [Validators.required, Validators.min(1)]],
+    cityId: [{ value: 0, disabled: true }, [Validators.required, Validators.min(1)]],
+    address: ['', [Validators.required, Validators.minLength(5)]],
+  });
+
   changePasswordForm = this.fb.nonNullable.group({
     oldPassword: ['', [Validators.required]],
     newPassword: ['', [Validators.required, Validators.minLength(6)]],
@@ -37,7 +69,177 @@ export class ProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.authService.fetchUserProfile().subscribe();
+    this.authService.fetchUserProfile().subscribe((user) => {
+      if (user) {
+        this.syncProfileForm();
+      }
+    });
+    this.syncProfileForm();
+    this.authService.getGovernments().subscribe((list) => this.governments.set(list));
+    this.loadAddresses();
+  }
+
+  private syncProfileForm(): void {
+    const user = this.authService.currentUser();
+    this.profileForm.patchValue({
+      fullName: user?.fullName || '',
+      email: user?.email || '',
+      mobile: user?.mobile || '',
+    });
+  }
+
+  startEditProfile(): void {
+    this.syncProfileForm();
+    this.profileError.set(null);
+    this.profileSuccess.set(null);
+    this.isEditingProfile.set(true);
+  }
+
+  cancelEditProfile(): void {
+    this.isEditingProfile.set(false);
+    this.profileError.set(null);
+    this.syncProfileForm();
+  }
+
+  onSaveProfile(): void {
+    if (this.profileForm.invalid || this.isSavingProfile()) {
+      this.profileForm.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.profileForm.getRawValue();
+    this.isSavingProfile.set(true);
+    this.profileError.set(null);
+    this.profileSuccess.set(null);
+
+    this.authService
+      .updateUserProfile({
+        fullName: raw.fullName,
+        email: raw.email,
+        mobile: raw.mobile,
+      })
+      .pipe(finalize(() => this.isSavingProfile.set(false)))
+      .subscribe({
+        next: (res) => {
+          this.isEditingProfile.set(false);
+          this.profileSuccess.set(res?.message || 'تم تحديث بياناتك الشخصية بنجاح.');
+        },
+        error: (err: Error) => {
+          this.profileError.set(err.message);
+        },
+      });
+  }
+
+  loadAddresses(): void {
+    this.addressError.set(null);
+    this.addressService.getMyAddresses().subscribe({
+      error: (err: Error) => this.addressError.set(err.message),
+    });
+  }
+
+  toggleAddressForm(): void {
+    const next = !this.isAddressFormOpen();
+    this.isAddressFormOpen.set(next);
+    this.addressError.set(null);
+    this.addressSuccess.set(null);
+    if (next) {
+      this.addressForm.reset({ governmentId: 0, cityId: 0, address: '' });
+      this.addressForm.controls.cityId.disable();
+      this.cities.set([]);
+    }
+  }
+
+  onGovernmentChange(): void {
+    const govId = Number(this.addressForm.controls.governmentId.value);
+    const cityControl = this.addressForm.controls.cityId;
+    cityControl.reset(0);
+    cityControl.disable();
+    this.cities.set([]);
+
+    if (!govId || govId <= 0) return;
+
+    this.isLoadingCities.set(true);
+    this.authService
+      .getCities(govId)
+      .pipe(finalize(() => this.isLoadingCities.set(false)))
+      .subscribe({
+        next: (list) => {
+          this.cities.set(list);
+          if (list.length > 0) {
+            cityControl.enable();
+          }
+        },
+        error: () => this.cities.set([]),
+      });
+  }
+
+  onAddAddress(): void {
+    if (this.addressForm.invalid || this.isSavingAddress()) {
+      this.addressForm.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.addressForm.getRawValue();
+    this.isSavingAddress.set(true);
+    this.addressError.set(null);
+    this.addressSuccess.set(null);
+
+    this.addressService
+      .addAddress({
+        governmentId: Number(raw.governmentId),
+        cityId: Number(raw.cityId),
+        address: raw.address,
+      })
+      .pipe(finalize(() => this.isSavingAddress.set(false)))
+      .subscribe({
+        next: () => {
+          this.isAddressFormOpen.set(false);
+          this.addressForm.reset({ governmentId: 0, cityId: 0, address: '' });
+          this.addressForm.controls.cityId.disable();
+          this.addressSuccess.set('تمت إضافة العنوان بنجاح.');
+          this.loadAddresses();
+        },
+        error: (err: Error) => {
+          this.addressError.set(err.message);
+        },
+      });
+  }
+
+  askDeleteAddress(id: number): void {
+    this.confirmDeleteAddressId.set(id);
+    this.addressError.set(null);
+  }
+
+  cancelDeleteAddress(): void {
+    this.confirmDeleteAddressId.set(null);
+  }
+
+  confirmDeleteAddress(id: number): void {
+    if (this.deletingAddressId()) return;
+    this.deletingAddressId.set(id);
+    this.addressError.set(null);
+    this.addressSuccess.set(null);
+
+    this.addressService
+      .deleteAddress(id)
+      .pipe(finalize(() => this.deletingAddressId.set(null)))
+      .subscribe({
+        next: () => {
+          this.confirmDeleteAddressId.set(null);
+          this.addressSuccess.set('تم حذف العنوان بنجاح.');
+        },
+        error: (err: Error) => {
+          this.addressError.set(err.message);
+        },
+      });
+  }
+
+  addressGovName(addr: UserAddress): string {
+    return (
+      addr.governmentName_Ar ||
+      this.governments().find((g) => g.id === addr.governmentId)?.name ||
+      `محافظة #${addr.governmentId}`
+    );
   }
 
   onPhotoSelected(event: Event): void {

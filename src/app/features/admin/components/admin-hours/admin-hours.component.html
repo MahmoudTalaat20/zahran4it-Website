@@ -1,0 +1,94 @@
+<div class="@container [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-50 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-action">
+  <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <svg viewBox="0 0 24 24" class="size-12 rounded-2xl bg-tint p-3 text-action" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
+      </svg>
+      <div><p class="text-sm text-slate-600">إدارة الشركة</p><h1 class="text-2xl font-extrabold md:text-3xl">مواعيد العمل</h1></div>
+    </div>
+    <button class="flex min-h-11 items-center justify-center gap-2 rounded-full border border-divider bg-white px-5 font-bold text-action hover:bg-tint max-sm:w-full" (click)="load()" [disabled]="loading() || saving()">
+      <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>تحديث الجدول
+    </button>
+  </header>
+  @if (notice()) { <p class="mb-4 rounded-2xl bg-emerald-50 p-4 text-emerald-800" role="status">{{ notice() }}</p> }
+  <section class="rounded-[22px] border border-divider bg-white p-3 shadow-[0_6px_24px_#102d5308] sm:p-5" aria-labelledby="schedule-heading">
+    <header class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-divider pb-4">
+      <h2 id="schedule-heading" class="flex items-center gap-2 text-lg font-extrabold">
+        <svg class="size-6 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 14h3m4 0h3M7 17h3"/>
+        </svg>الجدول الأسبوعي
+      </h2>
+      @if (!loading() && !error()) {
+        <span class="rounded-full bg-tint px-3 py-1 text-sm font-bold text-action">المواعيد المسجلة {{ rows().length }}</span>
+      }
+    </header>
+    @if (loading()) {
+      <p role="status" class="mb-3 text-slate-600">جارٍ تحميل المواعيد…</p>
+      @for (i of [1,2,3,4,5,6,7]; track i) { <div class="mb-3 h-16 rounded-2xl bg-canvas motion-safe:animate-pulse" aria-hidden="true"></div> }
+    } @else if (error()) {
+      <div role="alert" class="rounded-2xl bg-rose-50 p-5 text-center text-rose-800">
+        <p>{{ error() }}</p>
+        <button class="mt-3 min-h-11 rounded-full border border-rose-200 bg-white px-5 font-bold" (click)="load()">إعادة المحاولة</button>
+      </div>
+    } @else {
+      @if (!rows().length) { <p role="status" class="mb-3 rounded-xl bg-tint p-3 text-action">لا توجد مواعيد مسجلة. اختر اليوم لإضافة أول موعد.</p> }
+      <table class="w-full border-separate border-spacing-y-2 text-start @max-[680px]:block">
+        <caption class="sr-only">مواعيد العمل من السبت إلى الجمعة</caption>
+        <thead class="bg-canvas text-sm text-slate-600 [&_th]:p-3 [&_th]:text-start @max-[680px]:sr-only">
+          <tr><th scope="col" class="rounded-s-xl">اليوم</th><th scope="col">بداية العمل</th><th scope="col">نهاية العمل</th><th scope="col" class="rounded-e-xl"><span class="block text-center">الإجراءات</span></th></tr>
+        </thead>
+        <tbody class="@max-[680px]:grid @max-[680px]:gap-3">
+          @for (row of week(); track row.id || row.day_En) {
+            <tr class="hover:bg-canvas @min-[680px]:[&>*]:border-y @min-[680px]:[&>*]:border-divider @min-[680px]:[&>*]:p-3 @max-[680px]:grid @max-[680px]:grid-cols-2 @max-[680px]:gap-3 @max-[680px]:rounded-2xl @max-[680px]:border @max-[680px]:border-divider @max-[680px]:p-3">
+              <th scope="row" class="rounded-s-2xl text-start @min-[680px]:border-s @max-[680px]:col-span-full">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="grid size-10 place-items-center rounded-xl bg-tint text-action">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
+                  </span>
+                  <div><strong>{{ row.day_Ar || row.day_En || 'يوم غير معروف' }}</strong><small class="block text-sm font-medium text-slate-600" lang="en">{{ row.day_En }}</small></div>
+                </div>
+              </th>
+              @if (row.id) {
+                <td class="text-start font-bold tabular-nums"><small class="mb-1 block font-medium text-slate-600 @min-[680px]:hidden">بداية العمل</small><bdi>{{ row.fromHour || '—' }}</bdi>@if (preview(row.fromHour,row.toHour)) { <span class="ms-1 text-sm text-slate-600">ص</span> }</td>
+                <td class="text-start font-bold tabular-nums"><small class="mb-1 block font-medium text-slate-600 @min-[680px]:hidden">نهاية العمل</small><bdi>{{ row.toHour || '—' }}</bdi>@if (preview(row.fromHour,row.toHour); as label) { <span class="ms-1 text-sm text-slate-600">{{ label.slice(-1) }}</span> }</td>
+              } @else {
+                <td colspan="2" class="col-span-full text-start"><span class="rounded-full bg-canvas px-3 py-1 text-sm font-bold text-slate-600">غير محدد</span></td>
+              }
+              <td class="col-span-full rounded-e-2xl @min-[680px]:w-56 @min-[680px]:border-e">
+                <div class="flex flex-wrap gap-2 text-sm font-bold [&>button]:min-h-11 [&>button]:flex-1 [&>button]:rounded-full [&>button]:px-3">
+                  <button class="bg-tint text-action hover:bg-blue-100" (click)="open(panel,row)" [attr.aria-label]="(row.id ? 'تعديل موعد ' : 'إضافة موعد ') + (row.day_Ar || row.day_En)">
+                    {{ row.id ? 'تعديل' : '+ إضافة موعد' }}
+                  </button>
+                  @if (row.id) {
+                    <button class="bg-rose-50 text-rose-800 hover:bg-rose-100" (click)="open(panel,row,true)" [attr.aria-label]="'حذف موعد ' + (row.day_Ar || row.day_En)">حذف</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+  <dialog #panel aria-labelledby="hours-action" (cancel)="saving() && $event.preventDefault()" class="m-auto max-h-[90dvh] w-[min(94vw,460px)] overflow-auto rounded-3xl bg-white p-5 text-navy shadow-xl backdrop:bg-navy/50 backdrop:backdrop-blur-sm">
+    @if (draft; as row) {
+      <h2 id="hours-action" class="mb-4 border-b border-divider pb-4 text-xl font-extrabold">{{ deleting ? 'حذف' : row.id ? 'تعديل' : 'إضافة' }} موعد {{ row.day_Ar || row.day_En }}</h2>
+      <form (ngSubmit)="submit(panel)">
+        @if (deleting) {
+          <p class="rounded-xl bg-rose-50 p-4 leading-8 text-rose-900">هل تريد حذف الموعد من <bdi>{{ row.fromHour }}</bdi> إلى <bdi>{{ row.toHour }}</bdi>؟ لا يمكن التراجع عن الحذف.</p>
+        } @else {
+          <div class="grid grid-cols-2 gap-3 text-sm font-bold">
+            <label class="grid min-w-0 gap-2">بداية العمل<input name="start" [(ngModel)]="row.fromHour" [disabled]="saving()" required dir="ltr" placeholder="9" class="min-h-12 min-w-0 rounded-xl border border-divider bg-canvas px-2 text-center text-base focus:outline-action"></label>
+            <label class="grid min-w-0 gap-2">نهاية العمل<input name="end" [(ngModel)]="row.toHour" [disabled]="saving()" required dir="ltr" placeholder="5" class="min-h-12 min-w-0 rounded-xl border border-divider bg-canvas px-2 text-center text-base focus:outline-action"></label>
+          </div>
+          <p class="my-3 text-sm leading-6 text-slate-600">اكتب الساعة من 1 إلى 12، مثل 9 أو 9:30. يعرض الموقع البداية صباحًا والنهاية مساءً إذا كانت ساعتها أصغر من ساعة البداية.</p>
+          <p role="status" class="rounded-xl bg-tint p-3 text-center font-bold text-action">{{ preview(row.fromHour,row.toHour) || 'أدخل ساعتين صحيحتين ومختلفتين' }}</p>
+        }
+        <footer class="mt-5 flex flex-wrap gap-2 border-t border-divider pt-4 text-sm font-bold">
+          <button type="button" (click)="panel.close()" [disabled]="saving()" class="min-h-11 flex-auto rounded-full border border-divider px-3 text-action">إلغاء</button>
+          <button type="submit" [disabled]="saving() || (!deleting && !preview(row.fromHour,row.toHour))" class="min-h-11 flex-auto rounded-full px-3 text-white" [class]="deleting ? 'bg-rose-700' : 'bg-action'">{{ saving() ? 'جارٍ التنفيذ…' : deleting ? 'تأكيد الحذف' : 'حفظ الموعد' }}</button>
+        </footer>
+      </form>
+    }
+  </dialog>
+</div>
