@@ -1,3 +1,4 @@
+import { AdminAccess, contentIds } from '../../services/admin-access.service';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,10 +16,12 @@ export class AdminHomeContentComponent {
   private router=inject(Router);
   private route=inject(ActivatedRoute);
   readonly sections=contentSections;
-  readonly keys=contentKeys;
+  readonly access = inject(AdminAccess);
+  readonly keys=contentKeys.filter(key => this.access.can(contentIds[key]));
   readonly section=this.route.snapshot.data['section'] as ContentSection|undefined;
   readonly mode=this.route.snapshot.data['mode'] as 'new'|'edit'|undefined;
   readonly recordId=Number(this.route.snapshot.paramMap.get('contentId'));
+  readonly sectionId = this.section ? contentIds[this.section] : 0;
   readonly config=this.section?contentSections[this.section]:null;
   readonly base=['/admin/home-content'];
   readonly sectionLink=this.section?[...this.base,this.section]:this.base;

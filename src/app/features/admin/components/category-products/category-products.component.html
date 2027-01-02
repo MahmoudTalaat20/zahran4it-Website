@@ -16,7 +16,7 @@
       <a class="button inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white
         cursor-pointer no-underline min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto]
         focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" routerLink="/admin/categories">العودة للأقسام <svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
-      @if (category() && !uncertain()) { <a class="button primary inline-flex items-center justify-center border rounded-3xl font-bold text-white bg-action
+      @if (category() && !uncertain()) { <a [hidden]="!access.can(14,'insert')" class="button primary inline-flex items-center justify-center border rounded-3xl font-bold text-white bg-action
         cursor-pointer no-underline border-action min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto]
         focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [routerLink]="['/admin/categories',categoryId(),'products','new']"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة منتج</a> }
     }
@@ -69,10 +69,10 @@
             <label class="block text-[14px] font-bold min-w-0">وصف الصورة<input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
                                max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="photoDescription" [(ngModel)]="photoDescription" /></label>
             @if (selected(); as row) {
-              <div class="actions flex items-center flex-wrap gap-3 max-[580.01px]:gap-1.5"><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+              <div class="actions flex items-center flex-wrap gap-3 max-[580.01px]:gap-1.5"><button [hidden]="!access.can(14,'update')" class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
                 no-underline min-h-11 w-full py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
                 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="savePhoto()" [disabled]="!photo() || reading() || photoRefreshNeeded()">تحديث الصورة الرئيسية</button>
-              @if (mainPhotoUrl()) { <button type="button" class="danger inline-flex items-center justify-center border rounded-3xl font-bold text-[#a52848] bg-[#fff0f3]
+              @if (mainPhotoUrl()) { <button [hidden]="!access.can(14,'delete')" type="button" class="danger inline-flex items-center justify-center border rounded-3xl font-bold text-[#a52848] bg-[#fff0f3]
                 cursor-pointer no-underline min-h-11 border-[#f4dce2] w-full py-[9px] px-[15px] gap-[7px]
                 max-[580.01px]:flex-[1_1_auto] disabled:opacity-50 disabled:cursor-default focus-visible:outline-2
                 focus-visible:outline-action focus-visible:outline-offset-2" (click)="askDelete(row,true)" [disabled]="reading() || photoRefreshNeeded()">حذف الصورة الرئيسية</button> }
@@ -179,9 +179,9 @@
               focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [attr.aria-label]="'إجراءات ' + (item.name_Ar || item.name_En)"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.2M12 12v.2M12 19v.2" stroke-width="4"/></svg></summary>
             <div class="menu-content absolute end-0 top-12 z-3 bg-white border border-divider rounded-2xl shadow-[0_12px_30px_#0b152420]
               min-w-[164px] grid p-1.5 gap-[5px]">
-              @if (!uncertain()) { <a class="font-bold text-action no-underline rounded-lg flex items-center min-h-11 py-2 px-3 gap-2 [&:hover]:bg-tint
+              @if (!uncertain()) { <a [hidden]="!access.can(14,'update')" class="font-bold text-action no-underline rounded-lg flex items-center min-h-11 py-2 px-3 gap-2 [&:hover]:bg-tint
                 focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [routerLink]="['/admin/categories',categoryId(),'products',item.id,'edit']"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg> تعديل</a> }
-              <button class="danger inline-flex items-center justify-center border rounded-[10px] font-bold text-[#a52848]
+              <button [hidden]="!access.can(14,'delete')" class="danger inline-flex items-center justify-center border rounded-[10px] font-bold text-[#a52848]
                 bg-[#fff0f3] cursor-pointer no-underline min-h-11 border-[#f4dce2] text-[14px] whitespace-nowrap py-[9px] px-[15px]
                 gap-[7px] disabled:opacity-50 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action
                 focus-visible:outline-offset-2" type="button" (click)="askDelete(item)" [disabled]="busy() || uncertain()"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف المنتج</button>
@@ -198,7 +198,7 @@
       disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" (click)="load(page()-1)" [disabled]="page() <= 1 || busy() || uncertain()">السابق</button><span aria-current="page">صفحة {{ page() }}</span><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-canvas
       cursor-pointer no-underline min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:px-[9px] disabled:opacity-50
       disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" (click)="load(page()+1)" [disabled]="!more() || busy() || uncertain()">التالي</button></footer> }
-    @if (!uncertain()) { <div class="bottom-add flex justify-end mt-4.5 gap-3"><a class="button primary inline-flex items-center justify-center border rounded-3xl font-bold text-white bg-action
+    @if (!uncertain()) { <div class="bottom-add flex justify-end mt-4.5 gap-3"><a [hidden]="!access.can(14,'insert')" class="button primary inline-flex items-center justify-center border rounded-3xl font-bold text-white bg-action
       cursor-pointer no-underline border-action min-h-11 py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto]
       focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [routerLink]="['/admin/categories',categoryId(),'products','new']"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة منتج</a></div> }
   }

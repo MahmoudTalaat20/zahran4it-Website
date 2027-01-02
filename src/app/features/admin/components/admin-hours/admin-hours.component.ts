@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminHoursService, Hours, schedule } from '../../services/admin-hours.service';
@@ -23,6 +24,7 @@ export function rangePreview(start: string, end: string) {
   host: {dir: 'rtl', class: 'block mx-auto max-w-[1120px] text-navy wrap-anywhere'}
 })
 export class AdminHoursComponent {
+  readonly access = inject(AdminAccess);
   private readonly api = inject(AdminHoursService);
   readonly rows = signal<Hours[]>([]);
   readonly week = computed(() => schedule(this.rows()));

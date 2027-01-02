@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -14,6 +15,7 @@ import { ImageUploadDropzoneComponent } from '../../../../shared/components/imag
   styleUrl: './categories.component.css',
 })
 export class AdminCategoriesComponent {
+  readonly access = inject(AdminAccess);
   readonly api = inject(AdminCategoriesService);
   rows = signal<AdminCategory[]>([]);
   private route = inject(ActivatedRoute);

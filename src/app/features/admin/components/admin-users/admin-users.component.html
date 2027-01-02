@@ -1,0 +1,189 @@
+<div class="@container [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-50 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-action [&_a:focus-visible]:outline-action">
+  <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <svg class="size-12 rounded-2xl bg-tint p-3 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2m0-17a4 4 0 0 1 0 8m2 3q4 1 4 6"/></svg>
+      <div><p class="text-sm text-slate-600">إدارة المستخدمين</p><h1 class="text-2xl font-extrabold md:text-3xl">{{ userId() === null ? 'المستخدمون' : 'تفاصيل المستخدم' }}</h1></div>
+    </div>
+    @if (userId() === null) {
+      @if (access.can(10,'insert')) {
+      <button class="min-h-11 rounded-full bg-action px-5 font-bold text-white hover:bg-blue-700 max-sm:w-full" [disabled]="loading() || !!error()" (click)="open(editor)">+ إضافة مستخدم</button>
+      }
+      @if (access.superAdmin()) {
+      <button class="min-h-11 rounded-full bg-navy px-5 font-bold text-white hover:bg-blue-700 max-sm:w-full" [disabled]="loading() || !!error()" (click)="open(editor,true)">+ إضافة مشرف</button>
+      }
+    } @else {
+      <a routerLink="/admin/users" class="rounded-full border border-divider bg-white px-5 py-3 text-center font-bold text-action hover:bg-tint max-sm:w-full">العودة للمستخدمين ←</a>
+    }
+  </header>
+  @if (notice()) { <p role="status" class="mb-4 rounded-xl bg-emerald-50 p-4 text-emerald-800">{{ notice() }}</p> }
+  @if (userId() === null) {
+    <div class="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
+      @for (stat of [
+        {title:'إجمالي النتائج', value:total(), icon:'M3 5h18M3 12h18M3 19h18'},
+        {title:'عدد المعروض', value:rows().length, icon:'M4 4h16v16H4zM8 9h8M8 14h5'},
+        {title:'رقم الصفحة', value:page(), icon:'M9 3 6 21M18 3l-3 18M3 9h18M3 15h18'}
+      ]; track stat.title) {
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-divider bg-white p-2 shadow-sm @min-[650px]:p-4 @max-[650px]:justify-center @max-[650px]:text-center">
+          <div><p class="text-xs font-bold text-slate-600 @min-[650px]:text-sm">{{ stat.title }}</p><strong class="text-2xl font-extrabold tabular-nums">{{ loading() || error() ? '—' : stat.value ?? '—' }}</strong></div>
+          <svg class="size-10 rounded-xl @max-[650px]:hidden bg-tint p-2.5 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path [attr.d]="stat.icon"/></svg>
+        </div>
+      }
+    </div>
+    <form role="search" (ngSubmit)="search()" class="mb-4 space-y-3 rounded-[22px] border border-divider bg-white p-4 shadow-sm">
+      <div class="flex items-center gap-2 rounded-full border border-divider p-1.5 ps-4 focus-within:ring-2 focus-within:ring-action">
+        <svg class="size-5 shrink-0 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" name="search" class="min-w-0 flex-1 py-2 outline-none" [(ngModel)]="filter.search" aria-label="البحث في المستخدمين" placeholder="ابحث عن مستخدم">
+        <button class="min-h-11 rounded-full bg-action px-5 font-bold text-white hover:bg-blue-700">بحث</button>
+      </div>
+      <div class="grid items-end gap-3 @min-[320px]:grid-cols-2 @min-[800px]:grid-cols-[1fr_1fr_1fr_auto] [&_label]:grid [&_label]:min-w-0 [&_select]:min-w-0 [&_label]:gap-1.5 [&_label]:text-sm [&_label]:font-bold [&_select]:min-h-11 [&_select]:w-full [&_select]:rounded-xl [&_select]:border [&_select]:border-divider [&_select]:bg-canvas [&_select]:px-2 [&_select]:text-base [&_select]:font-medium">
+        <label>نوع الحساب
+          <select name="type" [(ngModel)]="filter.type" (ngModelChange)="search()">
+            <option [ngValue]="0">كل الأنواع</option><option [ngValue]="3">مستخدم</option><option [ngValue]="2">إدارة</option>
+          </select>
+        </label>
+        <label>المحافظة
+          <select name="government" [(ngModel)]="filter.government" (ngModelChange)="filter.city = 0; loadCities('filter', $event); search()">
+            <option [ngValue]="0">كل المحافظات</option>
+            @for (g of governments(); track g.id) { <option [ngValue]="g.id">{{ g.name }}</option> }
+          </select>
+        </label>
+        <label>المدينة
+          <select name="city" [(ngModel)]="filter.city" [disabled]="!filter.government || cityLoading.filter()" (ngModelChange)="search()">
+            <option [ngValue]="0">{{ cityLoading.filter() ? 'جارٍ التحميل…' : 'كل المدن' }}</option>
+            @for (c of cities.filter(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+          </select>
+        </label>
+        <button class="min-h-11 rounded-full bg-tint px-4 font-bold text-action" type="button" (click)="search(true)">إعادة ضبط</button>
+      </div>
+      @if (locationError()) { <button type="button" class="text-rose-800" (click)="locations()">تعذّر تحميل المحافظات. أعد المحاولة</button> }
+      @if (cityError.filter()) { <button type="button" class="text-rose-800" (click)="loadCities('filter',filter.government)">تعذّر تحميل المدن. أعد المحاولة</button> }
+    </form>
+  }
+  @if (selected(); as user) {
+    <section class="mb-4 rounded-[22px] border border-divider bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="relative grid size-16 place-items-center overflow-hidden rounded-full bg-tint text-2xl font-bold text-action">
+          {{ user.fullName.charAt(0) || '—' }}
+          @if (user.photo) { <img [src]="user.photo" alt="" class="absolute inset-0 size-full object-cover" (error)="$any($event.target).hidden = true"> }
+        </div>
+        <div class="min-w-0 flex-1"><h2 class="text-xl font-extrabold">{{ user.fullName || 'بدون اسم' }}</h2><p class="text-sm text-slate-600">{{ user.type }} · <bdi>#{{ user.id }}</bdi></p></div>
+        @if (tab() === 'info') {
+          @if (user.userTypeId && user.defaultLang) {
+            @if (access.superAdmin() || (user.userTypeId === 3 && access.can(10,'update'))) {
+            <button class="min-h-11 rounded-full bg-action px-5 font-bold text-white max-sm:w-full" (click)="open(editor)" [disabled]="saving() || !!error()">تعديل البيانات</button>
+            }
+            @if (access.superAdmin() && user.userTypeId === 3) {
+            <button class="min-h-11 rounded-full bg-navy px-5 font-bold text-white max-sm:w-full" (click)="open(editor,true)" [disabled]="!user.canPromote || saving() || !!error()">ترقية لمشرف</button>
+              @if (!user.canPromote) { <small>الترقية غير متاحة لعدم تأكيد حالة الحساب.</small> }
+            }
+          } @else { <p class="text-sm text-rose-800">بيانات نوع الحساب أو اللغة غير مكتملة. التعديل غير متاح.</p> }
+        }
+      </div>
+      <nav class="mt-5 flex flex-wrap gap-2 border-t border-divider pt-4" aria-label="أقسام المستخدم">
+        @for (item of tabs; track item.id) {
+          <button class="min-h-11 rounded-full bg-canvas px-4 text-sm font-bold text-action aria-pressed:bg-action aria-pressed:text-white max-sm:flex-auto" [attr.aria-pressed]="tab() === item.id" [hidden]="item.id === 'orders' && !access.can(6)" (click)="tab.set(item.id); load(1)">{{ item.label }}</button>
+        }
+      </nav>
+    </section>
+  }
+  <section class="rounded-[22px] border border-divider bg-white p-3 shadow-sm sm:p-5" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p role="status" class="mb-4 text-slate-600">جارٍ تحميل البيانات…</p>
+      @for (i of [1,2,3]; track i) { <div class="mb-3 h-16 rounded-xl bg-canvas motion-safe:animate-pulse"></div> }
+    } @else if (error()) {
+      <div role="alert" class="rounded-xl bg-rose-50 p-5 text-center text-rose-800"><p>{{ error() }}</p>
+        <button class="mt-3 min-h-11 rounded-full bg-white px-5 font-bold" (click)="load()">تحديث البيانات</button>
+      </div>
+    } @else if (userId() === null) {
+      <h2 class="mb-3 text-lg font-extrabold">قائمة المستخدمين</h2>
+      @if (rows().length) {
+        <table class="w-full table-fixed border-separate border-spacing-y-2 text-start text-sm @max-[850px]:block">
+          <thead class="bg-canvas text-slate-600 @max-[850px]:sr-only [&_th]:p-3 [&_th]:text-start">
+            <tr><th class="w-[25%] rounded-s-xl">المستخدم</th><th class="w-[18%]">الهاتف</th><th class="w-[30%]">البريد الإلكتروني</th><th>النوع</th><th class="rounded-e-xl">الإجراءات</th></tr>
+          </thead>
+          <tbody class="@max-[850px]:grid @max-[850px]:gap-3">
+            @for (row of rows(); track row.id) {
+              <tr class="hover:bg-canvas @min-[850px]:[&>*]:border-y @min-[850px]:[&>*]:border-divider @min-[850px]:[&>*]:p-2 @max-[850px]:grid @max-[850px]:grid-cols-[1fr_auto] @max-[850px]:items-center @max-[850px]:gap-3 @max-[850px]:rounded-2xl @max-[850px]:border @max-[850px]:border-divider @max-[850px]:p-3">
+                <th scope="row" class="min-w-0 rounded-s-2xl text-start @min-[850px]:border-s">
+                  <div class="flex items-center gap-2">
+                    <span class="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-tint text-action">
+                      {{ row.fullName.charAt(0) || '—' }}
+                      @if (row.photo) { <img class="absolute inset-0 size-full object-cover" alt="" loading="lazy" [src]="row.photo" (error)="$any($event.target).hidden = true"> }
+                    </span>
+                    <div class="min-w-0"><strong>{{ row.fullName || 'بدون اسم' }}</strong><small class="block text-slate-600"><bdi>#{{ row.id }}</bdi></small></div>
+                  </div>
+                </th>
+                <td class="col-span-full text-start"><span class="me-2 text-slate-600 @min-[850px]:hidden">الهاتف</span><bdi>{{ row.mobile || '—' }}</bdi></td>
+                <td class="col-span-full text-start"><span class="me-2 text-slate-600 @min-[850px]:hidden">البريد</span><bdi>{{ row.email || '—' }}</bdi></td>
+                <td class="text-start @max-[850px]:col-start-2 @max-[850px]:row-start-1"><span class="inline-block rounded-full bg-tint px-2 py-1 text-xs font-bold text-action">{{ row.type }}</span></td>
+                <td class="col-span-full rounded-e-2xl @min-[850px]:border-e">
+                  <a class="flex min-h-11 items-center justify-center rounded-full bg-tint px-2 font-bold text-action hover:bg-blue-100" [routerLink]="['/admin/users', row.id]" [attr.aria-label]="'تفاصيل ' + (row.fullName || row.id)">التفاصيل ←</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else { <p role="status" class="rounded-xl bg-canvas p-8 text-center">لا توجد نتائج في هذه الصفحة.</p> }
+    } @else if (selected(); as user) {
+      @if (tab() === 'info') {
+        <dl class="grid gap-3 @min-[540px]:grid-cols-2">
+          @for (item of [['الهاتف',user.mobile],['البريد الإلكتروني',user.email],['المحافظة',user.government],['المدينة',user.city],['العنوان',user.address],['اللغة الافتراضية',user.defaultLang]]; track item[0]) {
+            <div class="rounded-xl bg-canvas p-4"><dt class="mb-2 text-sm text-slate-600">{{ item[0] }}</dt><dd class="font-bold"><bdi>{{ item[1] || '—' }}</bdi></dd></div>
+          }
+        </dl>
+      } @else {
+        @for (item of records(); track item.id) {
+          <article class="mb-3 flex flex-wrap items-center gap-3 rounded-2xl border border-divider p-4 last:mb-0">
+            <div class="min-w-0 flex-auto"><h3 class="font-extrabold"><bdi>{{ item.label }}</bdi></h3><p class="text-slate-600">{{ item.description }}</p></div>
+            @if (tab() === 'orders') {
+              @if (item.amount !== null) { <strong>{{ item.amount }} ج.م</strong> }
+              <a [routerLink]="['/admin/orders',item.id]" class="rounded-full bg-tint px-4 py-3 font-bold text-action">تفاصيل الطلب ←</a>
+            }
+          </article>
+        } @empty { <p role="status" class="rounded-xl bg-canvas p-8 text-center">{{ tab() === 'orders' ? 'لا توجد طلبات.' : 'لا توجد عناوين محفوظة.' }}</p> }
+      }
+    }
+    @if (!loading() && !error() && (page() > 1 || more())) {
+      <footer class="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-divider pt-4 text-sm font-bold">
+        <button class="min-h-11 rounded-full bg-tint px-4 text-action" (click)="load(page()-1)" [disabled]="page() === 1">السابق</button>
+        <span aria-current="page">صفحة {{ page() }}</span>
+        <button class="min-h-11 rounded-full bg-tint px-4 text-action" (click)="load(page()+1)" [disabled]="!more()">التالي</button>
+      </footer>
+    }
+  </section>
+  <dialog #editor aria-labelledby="user-editor" (cancel)="saving() && $event.preventDefault()" (close)="password = ''; form.form.markAsPristine(); form.form.markAsUntouched()" class="m-auto max-h-[90dvh] w-[min(94vw,590px)] overflow-auto rounded-3xl bg-white p-4 text-navy shadow-xl backdrop:bg-navy/50 sm:p-6">
+    <h2 id="user-editor" class="mb-4 border-b border-divider pb-4 text-xl font-extrabold">{{ asAdmin ? (selected() ? 'ترقية لمشرف' : 'إضافة مشرف') : selected() ? 'تعديل بيانات المستخدم' : 'إضافة مستخدم عادي' }}</h2>
+    <form #form="ngForm" (ngSubmit)="form.valid && save(editor)">
+      <fieldset [disabled]="saving()" class="grid min-w-0 gap-4 text-sm font-bold sm:grid-cols-2 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-2 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-xl [&_input]:border [&_input]:border-divider [&_input]:bg-canvas [&_input]:p-3 [&_input]:text-base [&_select]:w-full [&_select]:rounded-xl [&_select]:border [&_select]:border-divider [&_select]:bg-canvas [&_select]:p-3 [&_select]:text-base">
+        <label class="col-span-full">الاسم الكامل<input name="name" required [(ngModel)]="draft.fullName" autocomplete="off"></label>
+        <label>الهاتف<input name="mobile" type="tel" dir="ltr" required [(ngModel)]="draft.mobile" autocomplete="off"></label>
+        <label>البريد الإلكتروني<input name="email" type="email" email required dir="ltr" [(ngModel)]="draft.email" autocomplete="off"></label>
+        @if (!selected()) {
+          <label class="col-span-full">كلمة المرور<input name="password" type="password" required autocomplete="new-password" [(ngModel)]="password"></label>
+        }
+        <label>المحافظة
+          <select name="government" [(ngModel)]="draft.governmentId" (ngModelChange)="draft.cityId = 0; loadCities('editor',$event)">
+            <option [ngValue]="0">اختر المحافظة</option>
+            @for (g of governments(); track g.id) { <option [ngValue]="g.id">{{ g.name }}</option> }
+          </select>
+        </label>
+        <label>المدينة
+          <select name="city" [(ngModel)]="draft.cityId" [disabled]="!draft.governmentId || cityLoading.editor()">
+            <option [ngValue]="0">{{ cityLoading.editor() ? 'جارٍ التحميل…' : 'اختر المدينة' }}</option>
+            @for (c of cities.editor(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+          </select>
+        </label>
+        @if (locationError()) { <button type="button" class="text-rose-800" (click)="locations()">إعادة تحميل المحافظات</button> }
+        @if (cityError.editor()) { <button type="button" class="text-rose-800" (click)="loadCities('editor',draft.governmentId)">إعادة تحميل المدن</button> }
+        <label class="col-span-full">العنوان<input name="address" [(ngModel)]="draft.address" autocomplete="off"></label>
+        @if (form.invalid && form.touched) { <p role="alert" class="col-span-full text-rose-800">راجع الاسم والهاتف والبريد الإلكتروني والحقول المطلوبة.</p> }
+      </fieldset>
+      <footer class="sticky -bottom-4 mt-5 flex flex-wrap gap-3 border-t border-divider bg-white py-3 font-bold sm:-bottom-6">
+        <button type="button" class="min-h-11 flex-auto rounded-full border border-divider px-3 text-action" [disabled]="saving()" (click)="editor.close()">إلغاء</button>
+        <button type="submit" class="min-h-11 flex-auto rounded-full bg-action px-3 text-white" [disabled]="saving() || form.invalid || !draft.fullName.trim() || !draft.mobile.trim() || (!selected() && !password.trim()) || cityLoading.editor() || (!!draft.governmentId && !draft.cityId)">
+          {{ saving() ? 'جارٍ الحفظ…' : 'حفظ البيانات' }}
+        </button>
+      </footer>
+    </form>
+  </dialog>
+</div>

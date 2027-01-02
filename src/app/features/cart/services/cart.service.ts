@@ -416,6 +416,31 @@ export class CartService {
     return this.currentCart();
   }
 
+  /**
+   * يتجاهل الأصناف المعلقة التي تعذرت مزامنتها ويعيد تحميل السلة من السيرفر
+   */
+  discardPendingSync(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const remaining = this.readGuestCart().filter(
+      (item) => item.sync && this.sessionUserId !== null && item.sync.userId !== this.sessionUserId
+    );
+    try {
+      if (remaining.length) {
+        localStorage.setItem(GUEST_CART_STORAGE_KEY, JSON.stringify(remaining));
+      } else {
+        localStorage.removeItem(GUEST_CART_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+    this.syncRequest = null;
+    this.isSyncing.set(false);
+    this.syncNotice.set(null);
+    this.lastActionError.set(null);
+    this.refreshPendingSync();
+    this.getByUserId(true).subscribe();
+  }
+
   private persistGuestProgress(guest: GuestCartItem, remove = false): void {
     const list = this.readGuestCart();
     const index = list.findIndex(item => item.id === guest.id && sameItem(item, guest));

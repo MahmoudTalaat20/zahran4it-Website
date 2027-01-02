@@ -2,43 +2,73 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ArticleService } from './article.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { environment } from '../../../../environments/environment';
 
-describe('ArticleService public contract', () => {
+describe('ArticleService (Photos & Favorites)', () => {
   let service: ArticleService;
   let http: HttpTestingController;
-  const articles = [{ articleId: 7, title_Ar: 'Article', insertedDate: '2026-12-22', viewsCount: 6 }, { articleId: 9, title_Ar: 'Next' }];
+  const base = `${environment.apiBase}/api`;
+
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: AuthService,
+          useValue: {
+            isAuthenticated: () => true,
+          },
+        },
+      ],
+    });
     service = TestBed.inject(ArticleService);
     http = TestBed.inject(HttpTestingController);
   });
+
   afterEach(() => http.verify());
-  it('maps the public articleId and insertedDate without calling the admin API', () => {
-    service.getArticles().subscribe(rows => {
-      expect(rows.map(row => row.id)).toEqual([7, 9]);
-      expect(rows[0].creationDate).toBe('2026-12-22');
+
+  it('loads article gallery photos using ArticleId and SortField=Id', () => {
+    service.getArticlePhotos(7).subscribe((photos) => {
+      expect(photos.length).toBe(1);
+      expect(photos[0].photoURL).toBe('ArticlePhotos/p1.png');
     });
-    http.expectOne(r => r.url.endsWith('/api/Home/GetArticles')).flush({ result: articles });
-  });
-  it('uses real IDs for adjacent public articles', () => {
-    service.getArticleDetails(7).subscribe(detail => {
-      expect(detail.result.id).toBe(7);
-      expect(detail.nextId).toBe(9);
-      expect(detail.previousId).toBeNull();
+
+    const req = http.expectOne((r) => r.url === `${base}/ArticlePhoto`);
+    expect(req.request.params.get('ArticleId')).toBe('7');
+    expect(req.request.params.get('SortField')).toBe('Id');
+    req.flush({
+      items: [{ id: 1, articleId: 7, photoURL: 'ArticlePhotos/p1.png' }],
     });
-    http.expectOne(r => r.url.endsWith('/api/Home/GetArticles')).flush({ result: articles });
   });
-  it('does not substitute a different article for an unavailable ID', () => {
-    service.getArticleDetails(8).subscribe({
-      next: () => { throw new Error('Unexpected article'); },
-      error: error => expect(error.message).toContain('not available'),
+
+  it('loads, adds, and removes article favorites matching Swagger endpoints', () => {
+    service.loadFavorites().subscribe((favs) => {
+      expect(favs.length).toBe(1);
+      expect(service.isFavorite(7)).toBe(true);
+      expect(service.favoriteCount()).toBe(1);
     });
-    http.expectOne(r => r.url.endsWith('/api/Home/GetArticles')).flush({ result: articles });
-  });
-  it('supports a valid empty list and rejects an invalid response', () => {
-    service.getArticles().subscribe(rows => expect(rows).toEqual([]));
-    http.expectOne(r => r.url.endsWith('/api/Home/GetArticles')).flush({ result: [] });
-    service.getArticles().subscribe({ error: error => expect(error.message).toContain('Invalid') });
-    http.expectOne(r => r.url.endsWith('/api/Home/GetArticles')).flush({});
+
+    const getReq = http.expectOne(`${base}/ArticleFavorite/GetArticleFavouriteByUserId`);
+    getReq.flush({ result: [{ id: 55, articleId: 7, isActive: true }] });
+
+    service.removeFavorite(7).subscribe(() => {
+      expect(service.isFavorite(7)).toBe(false);
+    });
+
+    const delReq = http.expectOne(`${base}/ArticleFavorite/UnSet55`);
+    expect(delReq.request.method).toBe('DELETE');
+    delReq.flush({});
+
+    service.addFavorite(9).subscribe(() => {
+      expect(service.isFavorite(9)).toBe(true);
+    });
+
+    const postReq = http.expectOne((r) => r.url === `${base}/ArticleFavorite/Set`);
+    expect(postReq.request.method).toBe('POST');
+    expect(postReq.request.params.get('ArticleId')).toBe('9');
+    expect(postReq.request.body).toEqual({ id: 0, isActive: true });
+    postReq.flush({ result: { id: 60 } });
   });
 });

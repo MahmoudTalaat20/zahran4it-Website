@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -13,6 +14,7 @@ type Mode = 'new' | 'edit' | 'photo' | 'remove' | 'removePhoto';
   host: {dir: 'rtl', class: 'block mx-auto max-w-[1160px] text-navy wrap-anywhere'},
 })
 export class AdminTeamComponent {
+  readonly access = inject(AdminAccess);
   private api = inject(AdminTeamService);
   private panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   headings = {new: 'إضافة عضو', edit: 'تعديل بيانات العضو', photo: 'صورة العضو',

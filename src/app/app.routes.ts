@@ -1,3 +1,4 @@
+import { permissionGuard } from './features/admin/services/admin-access.service';
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
@@ -6,6 +7,7 @@ import { adminGuard, authGuard } from './core/guards/auth.guard';
 export const routes: Routes = [
   {
     path: 'admin',
+    canActivateChild: [permissionGuard],
     // Keep the shell and its list filters alive while viewing a single order.
     children: [
       {
@@ -102,6 +104,19 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'users',
+        canActivate: [authGuard, adminGuard],
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./features/admin/components/admin-users/admin-users.component').then(m => m.AdminUsersComponent) },
+          { path: ':userId', loadComponent: () => import('./features/admin/components/admin-users/admin-users.component').then(m => m.AdminUsersComponent) },
+        ],
+      },
+      {
+        path: 'permissions',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/admin/components/admin-permissions/admin-permissions.component').then(m => m.AdminPermissionsComponent),
+      },
+      {
         path: 'team',
         canActivate: [authGuard, adminGuard],
         loadComponent: () => import('./features/admin/components/admin-team/admin-team.component').then(m => m.AdminTeamComponent),
@@ -113,7 +128,7 @@ export const routes: Routes = [
       },
       { path: 'orders/:id', canActivate: [authGuard, adminGuard], children: [] },
     ],
-    canActivate: [authGuard, adminGuard],
+    canActivate: [authGuard, adminGuard, permissionGuard],
     loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent),
   },
   {

@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, inject, signal, computed, OnInit, viewChild, ElementRef } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -20,6 +21,7 @@ import { ImageUploadDropzoneComponent } from '../../../../shared/components/imag
   styleUrl:'./category-products.component.css'
 })
 export class CategoryProductsComponent implements OnInit {
+  readonly access = inject(AdminAccess);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   readonly categoryId = signal(Number(this.route.snapshot.paramMap.get('categoryId')));

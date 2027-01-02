@@ -160,19 +160,74 @@ export class OrderService {
    * جلب طلبات المستخدم الحالي
    */
   getMyOrders(pageSize = 20, pageNumber = 1): Observable<OrderSummary[]> {
+    return this.getMyOrdersPage({ pageSize, pageNumber }).pipe(map((res) => res.items));
+  }
+
+  /**
+   * GET /api/Orders/GetMyOrders (Paginated + Server-side Search & Status Filter)
+   */
+  getMyOrdersPage(options?: {
+    pageNumber?: number;
+    pageSize?: number;
+    searchValue?: string;
+    statusId?: number;
+  }): Observable<{ items: OrderSummary[]; totalCount: number | null; totalPages: number | null; hasMore: boolean }> {
     if (!isPlatformBrowser(this.platformId)) {
-      return of([]);
+      return of({ items: [], totalCount: 0, totalPages: 0, hasMore: false });
     }
 
-    const params = new HttpParams()
+    const pageNumber = options?.pageNumber && options.pageNumber > 0 ? options.pageNumber : 1;
+    const pageSize = options?.pageSize && options.pageSize > 0 ? options.pageSize : 10;
+
+    let params = new HttpParams()
       .set('PageSize', pageSize.toString())
       .set('PageNumber', pageNumber.toString())
       .set('SortField', 'Id')
       .set('SortDirection', 'desc');
 
+    const cleanedSearch = options?.searchValue?.trim().replace(/^#/, '');
+    if (cleanedSearch) {
+      params = params.set('SearchValue', cleanedSearch);
+    }
+
+    if (options?.statusId && options.statusId > 0) {
+      params = params.set('OrderStutusId', options.statusId.toString());
+    }
+
     return this.http.get<unknown>(`${this.endpoint}/GetMyOrders`, { params }).pipe(
-      tap(res => this.checkResponse(res)),
-      map(res => this.extractOrdersList(res))
+      tap((res) => this.checkResponse(res)),
+      map((res) => {
+        const items = this.extractOrdersList(res);
+        const obj = res && typeof res === 'object' ? (res as Record<string, unknown>) : {};
+        const nested =
+          obj['result'] && typeof obj['result'] === 'object' && !Array.isArray(obj['result'])
+            ? (obj['result'] as Record<string, unknown>)
+            : {};
+
+        const rawCount =
+          obj['itemsCount'] ?? obj['totalCount'] ?? nested['itemsCount'] ?? nested['totalCount'];
+        const totalCount =
+          typeof rawCount === 'number' && Number.isFinite(rawCount) && rawCount >= 0
+            ? rawCount
+            : null;
+
+        const rawPages = obj['totalPages'] ?? nested['totalPages'];
+        const totalPages =
+          typeof rawPages === 'number' && Number.isFinite(rawPages) && rawPages >= 0
+            ? rawPages
+            : totalCount !== null
+              ? Math.max(1, Math.ceil(totalCount / pageSize))
+              : null;
+
+        const hasMore =
+          totalPages !== null
+            ? pageNumber < totalPages
+            : totalCount !== null
+              ? pageNumber * pageSize < totalCount
+              : items.length === pageSize;
+
+        return { items, totalCount, totalPages, hasMore };
+      })
     );
   }
 

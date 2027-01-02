@@ -1,3 +1,4 @@
+import { AdminAccess } from './services/admin-access.service';
 import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,6 +19,27 @@ import { Action, Order, Payment } from './models/admin-order.model';
   styleUrl: './admin.component.css',
 })
 export class AdminComponent {
+  readonly access = inject(AdminAccess);
+  readonly shortcuts = [
+    {id:1, name:'العلامات التجارية', link:'/admin/brands'},
+    {id:2, name:'الأقسام', link:'/admin/categories'},
+    {id:3, name:'العملاء', link:'/admin/home-content/clients'},
+    {id:4, name:'الخدمات', link:'/admin/home-content/services'},
+    {id:5, name:'إعدادات الرئيسية', link:'/admin/home-settings'},
+    {id:7, name:'البرامج', link:'/admin/programs'},
+    {id:8, name:'فريق العمل', link:'/admin/team'},
+    {id:9, name:'الباقات', link:'/admin/packages'},
+    {id:10, name:'المستخدمون', link:'/admin/users'},
+    {id:12, name:'مواعيد العمل', link:'/admin/working-hours'},
+    {id:13, name:'المقالات', link:'/admin/articles'},
+    {id:15, name:'آراء العملاء', link:'/admin/home-content/reviews'},
+    {id:16, name:'صور السلايدر', link:'/admin/home-content/slides'},
+    {id:17, name:'رسائل التواصل', link:'/admin/contact-messages'},
+    {id:18, name:'طلبات النسخ التجريبية', link:'/admin/demo-requests'},
+  ];
+  hasShortcuts() { return this.shortcuts.some(s => this.access.can(s.id)); }
+  async retryAccess() { await this.access.ensure(true); this.refresh(); }
+
   readonly auth = inject(AuthService);
   private router = inject(Router);
   readonly api = inject(AdminOrdersService);
@@ -70,7 +92,7 @@ export class AdminComponent {
 
   ngOnInit() {
     this.syncPage();
-    if (this.auth.isAdmin()) {
+    if (this.access.can(18) && this.section()) {
       this.demoRequests.refreshNewCount();
     }
   }
@@ -92,7 +114,7 @@ export class AdminComponent {
     this.mobileMenuOpen.set(false);
     const child = this.route.snapshot.firstChild;
     const path = child?.routeConfig?.path;
-    const section = path === 'working-hours' || path === 'team' || path === 'demo-requests' || path === 'contact-messages' || path === 'categories' || path === 'brands' || path === 'packages' || path === 'programs' || path === 'home-settings' || path === 'home-content' || path === 'articles' ? path : null;
+    const section = path === 'permissions' || path === 'users' || path === 'working-hours' || path === 'team' || path === 'demo-requests' || path === 'contact-messages' || path === 'categories' || path === 'brands' || path === 'packages' || path === 'programs' || path === 'home-settings' || path === 'home-content' || path === 'articles' ? path : null;
     const raw = section ?? child?.paramMap.get('id') ?? null;
     this.section.set(section);
     if (this.activePath === raw) return;
@@ -146,7 +168,8 @@ export class AdminComponent {
   refresh(clearWarning = true) {
     if (clearWarning) this.warning.set('');
     if (!this.auth.isAdmin()) return;
-    this.demoRequests.refreshNewCount();
+    if (this.access.can(18)) this.demoRequests.refreshNewCount();
+    if (!this.access.can(6)) return;
     void this.load(this.page());
     for (const status of this.cards) {
       this.api
@@ -158,6 +181,7 @@ export class AdminComponent {
 
   navigate(home: boolean, status = 0) {
     this.mobileMenuOpen.set(false);
+    if (!home && !this.access.can(6)) return;
     this.warning.set('');
     this.home.set(home);
     this.filter.set(status);
@@ -171,6 +195,7 @@ export class AdminComponent {
   }
 
   async load(page: number) {
+    if (!this.access.can(6)) return;
     const version = ++this.listVersion;
     this.page.set(page);
     this.failed.set('');
@@ -242,7 +267,7 @@ export class AdminComponent {
       firstValueFrom(this.orders.getOrderDetails(row.id).pipe(timeout(15000))).then((res) =>
         parseDetails(res, row),
       ),
-      this.loadPayments(row.id, 1),
+      this.access.can(19) ? this.loadPayments(row.id, 1) : Promise.resolve(),
     ]);
     if (version !== this.detailVersion) return;
     const current = header.status === 'fulfilled' ? header.value : row;
@@ -273,6 +298,7 @@ export class AdminComponent {
   async confirm(dialog: HTMLDialogElement) {
     const action = this.action(),
       order = this.selected();
+    if (!this.access.can(6,'update') || (action === 'CompletePayment' && !this.access.can(19,'update'))) return;
     if (!action || !order || this.api.busy() || this.detailLoading() || this.warning()) return;
     const version = this.detailVersion;
     this.notice.set('');

@@ -17,7 +17,7 @@
                           no-underline cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
                           [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
                           focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" type="button" [disabled]="loading()||busy()" (click)="refresh()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>تحديث البيانات</button>}
-      @if(!mode){<a class="button primary inline-flex items-center justify-center rounded-full bg-action text-white border
+      @if(!mode){<a [hidden]="!access.can(13,'insert')" class="button primary inline-flex items-center justify-center rounded-full bg-action text-white border
                    text-[15px] font-bold no-underline cursor-pointer border-action py-2 px-4 [&:hover]:shadow-[0_0_0_2px_#287cd835]
                    focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [routerLink]="[...base,'new']"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة مقال</a>}
     </div>
@@ -65,10 +65,10 @@
             <a class="button inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
               font-bold no-underline cursor-pointer py-2 px-4 [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
               focus-visible:outline-action focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [routerLink]="[...base,row.id,'photos']"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg>معرض الصور</a>
-            <a class="button edit inline-flex items-center justify-center rounded-full bg-tint text-action border border-divider text-[15px]
+            <a [hidden]="!access.can(13,'update')" class="button edit inline-flex items-center justify-center rounded-full bg-tint text-action border border-divider text-[15px]
               font-bold no-underline cursor-pointer py-2 px-4 [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
               focus-visible:outline-action focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [routerLink]="[...base,row.id,'edit']"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg>تعديل</a>
-            <button class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
+            <button [hidden]="!access.can(13,'delete')" class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
               font-bold no-underline cursor-pointer border-[#f4dce2] py-2 px-4 disabled:opacity-50 disabled:cursor-default
               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
               focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" type="button" [disabled]="blocked()" (click)="remove(row)"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف</button>
@@ -87,7 +87,7 @@
     @if(selected()){
       <section class="editor wrap-anywhere [&_input]:min-w-0 [&_select]:min-w-0 max-sm:[&_textarea]:text-base max-sm:[&_input]:text-base bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] max-w-[960px] mt-3 mb-6 p-6 mx-auto
         max-[780.01px]:p-4">
-        <div class="list-heading flex items-center justify-between flex-wrap mb-3.5 gap-3"><h2 class="section-title mb-4 flex items-center gap-2.5 border-b border-divider pb-3 text-lg font-extrabold"><svg class="size-9 rounded-xl bg-tint p-2 text-action shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg>إضافة صور للمعرض</h2><a class="button inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
+        <div class="list-heading flex items-center justify-between flex-wrap mb-3.5 gap-3"><h2 class="section-title mb-4 flex items-center gap-2.5 border-b border-divider pb-3 text-lg font-extrabold"><svg class="size-9 rounded-xl bg-tint p-2 text-action shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg>إضافة صور للمعرض</h2><a [hidden]="!access.can(13,'update')" class="button inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
           font-bold no-underline cursor-pointer py-2 px-4 [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
           focus-visible:outline-action focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [routerLink]="[...base,articleId,'edit']">تعديل المقال</a></div>
         <label class="file-label rounded-2xl border border-dashed border-blue-200 bg-blue-50 p-4 block text-[14px] font-bold my-3">اختر صورة أو أكثر (حتى 10 صور)
@@ -98,7 +98,7 @@
         @if(galleryFiles().length){
           <ul>@for(file of galleryFiles();track $index){<li><small class="text-[#526985] text-[14px] block wrap-anywhere">{{file.name}}</small></li>}</ul>
         }
-        <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto form-actions flex items-center justify-start flex-wrap border-t border-t-divider mt-6 pt-6 gap-3"><button class="primary inline-flex items-center justify-center rounded-full bg-action text-white border text-[15px]
+        <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto form-actions flex items-center justify-start flex-wrap border-t border-t-divider mt-6 pt-6 gap-3"><button [hidden]="!access.can(13,'insert')" class="primary inline-flex items-center justify-center rounded-full bg-action text-white border text-[15px]
           font-bold no-underline cursor-pointer border-action py-2 px-4 disabled:opacity-50 disabled:cursor-default
           [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
           focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [disabled]="blocked()||!galleryFiles().length" (click)="uploadGallery()">{{busy()?'جاري التنفيذ...':'رفع الصور المحددة'}}</button><button class="inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px] font-bold
@@ -116,7 +116,7 @@
                 @if(api.imageUrl(row.photoURL);as src){<img class="absolute inset-0 w-full h-full object-contain bg-white [&[hidden]]:hidden" [src]="src" [alt]="row.photoTitle||'صورة المقال'" (error)="$any($event.target).hidden=true"/>}
               </div>
               <strong>{{row.photoTitle||'صورة المقال'}}</strong><small class="text-[#526985] text-[14px] block wrap-anywhere">{{row.photoDiscription}}</small>
-              <button class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
+              <button [hidden]="!access.can(13,'delete')" class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
                 font-bold no-underline cursor-pointer border-[#f4dce2] mt-3 w-full py-2 px-4 disabled:opacity-50
                 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
                 focus-visible:outline-action focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [disabled]="blocked()" (click)="deleteGallery(row)">حذف الصورة</button>
@@ -194,7 +194,7 @@
             focus-visible:outline-action focus-visible:outline-offset-2" [(ngModel)]="photoDescription" [disabled]="blocked()||dirty()"/></label></div>
           @if(photoError()){<p class="error my-4 flex items-center gap-3 rounded-2xl border-s-4 p-4 text-sm font-semibold wrap-anywhere border-rose-600 bg-rose-50 text-rose-800" role="alert"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6m0 4v.1"/></svg>{{photoError()}}</p>}
           <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto flex items-center justify-start flex-wrap gap-3">
-            <button class="primary inline-flex items-center justify-center rounded-full bg-action text-white border text-[15px]
+            <button [hidden]="!access.can(13,'update')" class="primary inline-flex items-center justify-center rounded-full bg-action text-white border text-[15px]
               font-bold no-underline cursor-pointer border-action py-2 px-4 disabled:opacity-50 disabled:cursor-default
               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
               focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [disabled]="blocked()||dirty()||!photo()||reading()||!!photoError()" (click)="changePhoto()">حفظ الصورة</button>
@@ -202,7 +202,7 @@
               no-underline cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
               focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [disabled]="busy()" (click)="resetPhoto(row)">إلغاء اختيار الصورة</button>}
-            @if(row.photoURL){<button class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
+            @if(row.photoURL){<button [hidden]="!access.can(13,'update')" class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
                                 font-bold no-underline cursor-pointer border-[#f4dce2] py-2 px-4 disabled:opacity-50 disabled:cursor-default
                                 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
                                 focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [disabled]="blocked()||dirty()||reading()" (click)="changePhoto(true)">حذف الصورة</button>}

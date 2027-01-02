@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +16,7 @@ import { ImageUploadDropzoneComponent } from '../../../../shared/components/imag
   styleUrl: './admin-packages.component.css',
 })
 export class AdminPackagesComponent {
+  readonly access = inject(AdminAccess);
   readonly api = inject(AdminPackagesService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);

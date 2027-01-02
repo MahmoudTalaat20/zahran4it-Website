@@ -12,7 +12,7 @@
     @if (!mode) { <button class="inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px] font-bold
                     no-underline cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
                     [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
-                    focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="refresh()" [disabled]="busy() || loading()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث</button><a class="button primary inline-flex items-center justify-center rounded-full bg-white text-action border border-divider
+                    focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="refresh()" [disabled]="busy() || loading()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث</button><a [hidden]="!access.can(7,'insert')" class="button primary inline-flex items-center justify-center rounded-full bg-white text-action border border-divider
       text-[15px] font-bold no-underline cursor-pointer py-2 px-4 [&:hover]:shadow-[0_0_0_2px_#287cd835]
       focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" routerLink="/admin/programs/new"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة برنامج</a> }
     @else { <a class="button inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
@@ -53,10 +53,10 @@
           </div>
         </div>
         <span class="badge before:me-1.5 before:inline-block before:size-1.5 before:rounded-full before:bg-current rounded-3xl bg-[#eff2f6] text-[#526985] text-[13px] font-bold whitespace-nowrap py-1.5 px-3" [class.featured]="row.isInTop">{{row.isInTop ? 'مميز' : 'غير مميز'}}</span>
-        <div class="actions max-sm:w-full max-sm:border-t max-sm:border-divider max-sm:pt-3 max-sm:gap-2 max-sm:[&>*]:flex-auto item-actions flex items-center justify-end flex-wrap gap-3 max-[580.01px]:justify-start"><a class="button edit inline-flex items-center justify-center rounded-full bg-tint text-action border border-divider text-[15px]
+        <div class="actions max-sm:w-full max-sm:border-t max-sm:border-divider max-sm:pt-3 max-sm:gap-2 max-sm:[&>*]:flex-auto item-actions flex items-center justify-end flex-wrap gap-3 max-[580.01px]:justify-start"><a [hidden]="!access.can(7,'update')" class="button edit inline-flex items-center justify-center rounded-full bg-tint text-action border border-divider text-[15px]
           font-bold no-underline cursor-pointer py-2 px-4 [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
           focus-visible:outline-action focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [routerLink]="['/admin/programs',row.id,'edit']"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg> تعديل</a>
-          <button class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
+          <button [hidden]="!access.can(7,'delete')" class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
             font-bold no-underline cursor-pointer border-[#f4dce2] py-2 px-4 disabled:opacity-50 disabled:cursor-default
             [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
             focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="askDelete('program',row.id,row.name_Ar)" [disabled]="busy() || loading() || uncertain()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف</button>
@@ -99,11 +99,11 @@
     </form>
     @if (mode === 'edit') {
       <section class="photo-panel border-t border-t-divider mt-6 pt-6"><h2 class="section-title mb-4 flex items-center gap-2.5 border-b border-divider pb-3 text-lg font-extrabold"><span class="grid place-items-center bg-tint text-action rounded-xl w-8.5 h-8.5 shrink-0 text-[18px]"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg></span> الصورة الرئيسية</h2><ng-container [ngTemplateOutlet]="photoFields"/>
-        <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto flex items-center justify-between flex-wrap gap-3"><button class="primary inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
+        <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto flex items-center justify-between flex-wrap gap-3"><button [hidden]="!access.can(7,'update')" class="primary inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
                                font-bold no-underline cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
                                [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
                                focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain() || !!photoError()">تحديث الصورة</button>
-          @if (selected()?.photoURL) { <button class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
+          @if (selected()?.photoURL) { <button [hidden]="!access.can(7,'delete')" class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
             font-bold no-underline cursor-pointer border-[#f4dce2] py-2 px-4 disabled:opacity-50 disabled:cursor-default
             [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
             focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="askDelete('photo',recordId,fields.name_Ar)" [disabled]="busy() || uncertain()">حذف الصورة</button> }
@@ -116,7 +116,7 @@
   </section>
 } @else if (section && selected()) {
   <nav class="section-links section-nav mb-5 flex flex-wrap gap-2 rounded-2xl border border-divider bg-white p-3 max-sm:[&>a]:flex-auto" aria-label="أقسام البرنامج">
-    <a class="button inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
+    <a [hidden]="!access.can(7,'update')" class="button inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
       font-bold no-underline cursor-pointer py-2 px-4 [&:hover]:shadow-[0_0_0_2px_#287cd835] [&:hover]:underline
       focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" [routerLink]="['/admin/programs',recordId,'edit']">البيانات الأساسية</a>
     @for (s of sections; track s) { <a class="button inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
@@ -126,7 +126,7 @@
   <div class="list-heading flex items-center justify-between flex-wrap mb-3.5 gap-3"><h2 class="text-[21px] font-extrabold">{{labels[section]}}</h2><div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto flex items-center justify-between flex-wrap gap-3"><button class="inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px] font-bold
     no-underline cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
     [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
-    focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="refresh()" [disabled]="busy() || loading()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث</button><button class="primary inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
+    focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="refresh()" [disabled]="busy() || loading()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث</button><button [hidden]="!access.can(7,'insert')" class="primary inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
     font-bold no-underline cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
     [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
     focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="openItem()" [disabled]="busy() || loading() || uncertain() || itemEditor()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> {{section === 'photos' ? 'إضافة صورة' : section === 'activities' ? 'إضافة نشاط' : 'إضافة ميزة'}}</button></div></div>
@@ -152,11 +152,11 @@
       </form>
       @if (editingItem(); as item) {
         <section class="photo-panel border-t border-t-divider mt-6 pt-6"><h2 class="text-[21px] font-extrabold mb-4.5">صورة العنصر</h2><ng-container [ngTemplateOutlet]="photoFields"/>
-          <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto flex items-center justify-between flex-wrap gap-3"><button class="primary inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
+          <div class="actions max-sm:gap-2 max-sm:[&>*]:flex-auto flex items-center justify-between flex-wrap gap-3"><button [hidden]="!access.can(7,'update')" class="primary inline-flex items-center justify-center rounded-full bg-white text-action border border-divider text-[15px]
             font-bold no-underline cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
             [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
             focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain() || !!photoError()">تحديث الصورة</button>
-            @if (item.photoURL) { <button class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
+            @if (item.photoURL) { <button [hidden]="!access.can(7,'delete')" class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
               font-bold no-underline cursor-pointer border-[#f4dce2] py-2 px-4 disabled:opacity-50 disabled:cursor-default
               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
               focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="askDelete('photo',item.id,item.nameAr)" [disabled]="busy() || uncertain()">حذف الصورة</button> }
@@ -172,11 +172,11 @@
           @if (api.imageUrl(row.photoURL); as img) { <img class="absolute inset-0 w-full h-full object-contain bg-white" [src]="img" alt="" loading="lazy" (error)="$any($event.target).hidden = true"/> }
         </div><div><strong>{{row.nameAr || row.photoTitle || 'صورة #' + row.id}}</strong><small class="text-[#526985] text-[14px] block">{{row.nameEn || row.photoDiscription}}</small></div></div>
         <div class="actions max-sm:w-full max-sm:border-t max-sm:border-divider max-sm:pt-3 max-sm:gap-2 max-sm:[&>*]:flex-auto item-actions flex items-center justify-end flex-wrap gap-3 max-[580.01px]:justify-start">
-          @if (section !== 'photos') { <button class="edit inline-flex items-center justify-center rounded-full bg-tint text-action border border-divider text-[15px] font-bold
+          @if (section !== 'photos') { <button [hidden]="!access.can(7,'update')" class="edit inline-flex items-center justify-center rounded-full bg-tint text-action border border-divider text-[15px] font-bold
             no-underline cursor-pointer py-2 px-4 disabled:opacity-50 disabled:cursor-default
             [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
             focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="openItem(row)" [disabled]="busy() || loading() || uncertain() || itemEditor()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg> تعديل</button> }
-          <button class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
+          <button [hidden]="!access.can(7,'delete')" class="danger inline-flex items-center justify-center rounded-full bg-[#fff0f3] text-[#a52848] border text-[15px]
             font-bold no-underline cursor-pointer border-[#f4dce2] py-2 px-4 disabled:opacity-50 disabled:cursor-default
             [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
             focus-visible:outline-offset-2 min-h-11 gap-1.5 max-sm:px-3 max-sm:text-sm" (click)="askDelete('item',row.id,row.nameAr || row.photoTitle || 'صورة')" [disabled]="busy() || loading() || uncertain() || itemEditor()"><svg class="size-[18px] shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>حذف</button>

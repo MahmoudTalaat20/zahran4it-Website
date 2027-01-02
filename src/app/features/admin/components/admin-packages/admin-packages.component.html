@@ -26,7 +26,7 @@
         [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
         focus-visible:outline-offset-3" (click)="load(page())" [disabled]="loading() || busy()"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث البيانات</button>
       @if (!uncertain() && !busy()) {
-        <a class="button primary inline-flex items-center justify-center rounded-3xl bg-action text-white enabled:hover:bg-blue-700 border
+        <a [hidden]="!access.can(9,'insert')" class="button primary inline-flex items-center justify-center rounded-3xl bg-action text-white enabled:hover:bg-blue-700 border
           text-[15px] font-bold no-underline cursor-pointer border-action min-h-11 py-2.5 px-4 gap-1.5 max-[580.01px]:text-[14px]
           max-[580.01px]:flex-[1_1_auto] max-[580.01px]:px-2.5 [&:hover]:shadow-[0_0_0_2px_#287cd835]
           focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3" routerLink="/admin/packages/new"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة باقة</a>
@@ -142,7 +142,7 @@
           <h2 class="section-title text-[20px] font-extrabold flex items-center mb-4 pb-3.5 border-b border-b-divider gap-2.5"><span class="grid place-items-center bg-tint text-action rounded-xl w-8.5 h-8.5 shrink-0 text-[18px]" aria-hidden="true"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg></span> صورة الباقة</h2>
           <ng-container [ngTemplateOutlet]="photoFields" />
           <div class="actions flex items-center justify-start flex-wrap gap-3 max-[580.01px]:w-full max-[580.01px]:gap-[7px]">
-            <button type="button" class="primary inline-flex items-center justify-center rounded-3xl bg-action text-white enabled:hover:bg-blue-700 border text-[15px]
+            <button [hidden]="!access.can(9,'update')" type="button" class="primary inline-flex items-center justify-center rounded-3xl bg-action text-white enabled:hover:bg-blue-700 border text-[15px]
               font-bold no-underline cursor-pointer min-h-11 border-action py-2.5 px-4 gap-1.5 max-[580.01px]:text-[14px]
               max-[580.01px]:flex-[1_1_auto] max-[580.01px]:px-2.5 disabled:opacity-50 disabled:cursor-default
               [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
@@ -150,7 +150,7 @@
               تحديث الصورة
             </button>
             @if (row.imageURL) {
-              <button type="button" class="danger inline-flex items-center justify-center rounded-3xl bg-[#fff0f3] text-[#a52848] border
+              <button [hidden]="!access.can(9,'delete')" type="button" class="danger inline-flex items-center justify-center rounded-3xl bg-[#fff0f3] text-[#a52848] border
                 text-[15px] font-bold no-underline cursor-pointer min-h-11 border-[#f4dce2] py-2.5 px-4 gap-1.5
                 max-[580.01px]:text-[14px] max-[580.01px]:flex-[1_1_auto] max-[580.01px]:px-2.5 disabled:opacity-50
                 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
@@ -241,11 +241,11 @@
           <div class="max-[1160.01px]:empty:hidden actions item-actions flex items-center justify-end flex-wrap gap-2 max-[1160.01px]:col-span-full
             max-[580.01px]:justify-start max-[580.01px]:w-full">
             @if (!uncertain() && !busy()) {
-              <a class="button edit inline-flex items-center justify-center rounded-3xl bg-tint text-action border border-divider text-[15px]
+              <a [hidden]="!access.can(9,'update')" class="button edit inline-flex items-center justify-center rounded-3xl bg-tint text-action border border-divider text-[15px]
                 font-bold no-underline cursor-pointer min-h-11 py-2.5 px-4 gap-1.5 max-[580.01px]:text-[14px]
                 max-[580.01px]:flex-[1_1_auto] max-[580.01px]:px-2.5 [&:hover]:shadow-[0_0_0_2px_#287cd835]
                 focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3" [routerLink]="['/admin/packages', row.id, 'edit']"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg> تعديل</a>
-              <button type="button" class="danger inline-flex items-center justify-center rounded-3xl bg-[#fff0f3] text-[#a52848] border
+              <button [hidden]="!access.can(9,'delete')" type="button" class="danger inline-flex items-center justify-center rounded-3xl bg-[#fff0f3] text-[#a52848] border
                 text-[15px] font-bold no-underline cursor-pointer min-h-11 border-[#f4dce2] py-2.5 px-4 gap-1.5
                 max-[580.01px]:text-[14px] max-[580.01px]:flex-[1_1_auto] max-[580.01px]:px-2.5 disabled:opacity-50
                 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
@@ -268,7 +268,7 @@
       </footer>
       @if (!uncertain() && !busy()) {
         <div class="bottom-add flex justify-end mt-4">
-          <a class="button primary inline-flex items-center justify-center rounded-3xl bg-action text-white enabled:hover:bg-blue-700 border
+          <a [hidden]="!access.can(9,'insert')" class="button primary inline-flex items-center justify-center rounded-3xl bg-action text-white enabled:hover:bg-blue-700 border
             text-[15px] font-bold no-underline cursor-pointer border-action min-h-11 py-2.5 px-4 gap-1.5 max-[580.01px]:w-full
             [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
             focus-visible:outline-offset-3" routerLink="/admin/packages/new"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة باقة</a>

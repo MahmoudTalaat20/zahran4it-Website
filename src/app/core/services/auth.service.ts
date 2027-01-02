@@ -48,7 +48,7 @@ export class AuthService {
   isAuthenticated = computed<boolean>(() => !!this.currentUser()?.token);
   readonly isAdmin = computed(() => {
     const user = this.currentUser();
-    return this.isAuthenticated() && user?.userTypeId === 2 && user.isAdmin === true;
+    return this.isAuthenticated() && user?.userTypeId === 2;
   });
   displayName = computed<string>(() => {
     const user = this.currentUser();
@@ -100,14 +100,22 @@ export class AuthService {
    * POST /api/Auth/login
    */
   login(payload: LoginRequest): Observable<AuthApiResponse<unknown>> {
+    const loginIdentifier = payload.mobile.trim();
     const body: LoginRequest = {
-      mobile: payload.mobile.trim(),
+      mobile: loginIdentifier,
       password: payload.password,
     };
 
+    const fallback: { mobile?: string; email?: string } = {};
+    if (this.sanitizePhoneNumber(loginIdentifier)) {
+      fallback.mobile = loginIdentifier;
+    } else if (loginIdentifier.includes('@')) {
+      fallback.email = loginIdentifier;
+    }
+
     return this.http.post<AuthApiResponse<unknown>>(`${this.authEndpoint}/login`, body).pipe(
       tap((res) => {
-        const session = this.extractSessionFromResponse(res, { mobile: body.mobile });
+        const session = this.extractSessionFromResponse(res, fallback);
         if (session) {
           this.saveSession(session);
           this.cartService.syncGuestCartToServer(this.getCurrentUserId()).subscribe();
@@ -324,6 +332,11 @@ export class AuthService {
         const existing = this.currentUser();
         if (!existing || existing.token !== sessionToken) return null;
 
+        const apiMobile = this.sanitizePhoneNumber(
+          this.pickString(data, ['mobile', 'phone', 'phoneNumber', 'mobile1', 'mobileNumber'])
+        );
+        const existingMobile = this.sanitizePhoneNumber(existing.mobile);
+
         const updated: AuthUserSession = {
           ...existing,
           userId,
@@ -331,7 +344,7 @@ export class AuthService {
           fullName: this.pickString(data, ['fullName', 'fullname', 'name']) || existing.fullName,
           username: this.pickString(data, ['username', 'userName']) || existing.username,
           email: this.pickString(data, ['email']) || existing.email,
-          mobile: this.pickString(data, ['mobile', 'phone']) || existing.mobile,
+          mobile: apiMobile ?? existingMobile,
           photoURL: this.pickString(data, ['photoURL', 'photoUrl']) ?? existing.photoURL,
           defaultLang: this.pickString(data, ['defaultLang']) ?? existing.defaultLang,
           isInTop: typeof data['isInTop'] === 'boolean' ? data['isInTop'] : existing.isInTop,
@@ -468,6 +481,22 @@ export class AuthService {
     return parsed && !isNaN(parsed) ? parsed : null;
   }
 
+  sanitizePhoneNumber(value: unknown): string | undefined {
+    if (typeof value !== 'string') return undefined;
+    const trimmed = value.trim();
+    if (!trimmed || trimmed.includes('@') || /[a-zA-Z\u0600-\u06FF]/.test(trimmed)) {
+      return undefined;
+    }
+    const digitsOnly = trimmed.replace(/\D/g, '');
+    if (digitsOnly.length < 8 || digitsOnly.length > 15) {
+      return undefined;
+    }
+    if (!/^\+?[\d\s()-]+$/.test(trimmed)) {
+      return undefined;
+    }
+    return trimmed;
+  }
+
   private extractSessionFromResponse(
     res: unknown,
     fallback?: { mobile?: string; email?: string }
@@ -495,13 +524,22 @@ export class AuthService {
         ? (payload['user'] as Record<string, unknown>)
         : payload;
 
+    const apiMobile =
+      this.sanitizePhoneNumber(
+        this.pickString(userObj, ['mobile', 'phone', 'phoneNumber', 'mobile1', 'mobileNumber'])
+      ) ??
+      this.sanitizePhoneNumber(
+        this.pickString(payload, ['mobile', 'phone', 'phoneNumber', 'mobile1', 'mobileNumber'])
+      );
+    const fallbackMobile = this.sanitizePhoneNumber(fallback?.mobile);
+
     return {
       token: tokenCandidate.trim(),
       userTypeId: this.pickNumber(userObj, ['userTypeId']),
       isAdmin: userObj['isAdmin'] === true,
       fullName: this.pickString(userObj, ['fullName', 'fullname', 'name', 'displayName']),
       username: this.pickString(userObj, ['username', 'userName']),
-      mobile: this.pickString(userObj, ['mobile', 'phone', 'phoneNumber']) || fallback?.mobile,
+      mobile: apiMobile ?? fallbackMobile,
       email: this.pickString(userObj, ['email']) || fallback?.email,
       photoURL: this.pickString(userObj, ['photoURL', 'photoUrl']),
       userId: this.pickNumber(userObj, ['userId', 'uId', 'id']),
@@ -531,17 +569,21 @@ export class AuthService {
   }
 
   private saveSession(session: AuthUserSession): void {
+    const cleaned: AuthUserSession = {
+      ...session,
+      mobile: this.sanitizePhoneNumber(session.mobile),
+    };
     const previousToken = this.currentUser()?.token;
-    if (previousToken && previousToken !== session.token) this.cartService.resetForSession();
-    this.currentUser.set(session);
-    this.scheduleExpiry(session.token);
+    if (previousToken && previousToken !== cleaned.token) this.cartService.resetForSession();
+    this.currentUser.set(cleaned);
+    this.scheduleExpiry(cleaned.token);
     if (isPlatformBrowser(this.platformId)) {
       try {
-        localStorage.setItem(TOKEN_STORAGE_KEY, session.token);
+        localStorage.setItem(TOKEN_STORAGE_KEY, cleaned.token);
         for (const key of LEGACY_TOKEN_KEYS) localStorage.removeItem(key);
-        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(session));
-        if (session.deviceId) {
-          localStorage.setItem(DEVICE_ID_STORAGE_KEY, session.deviceId.toString());
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(cleaned));
+        if (cleaned.deviceId) {
+          localStorage.setItem(DEVICE_ID_STORAGE_KEY, cleaned.deviceId.toString());
         } else {
           localStorage.removeItem(DEVICE_ID_STORAGE_KEY);
         }
@@ -565,7 +607,16 @@ export class AuthService {
       const rawUser = localStorage.getItem(USER_STORAGE_KEY);
       if (rawUser) {
         const parsed = JSON.parse(rawUser) as AuthUserSession;
-        this.currentUser.set({ ...parsed, token });
+        const sanitizedMobile = this.sanitizePhoneNumber(parsed.mobile);
+        const cleanedSession: AuthUserSession = {
+          ...parsed,
+          token,
+          mobile: sanitizedMobile,
+        };
+        this.currentUser.set(cleanedSession);
+        if (parsed.mobile !== sanitizedMobile) {
+          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(cleanedSession));
+        }
       } else {
         this.currentUser.set({ token });
       }

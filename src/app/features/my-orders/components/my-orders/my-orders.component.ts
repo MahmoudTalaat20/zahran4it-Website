@@ -1,17 +1,18 @@
-import type { OrderFilterTab } from '../../models/my-orders.model';
+import type { OrderFilterOption, OrderFilterTab } from '../../models/my-orders.model';
 import { parseDetails } from '../../../checkout/models/order-details';
 import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { map, Subscription, timeout } from 'rxjs';
-import { environment } from '../../../../../environments/environment';
+import { resolveUploadedFileUrl } from '../../../../core/utils/media-url.util';
 import { OrderService } from '../../../checkout/services/order.service';
 import { NormalizedOrderStatus, OrderSummary } from '../../../checkout/models/order.model';
 
 @Component({
   selector: 'app-my-orders',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './my-orders.component.html',
   styleUrl: './my-orders.component.css',
 })
@@ -22,53 +23,118 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
   isOrdersLoading = signal<boolean>(true);
   ordersError = signal<boolean>(false);
   selectedFilter = signal<OrderFilterTab>('all');
+  searchQuery = signal<string>('');
+  currentPage = signal<number>(1);
+  readonly pageSize = 10;
+  totalCount = signal<number | null>(null);
+  totalPages = signal<number>(1);
+  hasMore = signal<boolean>(false);
 
   expandedId = signal<number | null>(null);
   selectedOrder = signal<OrderSummary | null>(null);
   details = signal<ReturnType<typeof parseDetails> | null>(null);
   detailsFailed = signal<boolean>(false);
 
+  private listRequest?: Subscription;
   private request?: Subscription;
 
-  readonly filterTabs: { key: OrderFilterTab; label: string }[] = [
-    { key: 'all', label: 'الكل' },
-    { key: 'pending', label: 'قيد الانتظار' },
-    { key: 'accepted', label: 'تم القبول' },
-    { key: 'completed', label: 'مكتمل' },
-    { key: 'cancelled', label: 'ملغي' },
+  readonly filterTabs: OrderFilterOption[] = [
+    { key: 'all', label: 'الكل', statusId: 0 },
+    { key: 'pending', label: 'قيد الانتظار', statusId: 3 },
+    { key: 'accepted', label: 'تم القبول', statusId: 6 },
+    { key: 'shipped', label: 'تم الشحن', statusId: 5 },
+    { key: 'delivered', label: 'تم التوصيل', statusId: 4 },
+    { key: 'completed', label: 'مكتمل', statusId: 1 },
+    { key: 'cancelled', label: 'ملغي', statusId: 2 },
   ];
 
-  filteredOrders = computed<OrderSummary[]>(() => {
-    const list = this.orders();
-    const filter = this.selectedFilter();
-    if (filter === 'all') {
-      return list;
+  readonly trackingSteps = [
+    { key: 'pending', label: 'تم الطلب' },
+    { key: 'accepted', label: 'تم القبول' },
+    { key: 'shipping', label: 'قيد التوصيل' },
+    { key: 'completed', label: 'مكتمل' },
+  ] as const;
+
+  hasActiveFilters = computed<boolean>(
+    () => this.selectedFilter() !== 'all' || this.searchQuery().trim() !== ''
+  );
+
+  visiblePages = computed<(number | '...')[]>(() => {
+    const total = this.totalPages();
+    const current = this.currentPage();
+    if (total <= 5) {
+      return Array.from({ length: total }, (_, i) => i + 1);
     }
-    return list.filter((order) => this.normalizeStatus(order) === filter);
+    const pages: (number | '...')[] = [1];
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+    if (start > 2) pages.push('...');
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (end < total - 1) pages.push('...');
+    pages.push(total);
+    return pages;
   });
 
   ngOnInit(): void {
-    this.loadOrders();
+    this.loadOrders(1);
   }
 
   ngOnDestroy(): void {
+    this.listRequest?.unsubscribe();
     this.closeDetails();
   }
 
-  loadOrders(): void {
+  loadOrders(page = this.currentPage()): void {
     this.closeDetails();
+    this.listRequest?.unsubscribe();
+    this.currentPage.set(page);
     this.isOrdersLoading.set(true);
     this.ordersError.set(false);
-    this.orderService.getMyOrders(50, 1).subscribe({
-      next: (list) => {
-        this.orders.set(list);
-        this.isOrdersLoading.set(false);
-      },
-      error: () => {
-        this.ordersError.set(true);
-        this.isOrdersLoading.set(false);
-      },
-    });
+
+    const activeTab = this.filterTabs.find((t) => t.key === this.selectedFilter());
+
+    this.listRequest = this.orderService
+      .getMyOrdersPage({
+        pageNumber: page,
+        pageSize: this.pageSize,
+        searchValue: this.searchQuery().trim(),
+        statusId: activeTab?.statusId,
+      })
+      .subscribe({
+        next: (res) => {
+          this.orders.set(res.items);
+          this.totalCount.set(res.totalCount);
+          this.totalPages.set(res.totalPages ?? (res.hasMore ? page + 1 : Math.max(1, page)));
+          this.hasMore.set(res.hasMore);
+          this.isOrdersLoading.set(false);
+        },
+        error: () => {
+          this.ordersError.set(true);
+          this.isOrdersLoading.set(false);
+        },
+      });
+  }
+
+  selectFilter(tab: OrderFilterTab): void {
+    if (this.selectedFilter() === tab) return;
+    this.selectedFilter.set(tab);
+    this.loadOrders(1);
+  }
+
+  onSearchSubmit(): void {
+    this.loadOrders(1);
+  }
+
+  clearFilters(): void {
+    this.searchQuery.set('');
+    this.selectedFilter.set('all');
+    this.loadOrders(1);
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page === this.currentPage() || this.isOrdersLoading()) return;
+    if (this.totalPages() > 1 && page > this.totalPages() && !this.hasMore()) return;
+    this.loadOrders(page);
   }
 
   @HostListener('document:keydown.escape')
@@ -103,11 +169,29 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
   }
 
   resolveItemPhoto(path: string | null | undefined): string | null {
-    if (!path || !path.trim() || path === 'null' || path === 'string') return null;
-    const trimmed = path.trim();
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
-    const clean = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-    return `${environment.apiBase}${clean}`;
+    return resolveUploadedFileUrl(path) || null;
+  }
+
+  getOrderStatusId(order: OrderSummary): number {
+    return order.orderStatusId ?? order.statusId ?? 0;
+  }
+
+  /**
+   * 0 = قيد الانتظار (3), 1 = تم القبول (6), 2 = تم الشحن/التوصيل (4,5), 3 = مكتمل (1), -1 = ملغي (2)
+   */
+  getTrackingStepIndex(order: OrderSummary): number {
+    const id = this.getOrderStatusId(order);
+    if (id === 2) return -1;
+    if (id === 1) return 3;
+    if (id === 4 || id === 5) return 2;
+    if (id === 6) return 1;
+    if (id === 3) return 0;
+
+    const normalized = this.normalizeStatus(order);
+    if (normalized === 'cancelled') return -1;
+    if (normalized === 'completed') return 3;
+    if (normalized === 'accepted') return 1;
+    return 0;
   }
 
   /**
@@ -116,7 +200,7 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
    * 4/5/6 = تم التوصيل / تم الشحن / تم قبول الطلب (accepted)
    */
   normalizeStatus(order: OrderSummary): NormalizedOrderStatus {
-    const id = order.orderStatusId ?? order.statusId;
+    const id = this.getOrderStatusId(order);
     if (id === 1) return 'completed';
     if (id === 2) return 'cancelled';
     if (id === 3) return 'pending';
@@ -154,13 +238,16 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
     if (raw && raw.trim() !== '') {
       return raw;
     }
+    const id = this.getOrderStatusId(order);
+    if (id === 5) return 'تم الشحن';
+    if (id === 4) return 'تم التوصيل';
     switch (this.normalizeStatus(order)) {
       case 'completed':
         return 'مكتمل';
       case 'cancelled':
         return 'ملغي';
       case 'accepted':
-        return 'تم قبول الطلب';
+        return 'تم القبول';
       default:
         return 'قيد الانتظار';
     }
@@ -177,10 +264,5 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
       default:
         return 'bg-amber-50 text-amber-700 border-amber-200/80';
     }
-  }
-
-  getFilterCount(tab: OrderFilterTab): number {
-    if (tab === 'all') return this.orders().length;
-    return this.orders().filter((o) => this.normalizeStatus(o) === tab).length;
   }
 }

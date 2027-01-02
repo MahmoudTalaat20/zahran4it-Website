@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, ElementRef, OnDestroy, OnInit, inject, input, output, signal, viewChild } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { ProductPhoto } from '../../../products/models/product.model';
@@ -17,6 +18,7 @@ interface PendingPhoto {
   styleUrl: './product-gallery.component.css',
 })
 export class ProductGalleryComponent implements OnInit, OnDestroy {
+  readonly access = inject(AdminAccess);
   readonly productId = input.required<number>();
   readonly disabled = input(false);
   readonly busyChange = output<boolean>();

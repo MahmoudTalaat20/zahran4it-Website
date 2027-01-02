@@ -51,8 +51,10 @@
             @if (authService.currentUser()?.username; as uname) {
               <p class="text-xs text-slate-500 font-semibold" dir="ltr">&#64;{{ uname }}</p>
             }
-            @if (authService.currentUser()?.mobile; as mob) {
+            @if (validMobile(); as mob) {
               <p class="text-xs text-slate-500 font-medium" dir="ltr">{{ mob }}</p>
+            } @else {
+              <p class="text-xs text-slate-400 font-medium">رقم الهاتف: غير متوفر</p>
             }
             @if (authService.currentUser()?.email; as mail) {
               <p class="text-xs text-slate-500">{{ mail }}</p>
@@ -226,8 +228,8 @@
 
           <div class="p-3.5 rounded-xl bg-canvas border border-slate-200/70">
             <span class="block text-[11px] font-semibold text-slate-400 mb-1">رقم الهاتف</span>
-            <span class="font-bold text-[#0B1524]" dir="ltr">
-              {{ authService.currentUser()?.mobile || '—' }}
+            <span class="font-bold text-[#0B1524]" [attr.dir]="validMobile() ? 'ltr' : 'rtl'">
+              {{ validMobile() || 'غير متوفر' }}
             </span>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, inject, signal } from '@angular/core';
 import { ProgramService } from '../../../programs/services/program.service';
 import { Program } from '../../../programs/models/program.model';
@@ -16,6 +17,7 @@ import { DemoRequestsComponent } from '../demo-requests/demo-requests.component'
   templateUrl: './demo-request-details.component.html',
 })
 export class DemoRequestDetailsComponent {
+  readonly access = inject(AdminAccess);
   private api = inject(DemoRequestService);
   selected = signal<DemoRequest | null>(null);
   checking = signal(false);

@@ -68,6 +68,7 @@
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
           الرئيسية
         </button>
+        @if (access.can(6)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" [attr.aria-current]="(!section() && (!home() || detailId() !== null)) ? 'page' : null" [class.active]="!section() && (!home() || detailId() !== null)" (click)="navigate(false)">
@@ -76,6 +77,8 @@
             <b class="ms-auto bg-primary text-white rounded-[20px] py-0 px-2">{{ counts()[3] }}</b>
           }
         </button>
+        }
+        @if (access.can(18)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/demo-requests" (click)="closeMobileMenu()" [class.active]="section() === 'demo-requests'">
@@ -85,36 +88,70 @@
             <b class="ms-auto bg-primary text-white rounded-[20px] py-0 px-2">{{ demoRequests.newCount() }}</b>
           }
         </button>
+        }
+        @if (access.can(17)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/contact-messages" (click)="closeMobileMenu()" [class.active]="section() === 'contact-messages'">
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
           رسائل التواصل
         </button>
+        }
+        @if (access.can(1) || access.can(2) || access.can(9)) {
         <details class="store-menu border-y border-y-divider mb-2" [open]="section() === 'categories' || section() === 'brands' || section() === 'packages'">
           <summary class="store-label cursor-pointer text-slate-600 font-bold py-2 px-3 focus-visible:outline-2 focus-visible:outline-primary
             focus-visible:outline-offset-3">إدارة المتجر</summary>
+        @if (access.can(2)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/categories" (click)="closeMobileMenu()" [class.active]="section() === 'categories'">
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           الأقسام
         </button>
+        }
+        @if (access.can(1)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/brands" (click)="closeMobileMenu()" [class.active]="section() === 'brands'">
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg>
           العلامات التجارية
         </button>
+        }
+        @if (access.can(9)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/packages" (click)="closeMobileMenu()" [class.active]="section() === 'packages'">
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v9"/></svg>
           الباقات
         </button>
+        }
         </details>
+        }
+        @if (access.can(10)) {
+        <details class="mb-2 border-b border-divider" [open]="section() === 'users' || section() === 'permissions'">
+          <summary class="cursor-pointer px-3 py-2 font-bold text-slate-600 focus-visible:outline-action">إدارة المستخدمين</summary>
+          <button type="button" routerLink="/admin/users" (click)="closeMobileMenu()"
+            [class.active]="section() === 'users'" [attr.aria-current]="section() === 'users' ? 'page' : null"
+            class="mb-2 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 font-bold text-slate-600 focus-visible:outline-action">
+            <svg aria-hidden="true" class="size-5 fill-none stroke-current stroke-[1.7]" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M5 19a7 6 0 0 1 14 0"/>
+            </svg>
+            المستخدمون
+          </button>
+          @if (access.superAdmin()) {
+            <button type="button" routerLink="/admin/permissions" (click)="closeMobileMenu()" [class.active]="section() === 'permissions'"
+              [attr.aria-current]="section() === 'permissions' ? 'page' : null"
+              class="mb-2 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-start font-bold text-slate-600">
+              <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></svg>
+              المشرفون والصلاحيات
+            </button>
+          }
+        </details>
+        }
+        @if (access.can(8) || access.can(12)) {
         <details class="mb-2 border-b border-divider" [open]="section() === 'team' || section() === 'working-hours'">
           <summary class="cursor-pointer px-3 py-2 font-bold text-slate-600 focus-visible:outline-action">إدارة الشركة</summary>
+        @if (access.can(8)) {
           <button type="button" routerLink="/admin/team" (click)="closeMobileMenu()"
             [class.active]="section() === 'team'" [attr.aria-current]="section() === 'team' ? 'page' : null"
             class="mb-2 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 font-bold text-slate-600 focus-visible:outline-action">
@@ -123,6 +160,8 @@
             </svg>
             فريق العمل
           </button>
+        }
+        @if (access.can(12)) {
           <button type="button" routerLink="/admin/working-hours" (click)="closeMobileMenu()"
             [class.active]="section() === 'working-hours'" [attr.aria-current]="section() === 'working-hours' ? 'page' : null"
             class="mb-2 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 font-bold text-slate-600 focus-visible:outline-action">
@@ -131,31 +170,41 @@
             </svg>
             مواعيد العمل
           </button>
+        }
         </details>
+        }
+        @if (access.can(7)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/programs" (click)="closeMobileMenu()" [class.active]="section() === 'programs'">
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
           البرامج
         </button>
+        }
+        @if (access.can(13)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/articles" (click)="closeMobileMenu()" [class.active]="section() === 'articles'">
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
           المقالات والمدونة
         </button>
+        }
+        @if (access.can(5)) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/home-settings" (click)="closeMobileMenu()" [class.active]="section() === 'home-settings'">
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8m-4-4v4"/></svg>
           إعدادات الصفحة الرئيسية
         </button>
+        }
+        @if (access.content()) {
         <button class="bg-white rounded-xl font-bold text-[16px] cursor-pointer [transition:0.18s] flex items-center w-full mb-[7px] min-h-11
           text-slate-600 py-2 px-3 gap-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
           disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" routerLink="/admin/home-content" (click)="closeMobileMenu()" [class.active]="section() === 'home-content'">
           <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 12h10M7 17h6"/></svg>
           محتوى الصفحة الرئيسية
         </button>
+        }
       </nav>
       <a class="site bg-white rounded-xl font-bold text-[15px] cursor-pointer [transition:0.18s] text-action mt-auto flex items-center
         py-[9px] px-[15px] gap-2.5 max-[790.01px]:px-2.5 [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
@@ -264,6 +313,7 @@
             </section>
             <section class="wide col-span-full bg-white border border-divider rounded-[20px] shadow-[0_5px_18px_#102d5306]
               p-[clamp(16px,2vw,28px)]">
+        @if (access.can(19)) {
               <h2 class="font-extrabold text-[20px] flex items-center mb-3 gap-2.5">
                 <svg class="fill-none stroke-current stroke-[1.7] w-9.5 [stroke-linecap:round] [stroke-linejoin:round] flex-none rounded-xl
                   bg-tint text-action p-2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
@@ -313,6 +363,7 @@
                 focus-visible:outline-offset-3" [disabled]="!morePayments()" (click)="loadPayments(o.id, paymentPage()+1)">التالي</button>
             </div>
           }
+        }
               <div class="spread grand flex items-center flex-wrap justify-between bg-navy text-white rounded-[14px] mt-4.5 py-3.5 px-5 gap-3"><strong class="font-extrabold">الإجمالي النهائي</strong>
                 <b class="text-[21px] text-inherit">{{ amount(o) != null ? (amount(o) | number:'1.0-2') + ' ج.م' : '—' }}</b>
               </div>
@@ -329,7 +380,7 @@
               <svg class="fill-none stroke-current stroke-[1.7] w-[21px] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>
               تحديث التفاصيل
             </button>
-            @if (!warning() && !api.locked(o.id)) {
+            @if (access.can(6,'update') && !warning() && !api.locked(o.id)) {
               @if (status(o) === 3) {
                 <button class="danger bg-[#fff0f3] rounded-[22px] font-bold text-[15px] cursor-pointer [transition:0.18s] border border-divider
                   text-[#ac2142] min-h-11 py-[9px] px-[15px] max-[790.01px]:px-2.5
@@ -340,7 +391,7 @@
                   disabled:cursor-wait disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary
                   focus-visible:outline-offset-3" (click)="ask('AcceptOrder', panel)">قبول الطلب</button>
               } @else if (status(o) === 6 && api.matches(o, payment())) {
-                @if (payment()?.paymentStatusId === 1) {
+                @if (access.can(19,'update') && payment()?.paymentStatusId === 1) {
                   <button class="primary bg-action rounded-[22px] font-bold text-[15px] cursor-pointer [transition:0.18s] border border-divider
                     text-white min-h-11 py-[9px] px-[15px] max-[790.01px]:px-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]
                     disabled:cursor-wait disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary
@@ -365,6 +416,26 @@
               disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" (click)="reloadDetail()">تحديث التفاصيل</button> }
           </div>
         }
+      } @else if (!access.can(6)) {
+        <section class="rounded-3xl border border-divider bg-white p-6 shadow-sm">
+          <h1 class="text-2xl font-extrabold">أهلًا، {{ auth.displayName() }}</h1>
+          @if (access.failed()) {
+            <p role="alert" class="mt-4 text-rose-800">تعذّر تحميل صلاحيات الحساب.</p>
+            <button class="mt-3 rounded-full bg-action px-5 py-3 text-white" (click)="retryAccess()">إعادة المحاولة</button>
+          } @else {
+            <h2 class="my-5 font-bold text-slate-600">الأقسام المتاحة لك</h2>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              @for (item of shortcuts; track item.id) {
+                @if (access.can(item.id)) {
+                  <a class="flex min-h-20 items-center justify-between rounded-2xl bg-tint px-4 font-bold text-action" [routerLink]="item.link">
+                    {{ item.name }} @if (item.id === 18) { <span>{{ demoRequests.newCount() }}</span> } ←
+                  </a>
+                }
+              }
+            </div>
+            @if (!hasShortcuts()) { <p>لا توجد أقسام متاحة لهذا الحساب. تواصل مع السوبر أدمن.</p> }
+          }
+        </section>
       } @else {
       @if (warning()) { <p class="bg-[#fff0f3] text-[#ac2142] rounded-[13px] p-3.5 my-3 mx-0" role="alert">{{ warning() }}</p> }
       <header class="toolbar flex items-center justify-between mb-5 gap-3 max-[790.01px]:flex-wrap max-[480.01px]:gap-1.5">
@@ -402,7 +473,7 @@
           gap-2.5 max-[790.01px]:px-4">
           <div>
             <h2 class="font-extrabold text-[22px] max-[790.01px]:text-[19px]">أهلًا، {{ auth.displayName() }}</h2>
-            <p class="text-[#d5e8ff] text-[14px]">راجع الطلبات الجديدة وتابع التحصيل من مكان واحد.</p>
+            <p class="text-[#d5e8ff] text-[14px]">راجع الطلبات الجديدة وتابع حالتها من مكان واحد.</p>
           </div>
           <button class="bg-white rounded-xl font-bold text-[15px] cursor-pointer [transition:0.18s] text-action py-[9px] px-[15px]
             max-[790.01px]:px-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
@@ -530,7 +601,7 @@
                 }
               </strong>
               <div class="max-[790.01px]:border-t max-[790.01px]:border-divider max-[790.01px]:pt-3 row-actions first:text-action grid grid-cols-2 gap-1.5 max-[790.01px]:col-span-full">
-                @if (!home() && status(row) === 3 && !api.locked(row.id)) {
+                @if (access.can(6,'update') && !home() && status(row) === 3 && !api.locked(row.id)) {
                   <button type="button" class="min-[790.01px]:not-only:min-h-9 min-[790.01px]:not-only:px-0.5 min-[790.01px]:not-only:py-1 min-[790.01px]:not-only:text-sm accept bg-[#087957] rounded-xl font-bold text-[15px] cursor-pointer [transition:0.18s] min-h-11 text-white py-[9px]
                     px-[15px] max-[790.01px]:px-2.5 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:cursor-wait
                     disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-3" [disabled]="api.busy()"

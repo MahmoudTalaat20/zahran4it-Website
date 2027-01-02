@@ -33,5 +33,26 @@ export interface ArticleDetailResponse {
   nextId?: number | null;
 }
 
+export interface ArticlePhoto {
+  id: number;
+  articleId: number;
+  photoURL: string;
+  photoTitle?: string | null;
+  photoDiscription?: string | null;
+}
+
+export interface ArticleFavoriteItem {
+  id: number;
+  articleId: number;
+  userId?: number;
+  isActive?: boolean;
+  title_Ar?: string | null;
+  title_En?: string | null;
+  discription_Ar?: string | null;
+  photoURL?: string | null;
+  creationDate?: string | null;
+  viewsCount?: number | null;
+}
+
 // alias for backwards compatibility
 export type ArticleResponse = ArticlesResponse;

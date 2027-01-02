@@ -4,7 +4,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ArticleService } from '../../services/article.service';
-import { Article } from '../../models/article.model';
+import { Article, ArticlePhoto } from '../../models/article.model';
+import { AuthService } from '../../../../core/services/auth.service';
 import {
   cleanEnglishDescription,
   cleanEnglishTitle,
@@ -25,10 +26,12 @@ export class BlogDetailsComponent implements OnInit {
   private metaService = inject(Meta);
   private document = inject(DOCUMENT);
   articleService = inject(ArticleService);
+  authService = inject(AuthService);
 
   @Input() id?: string;
 
   article = signal<Article | null>(null);
+  galleryPhotos = signal<ArticlePhoto[]>([]);
   rank = signal<number | null>(null);
   totalCount = signal<number | null>(null);
   previousArticleId = signal<number | null>(null);
@@ -39,6 +42,8 @@ export class BlogDetailsComponent implements OnInit {
   errorMessage = signal<string>('حدث خطأ في تحميل تفاصيل المقال');
   isCopied = signal<boolean>(false);
   imageSrc = signal<string>(this.articleService.fallbackImageUrl);
+  isFavoriteBusy = signal<boolean>(false);
+  favoriteMessage = signal<string | null>(null);
 
   activeLang = signal<'ar' | 'en'>(this.detectLanguage());
   isEnglish = computed(() => this.activeLang() === 'en');
@@ -85,6 +90,9 @@ export class BlogDetailsComponent implements OnInit {
   private requestVersion = 0;
 
   ngOnInit(): void {
+    if (this.authService.isAuthenticated()) {
+      this.articleService.loadFavorites().subscribe();
+    }
     if (this.id) {
       this.fetchArticle(Number(this.id));
       return;
@@ -113,10 +121,18 @@ export class BlogDetailsComponent implements OnInit {
     this.isLoading.set(true);
     this.hasError.set(false);
     this.article.set(null);
+    this.galleryPhotos.set([]);
     this.rank.set(null);
     this.totalCount.set(null);
     this.previousArticleId.set(null);
     this.nextArticleId.set(null);
+    this.favoriteMessage.set(null);
+
+    this.articleService.getArticlePhotos(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((photos) => {
+      if (requestVersion === this.requestVersion) {
+        this.galleryPhotos.set(photos);
+      }
+    });
 
     this.articleService.getArticleDetails(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response) => {
@@ -150,6 +166,33 @@ export class BlogDetailsComponent implements OnInit {
             : 'حدث خطأ في تحميل تفاصيل المقال'
         );
         this.isLoading.set(false);
+      },
+    });
+  }
+
+  selectGalleryPhoto(photoUrl: string): void {
+    this.imageSrc.set(this.articleService.photoUrl(photoUrl));
+  }
+
+  onToggleFavorite(): void {
+    const art = this.article();
+    if (!art) return;
+    if (!this.authService.isAuthenticated()) {
+      this.favoriteMessage.set(
+        this.isEnglish()
+          ? 'Please sign in to save articles.'
+          : 'يرجى تسجيل الدخول لحفظ المقالات في المفضلة.'
+      );
+      return;
+    }
+    if (this.isFavoriteBusy()) return;
+    this.favoriteMessage.set(null);
+    this.isFavoriteBusy.set(true);
+    this.articleService.toggleFavorite(art.id).subscribe({
+      next: () => this.isFavoriteBusy.set(false),
+      error: (err: Error) => {
+        this.isFavoriteBusy.set(false);
+        this.favoriteMessage.set(err.message);
       },
     });
   }

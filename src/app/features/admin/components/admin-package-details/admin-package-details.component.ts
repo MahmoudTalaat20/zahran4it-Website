@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,6 +19,7 @@ import { AdminPackagesService } from '../../services/admin-packages.service';
   styleUrl: './admin-package-details.component.css',
 })
 export class AdminPackageDetailsComponent implements OnInit {
+  readonly access = inject(AdminAccess);
   readonly api = inject(AdminPackagesService);
   private route = inject(ActivatedRoute);
 

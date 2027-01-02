@@ -15,6 +15,15 @@
 [data-state='3'] {
   --tone: #6545ab;
 }
+@media (min-width: 1021px) {
+  .shell {
+    zoom: 0.85;
+    min-height: calc(100dvh / 0.85);
+  }
+  .shell aside {
+    height: calc(100dvh / 0.85);
+  }
+}
 @media (max-width: 1250px) {
   .shell {
     --cols: 1.15fr 1.1fr 1fr 0.9fr 132px;
@@ -23,6 +32,25 @@
 .steps [aria-current]::before {
   outline: 3px solid var(--color-tint);
   outline-offset: 2px;
+}
+.order-view:not([data-state='1']) .steps [aria-current]::before {
+  animation: stepPulse 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes stepPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(40, 124, 216, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(40, 124, 216, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(40, 124, 216, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-view:not([data-state='1']) .steps [aria-current]::before {
+    animation: none;
+  }
 }
 .steps li::before {
   content: '';
@@ -74,7 +102,7 @@
     min-width: 0;
     max-width: 100%;
   }
-  .shell { background: white; min-height: 0; }
+  .shell { background: white; min-height: 0; zoom: 1; }
   .mobile-topbar, .drawer-backdrop, aside, button, .controls, dialog, .notice { display: none !important; }
   main { padding: 0 4mm; }
   .order-view { font-size: 10pt; line-height: 1.4; }

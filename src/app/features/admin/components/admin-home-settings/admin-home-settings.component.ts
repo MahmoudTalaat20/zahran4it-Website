@@ -1,3 +1,4 @@
+import { AdminAccess } from '../../services/admin-access.service';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -16,6 +17,7 @@ const sameSnapshot = (a: AdminHomeSettings, b: AdminHomeSettings) =>
   styleUrl: './admin-home-settings.component.css',
 })
 export class AdminHomeSettingsComponent {
+  readonly access = inject(AdminAccess);
   readonly api = inject(AdminHomeSettingsService);
   private home = inject(HomeContentService);
   current = signal<AdminHomeSettings | null>(null);

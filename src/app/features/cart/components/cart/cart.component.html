@@ -46,9 +46,14 @@
             : (cartService.syncNotice() || (isArabic() ? 'توجد أصناف لم تتم مزامنتها بعد.' : 'Some cart items are not synchronized yet.')) }}
         </p>
         @if (!cartService.isSyncing()) {
-          <button type="button" (click)="retrySync()" class="rounded-lg bg-[#287CD8] px-4 py-2 text-white font-bold">
-            {{ isArabic() ? 'إعادة التحقق' : 'Check again' }}
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" (click)="retrySync()" class="rounded-lg bg-[#287CD8] hover:bg-blue-700 px-4 py-2 text-white font-bold cursor-pointer transition-colors">
+              {{ isArabic() ? 'إعادة التحقق' : 'Check again' }}
+            </button>
+            <button type="button" (click)="discardPendingSync()" class="rounded-lg bg-white hover:bg-slate-100 border border-slate-300 px-4 py-2 text-slate-700 font-bold cursor-pointer transition-colors">
+              {{ isArabic() ? 'تجاهل ومتابعة السلة' : 'Dismiss & continue' }}
+            </button>
+          </div>
         }
       </div>
     }

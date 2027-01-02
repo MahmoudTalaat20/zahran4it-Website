@@ -64,6 +64,10 @@ export class CartComponent implements OnInit {
     this.cartService.syncGuestCartToServer(this.authService.getCurrentUserId()).subscribe();
   }
 
+  discardPendingSync(): void {
+    this.cartService.discardPendingSync();
+  }
+
   incrementQuantity(item: CartItem): void {
     if (this.cartService.isItemUpdating(item.id) || this.isRemoving(item.id)) {
       return;

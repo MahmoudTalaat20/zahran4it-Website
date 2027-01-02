@@ -8,7 +8,7 @@
     </div>
     <div class="flex gap-2 max-sm:w-full">
       <button class="min-h-11 rounded-full border border-divider bg-white px-4 font-bold text-action hover:bg-tint max-sm:flex-1" [disabled]="loading() || busy()" (click)="load()">تحديث</button>
-      <button class="flex min-h-11 items-center justify-center gap-2 rounded-full bg-action px-5 font-bold text-white hover:bg-blue-700 max-sm:flex-auto" [disabled]="loading() || busy() || uncertain()" (click)="open('new')">
+      <button [hidden]="!access.can(8,'insert')" class="flex min-h-11 items-center justify-center gap-2 rounded-full bg-action px-5 font-bold text-white hover:bg-blue-700 max-sm:flex-auto" [disabled]="loading() || busy() || uncertain()" (click)="open('new')">
         <svg class="size-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>إضافة عضو
       </button>
     </div>
@@ -47,17 +47,17 @@
                     <img class="absolute inset-0 size-full object-cover" [src]="row.photoURL" alt="" loading="lazy" (error)="$any($event.target).hidden = true">
                   }
                 </div>
-                <button class="absolute -bottom-1 -end-2 grid size-11 place-items-center rounded-full border-2 border-white bg-tint text-action shadow-sm hover:bg-blue-100" (click)="open('photo', row)" [disabled]="busy()" [attr.aria-label]="'إدارة صورة ' + (row.name || row.id)" title="إدارة الصورة">
+                <button [hidden]="!access.can(8,'update')" class="absolute -bottom-1 -end-2 grid size-11 place-items-center rounded-full border-2 border-white bg-tint text-action shadow-sm hover:bg-blue-100" (click)="open('photo', row)" [disabled]="busy()" [attr.aria-label]="'إدارة صورة ' + (row.name || row.id)" title="إدارة الصورة">
                   <svg class="size-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
                 </button>
               </div>
               <h3 class="mb-1 max-w-full text-lg font-extrabold" dir="auto">{{ row.name || 'بدون اسم' }}</h3>
               <p class="mb-5 max-w-full text-sm text-slate-600" dir="auto">{{ row.title || 'المسمى غير محدد' }}</p>
               <footer class="mt-auto grid w-full grid-cols-2 gap-2 border-t border-divider pt-3 text-sm font-bold">
-                <button class="flex min-h-11 items-center justify-center gap-1 rounded-full bg-tint text-action hover:bg-blue-100" [disabled]="busy()" (click)="open('edit', row)" [attr.aria-label]="'تعديل ' + (row.name || row.id)">
+                <button [hidden]="!access.can(8,'update')" class="flex min-h-11 items-center justify-center gap-1 rounded-full bg-tint text-action hover:bg-blue-100" [disabled]="busy()" (click)="open('edit', row)" [attr.aria-label]="'تعديل ' + (row.name || row.id)">
                   <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>تعديل
                 </button>
-                <button class="flex min-h-11 items-center justify-center gap-1 rounded-full bg-rose-50 text-rose-800 hover:bg-rose-100" [disabled]="busy()" (click)="open('remove', row)" [attr.aria-label]="'حذف ' + (row.name || row.id)">
+                <button [hidden]="!access.can(8,'delete')" class="flex min-h-11 items-center justify-center gap-1 rounded-full bg-rose-50 text-rose-800 hover:bg-rose-100" [disabled]="busy()" (click)="open('remove', row)" [attr.aria-label]="'حذف ' + (row.name || row.id)">
                   <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>حذف
                 </button>
               </footer>
@@ -102,7 +102,7 @@
             @if (preview() || photoError()) {
               <button type="button" class="min-h-11 font-bold text-action" (click)="resetPhoto()">إلغاء اختيار الصورة</button>
             } @else if (action === 'photo' && selected()?.photoURL) {
-              <button type="button" class="min-h-11 font-bold text-rose-800" (click)="mode.set('removePhoto')">حذف الصورة</button>
+              <button [hidden]="!access.can(8,'delete')" type="button" class="min-h-11 font-bold text-rose-800" (click)="mode.set('removePhoto')">حذف الصورة</button>
             }
           }
         }

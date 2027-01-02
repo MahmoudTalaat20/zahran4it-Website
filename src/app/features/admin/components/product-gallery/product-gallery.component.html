@@ -12,7 +12,7 @@
   @if (message()) { <p class="status error rounded-[10px] text-[13px] bg-[#fff0f3] text-[#a52848] border-s-4 py-2.5 px-3 my-2.5 mx-0" role="alert">{{ message() }}</p> }
   @if (progress()) { <p class="status progress rounded-[10px] text-[13px] bg-[#e9f2fa] text-[#1769ae] py-2.5 px-3 my-2.5 mx-0" role="status">{{ progress() }}</p> }
 
-  <button type="button" class="[&.dragging]:bg-tint [&.dragging]:border-action hover:border-action dropzone cursor-pointer border border-dashed border-[#aac5e3] rounded-2xl bg-[#f3f7fc] text-action font-bold min-h-11
+  <button [hidden]="!access.can(14,'insert')" type="button" class="[&.dragging]:bg-tint [&.dragging]:border-action hover:border-action dropzone cursor-pointer border border-dashed border-[#aac5e3] rounded-2xl bg-[#f3f7fc] text-action font-bold min-h-11
     w-full flex flex-col items-center [transition:background_.15s,border-color_.15s] py-5.5 px-3 gap-[5px]
     disabled:opacity-50 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action
     focus-visible:outline-offset-3 [&:hover:not(:disabled)]:bg-[#e6f1fd] [&:hover:not(:disabled)]:border-action" [class.dragging]="dragging()" [disabled]="disabled() || busy()" (click)="picker.click()" (dragover)="dragOver($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
@@ -65,7 +65,7 @@
           </div>
           <div class="photo-info flex items-center justify-between min-w-0 p-2 gap-[5px]">
             <span class="overflow-hidden [text-overflow:ellipsis] whitespace-nowrap text-[12px] min-w-0" [title]="photo.photoTitle || 'صورة إضافية'">{{ photo.photoTitle || 'صورة إضافية' }}</span>
-            <button type="button" class="delete-button cursor-pointer border rounded-[14px] bg-[#fff0f3] text-[#a52848] font-bold min-h-11 grid
+            <button [hidden]="!access.can(14,'delete')" type="button" class="delete-button cursor-pointer border rounded-[14px] bg-[#fff0f3] text-[#a52848] font-bold min-h-11 grid
               place-items-center flex-none w-11 h-11 border-[#f0dce2] text-[19px] p-0 disabled:opacity-50 disabled:cursor-default
               focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3" (click)="askDelete(photo)" [disabled]="disabled() || busy()" [attr.aria-label]="'حذف ' + (photo.photoTitle || 'الصورة ' + photo.id)" title="حذف الصورة">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>

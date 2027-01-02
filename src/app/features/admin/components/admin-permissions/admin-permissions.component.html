@@ -1,0 +1,77 @@
+@if (access.superAdmin()) {
+  <div class="@container [&_button]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-50 [&_button:focus-visible]:outline-action">
+    <header class="mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <svg class="size-12 shrink-0 rounded-2xl bg-tint p-3 text-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/>
+        </svg>
+        <div><p class="text-sm text-slate-600">إدارة المستخدمين</p><h1 class="text-2xl font-extrabold">المشرفون والصلاحيات</h1></div>
+      </div>
+      <a routerLink="/admin/users" class="rounded-full bg-action px-5 py-3 text-center font-bold text-white max-sm:w-full">إضافة أو ترقية مشرف ←</a>
+    </header>
+    <div class="grid items-start gap-4 @min-[890px]:grid-cols-[245px_minmax(0,1fr)]">
+      <section class="rounded-[22px] border border-divider bg-white p-4 shadow-sm">
+        <h2 class="mb-3 flex items-center justify-between font-extrabold">المشرفون <span class="rounded-full bg-tint px-3 py-1 text-sm text-action">{{ people().length }}</span></h2>
+        <div class="grid max-h-80 gap-2 overflow-auto @min-[890px]:max-h-[60vh]">
+          @for (person of people(); track person.id) {
+            <button class="flex min-h-14 items-center gap-2 rounded-2xl border border-divider p-2 text-start hover:bg-canvas aria-pressed:border-action aria-pressed:bg-tint aria-pressed:text-action" [disabled]="busy()" [attr.aria-pressed]="current()?.id === person.id" (click)="select(person)">
+              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-canvas font-extrabold text-action">{{ person.fullName.charAt(0) }}</span>
+              <span class="min-w-0 font-bold">{{ person.fullName }}<bdi class="block text-xs text-slate-600">#{{ person.id }}</bdi></span>
+            </button>
+          } @empty {
+            @if (!busy() && !error()) { <p class="text-slate-600">لا يوجد مشرفون متاحون.</p> }
+          }
+        </div>
+      </section>
+      <section class="min-w-0 rounded-[22px] border border-divider bg-white p-4 shadow-sm">
+        <h2 class="text-lg font-extrabold">{{ current()?.fullName || 'صلاحيات الأقسام' }}</h2>
+        <p class="mt-1 mb-4 text-sm text-slate-600">الإضافة أو التعديل أو الحذف يتيح عرض القسم تلقائيًا. إلغاء العرض يلغي كل صلاحيات القسم.</p>
+        @if (busy()) { <p role="status" class="mb-3 rounded-xl bg-canvas p-4">جارٍ التحقق من الصلاحيات…</p> }
+        @if (error()) {
+          <div role="alert" class="rounded-xl bg-rose-50 p-4 text-rose-800">{{ error() }}
+            <button class="block min-h-11 font-bold" [disabled]="busy()" (click)="current() ? select(current()!) : ngOnInit()">إعادة المحاولة</button>
+          </div>
+        } @else if (!current() && !busy()) {
+          <p class="rounded-2xl bg-canvas px-4 py-12 text-center text-slate-600">اختَر مشرفًا لعرض صلاحياته وتعديلها.</p>
+        }
+        @if (notice()) { <p role="status" class="mb-3 rounded-xl bg-emerald-50 p-4 text-emerald-800">{{ notice() }}</p> }
+        @if (rows().length) {
+          <div class="mb-3 flex flex-wrap gap-2 text-sm font-bold text-action">
+            <button class="min-h-11 rounded-full bg-tint px-4" [disabled]="busy()" (click)="change(null,'all',true)">تحديد الكل</button>
+            <button class="min-h-11 rounded-full border border-divider px-4" [disabled]="busy()" (click)="change(null,'all',false)">إلغاء التحديد</button>
+          </div>
+          <div class="hidden grid-cols-[1fr_repeat(5,70px)] rounded-xl bg-canvas p-3 text-center text-sm font-bold text-slate-600 @min-[600px]:grid">
+            <span class="text-start">القسم</span>@for (key of actions; track key) { <span>{{ labels[key] }}</span> }<span>الكل</span>
+          </div>
+          @for (row of rows(); track row.menuId) {
+            <fieldset class="mt-2 grid min-w-0 grid-cols-5 items-center rounded-2xl border border-divider p-2 hover:bg-canvas @min-[600px]:grid-cols-[1fr_repeat(5,70px)] @min-[600px]:px-3" [disabled]="busy()" [attr.aria-label]="names.get(row.menuId)">
+              <span class="col-span-full px-1 py-2 font-bold @min-[600px]:col-span-1">{{ names.get(row.menuId) }}</span>
+              @for (key of actions; track key) {
+                <label class="grid min-h-11 cursor-pointer place-items-center gap-1 text-xs font-bold">
+                  <input type="checkbox" class="size-5 accent-action" [checked]="key === 'read' ? canView(row) : row[key] === true" (change)="change(row.menuId,key,$any($event.target).checked)" [attr.aria-label]="labels[key] + ' ' + names.get(row.menuId)">
+                  <span class="@min-[600px]:hidden">{{ labels[key] }}</span>
+                </label>
+              }
+              <label class="grid min-h-11 cursor-pointer place-items-center gap-1 text-xs font-bold text-action">
+                <input type="checkbox" class="size-5 accent-action" [checked]="!!(row.insert && row.update && row.delete)" [indeterminate]="canView(row) && !(row.insert && row.update && row.delete)" (change)="change(row.menuId,'all',$any($event.target).checked)" [attr.aria-label]="'كل صلاحيات ' + names.get(row.menuId)">
+                <span class="@min-[600px]:hidden">الكل</span>
+              </label>
+            </fieldset>
+          }
+          <footer class="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-divider bg-white py-4">
+            <span class="text-sm text-slate-600">{{ dirty() ? 'تغييرات غير محفوظة' : 'الأقسام المتاحة ' + rows().length }}</span>
+            <button class="min-h-11 rounded-full bg-action px-5 font-bold text-white" [disabled]="busy() || !dirty()" (click)="confirm.showModal()">حفظ الصلاحيات</button>
+          </footer>
+        }
+      </section>
+    </div>
+    <dialog #confirm (cancel)="busy() && $event.preventDefault()" class="m-auto w-[min(94vw,420px)] rounded-3xl p-6 text-navy backdrop:bg-navy/50" aria-labelledby="permission-confirm">
+      <h2 class="text-xl font-extrabold" id="permission-confirm">تأكيد تغيير الصلاحيات</h2>
+      <p class="my-4">حفظ الصلاحيات المحددة للمشرف {{ current()?.fullName }} <bdi>#{{ current()?.id }}</bdi>؟</p>
+      <div class="flex flex-wrap gap-2 font-bold">
+        <button class="min-h-11 flex-auto rounded-full border border-divider px-4" [disabled]="busy()" (click)="confirm.close()">رجوع</button>
+        <button class="min-h-11 flex-auto rounded-full bg-action px-4 text-white" [disabled]="busy()" (click)="save(confirm)">{{ busy() ? 'جارٍ الحفظ…' : 'تأكيد الحفظ' }}</button>
+      </div>
+    </dialog>
+  </div>
+}

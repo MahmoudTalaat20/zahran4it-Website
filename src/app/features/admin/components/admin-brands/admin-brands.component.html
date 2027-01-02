@@ -11,7 +11,7 @@
                            max-[580.01px]:px-2.5 disabled:opacity-55 disabled:cursor-default
                            [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
                            focus-visible:outline-offset-3" (click)="refresh()" [disabled]="loading() || busy()"><svg class="w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg> تحديث</button>
-      @if (!uncertain() && !busy()) { <a class="button primary inline-flex items-center justify-center min-h-11 border rounded-3xl bg-action text-white
+      @if (!uncertain() && !busy()) { <a [hidden]="!access.can(1,'insert')" class="button primary inline-flex items-center justify-center min-h-11 border rounded-3xl bg-action text-white
         text-[15px] font-bold no-underline cursor-pointer border-action py-2 px-4 gap-[7px] max-[780.01px]:flex-[1_1_auto]
         max-[580.01px]:text-[14px] max-[580.01px]:px-2.5 [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
         focus-visible:outline-action focus-visible:outline-offset-3" routerLink="/admin/brands/new"><svg class="w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة علامة تجارية</a> }</div>
@@ -58,12 +58,12 @@
         <h2 class="section-title flex items-center font-extrabold text-[20px] border-b border-b-divider pb-3.5 mb-4 gap-[9px]"><span class="grid place-items-center flex-none bg-tint text-action rounded-xl w-9.5 h-9.5" aria-hidden="true"><svg class="w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg></span> صورة العلامة التجارية</h2>
         <p class="hint block text-[14px] text-[#475f79]">يمكن تحديث الصورة بشكل مستقل عن بيانات العلامة التجارية.</p>
         <ng-container [ngTemplateOutlet]="photoFields" />
-        <div class="actions flex items-center flex-wrap justify-end mt-5 pt-4 border-t border-t-divider gap-3 max-[580.01px]:gap-1.5"><button class="primary inline-flex items-center justify-center min-h-11 border rounded-3xl bg-action text-white
+        <div class="actions flex items-center flex-wrap justify-end mt-5 pt-4 border-t border-t-divider gap-3 max-[580.01px]:gap-1.5"><button [hidden]="!access.can(1,'update')" class="primary inline-flex items-center justify-center min-h-11 border rounded-3xl bg-action text-white
                                text-[15px] font-bold no-underline cursor-pointer border-action py-2 px-4 gap-[7px] max-[780.01px]:flex-[1_1_auto]
                                max-[580.01px]:text-[14px] max-[580.01px]:px-2.5 disabled:opacity-55 disabled:cursor-default
                                [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
                                focus-visible:outline-offset-3" (click)="savePhoto()" [disabled]="!photo() || busy() || reading() || uncertain() || !!photoError()">حفظ الصورة</button>
-          @if (row.photoURL) { <button class="danger inline-flex items-center justify-center min-h-11 border rounded-3xl bg-[#fff0f3] text-[#a52848]
+          @if (row.photoURL) { <button [hidden]="!access.can(1,'delete')" class="danger inline-flex items-center justify-center min-h-11 border rounded-3xl bg-[#fff0f3] text-[#a52848]
             text-[15px] font-bold no-underline cursor-pointer border-[#f4dce2] py-2 px-4 gap-[7px] max-[780.01px]:flex-[1_1_auto]
             max-[580.01px]:text-[14px] max-[580.01px]:px-2.5 disabled:opacity-55 disabled:cursor-default
             [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
@@ -121,11 +121,11 @@
             </div>
             <div class="actions max-sm:[&>*]:flex-auto item-actions flex items-center flex-wrap gap-3 max-[780.01px]:border-t max-[780.01px]:border-t-divider
               max-[780.01px]:pt-3 max-[580.01px]:gap-1.5">
-              @if (!uncertain() && !busy()) { <a class="button edit inline-flex items-center justify-center min-h-11 border border-divider rounded-3xl bg-tint text-action
+              @if (!uncertain() && !busy()) { <a [hidden]="!access.can(1,'update')" class="button edit inline-flex items-center justify-center min-h-11 border border-divider rounded-3xl bg-tint text-action
                 text-[15px] font-bold no-underline cursor-pointer py-2 px-4 gap-[7px] max-[780.01px]:flex-[1_1_auto]
                 max-[580.01px]:text-[14px] max-[580.01px]:px-2.5 [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2
                 focus-visible:outline-action focus-visible:outline-offset-3" [routerLink]="['/admin/brands', row.id, 'edit']" [attr.aria-label]="'تعديل ' + row.name_Ar"><svg class="w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4L8 20H4zM14 6l4 4"/></svg> تعديل</a> }
-              <button class="danger inline-flex items-center justify-center min-h-11 border rounded-3xl bg-[#fff0f3] text-[#a52848]
+              <button [hidden]="!access.can(1,'delete')" class="danger inline-flex items-center justify-center min-h-11 border rounded-3xl bg-[#fff0f3] text-[#a52848]
                 text-[15px] font-bold no-underline cursor-pointer border-[#f4dce2] py-2 px-4 gap-[7px] max-[780.01px]:flex-[1_1_auto]
                 max-[580.01px]:text-[14px] max-[580.01px]:px-2.5 disabled:opacity-55 disabled:cursor-default
                 [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
@@ -142,7 +142,7 @@
         font-bold no-underline cursor-pointer py-2 px-4 gap-[7px] max-[580.01px]:text-[14px] max-[580.01px]:px-2.5
         disabled:opacity-55 disabled:cursor-default [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]
         focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3" (click)="load(page()+1)" [disabled]="!more() || loading() || busy() || uncertain()">التالي</button></footer>
-      @if (!uncertain() && !busy()) { <div class="bottom-add flex justify-end mt-4"><a class="button primary inline-flex items-center justify-center min-h-11 border rounded-3xl bg-action text-white
+      @if (!uncertain() && !busy()) { <div class="bottom-add flex justify-end mt-4"><a [hidden]="!access.can(1,'insert')" class="button primary inline-flex items-center justify-center min-h-11 border rounded-3xl bg-action text-white
         text-[15px] font-bold no-underline cursor-pointer border-action py-2 px-4 gap-[7px] max-[780.01px]:w-full
         [&:hover]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
         focus-visible:outline-offset-3" routerLink="/admin/brands/new"><svg class="w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة علامة تجارية</a></div> }

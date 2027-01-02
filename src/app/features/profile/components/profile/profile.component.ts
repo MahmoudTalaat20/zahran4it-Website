@@ -50,6 +50,10 @@ export class ProfileComponent implements OnInit {
     return this.authService.resolvePhotoUrl(this.authService.currentUser()?.photoURL);
   });
 
+  validMobile = computed<string | null>(() =>
+    this.authService.sanitizePhoneNumber(this.authService.currentUser()?.mobile) ?? null
+  );
+
   profileForm = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
@@ -84,7 +88,7 @@ export class ProfileComponent implements OnInit {
     this.profileForm.patchValue({
       fullName: user?.fullName || '',
       email: user?.email || '',
-      mobile: user?.mobile || '',
+      mobile: this.validMobile() || '',
     });
   }
 

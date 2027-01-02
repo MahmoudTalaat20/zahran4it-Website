@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ArticleService } from '../../services/article.service';
 import { Article } from '../../models/article.model';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-blog-list',
@@ -14,6 +15,7 @@ import { Article } from '../../models/article.model';
 })
 export class BlogListComponent implements OnInit {
   articleService = inject(ArticleService);
+  authService = inject(AuthService);
 
   articles = signal<Article[]>([]);
   isLoading = signal<boolean>(true);
@@ -21,6 +23,9 @@ export class BlogListComponent implements OnInit {
   errorMessage = signal<string>('حدث خطأ في تحميل المقالات');
   searchQuery = signal<string>('');
   selectedCategory = signal<string>('');
+  showSavedOnly = signal<boolean>(false);
+  favoriteBusyId = signal<number | null>(null);
+  favoriteNotice = signal<string | null>(null);
 
   // Pagination: 9 per page
   currentPage = signal<number>(1);
@@ -44,15 +49,20 @@ export class BlogListComponent implements OnInit {
     return list.find((a) => a.isInTop) || list[0] || null;
   });
 
-  // تصفية المقالات بناءً على البحث والفئة المحددة (باستثناء المقال المميز)
+  // تصفية المقالات بناءً على البحث والفئة المحددة والمحفوظات
   filteredArticles = computed(() => {
     const featured = this.featuredArticle();
     const query = this.searchQuery().trim().toLowerCase();
     const cat = this.selectedCategory().trim();
+    const savedOnly = this.showSavedOnly();
 
     let list = this.articles();
-    if (featured) {
+    if (featured && !savedOnly) {
       list = list.filter((a) => a.id !== featured.id);
+    }
+
+    if (savedOnly) {
+      list = list.filter((a) => this.articleService.isFavorite(a.id));
     }
 
     if (cat) {
@@ -95,6 +105,33 @@ export class BlogListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadArticles();
+    if (this.authService.isAuthenticated()) {
+      this.articleService.loadFavorites().subscribe();
+    }
+  }
+
+  toggleSavedOnly(): void {
+    this.showSavedOnly.update((v) => !v);
+    this.currentPage.set(1);
+  }
+
+  onToggleFavorite(articleId: number, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.authService.isAuthenticated()) {
+      this.favoriteNotice.set('يرجى تسجيل الدخول لحفظ المقالات في المفضلة.');
+      return;
+    }
+    if (this.favoriteBusyId()) return;
+    this.favoriteNotice.set(null);
+    this.favoriteBusyId.set(articleId);
+    this.articleService.toggleFavorite(articleId).subscribe({
+      next: () => this.favoriteBusyId.set(null),
+      error: (err: Error) => {
+        this.favoriteBusyId.set(null);
+        this.favoriteNotice.set(err.message);
+      },
+    });
   }
 
   loadArticles(): void {
