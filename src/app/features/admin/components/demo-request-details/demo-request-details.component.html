@@ -1,7 +1,7 @@
 <header class="flex items-center flex-wrap justify-between mb-6 gap-3">
-  <div>
-    <small class="text-[#526985] text-[15px]">إدارة المتجر</small>
-    <h1 class="font-extrabold text-[clamp(23px,2vw,32px)]">
+  <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3"><svg aria-hidden="true" class="row-span-2 size-12 rounded-2xl bg-tint p-3 text-action fill-none stroke-current stroke-[1.7] max-sm:size-10 max-sm:p-2.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-2-13 5 3-5 3z"/></svg>
+    <small class="text-slate-600 text-[15px]">إدارة المتجر</small>
+    <h1 class="max-sm:text-[21px] leading-snug font-extrabold text-[clamp(23px,2vw,32px)]">
       تفاصيل طلب النسخة التجريبية
       @if (id) {
         <bdi class="text-[15px] text-action inline-block rounded-3xl bg-tint align-middle py-1 px-3">#{{ id }}</bdi>
@@ -15,7 +15,7 @@
   </a>
 </header>
 @if (checking()) {
-  <p class="checking bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 grid justify-items-center
+  <p class="checking bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5309] mb-4 grid justify-items-center
     text-center py-9 px-4 gap-3.5" role="status">
     <svg class="w-9.5 h-9.5 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] rounded-xl
       text-action bg-tint p-2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -27,7 +27,7 @@
   }
   <div class="cards grid grid-cols-[minmax(345px,2fr)_minmax(0,3fr)] mb-5 gap-5 max-[1080.01px]:grid-cols-[minmax(0,1fr)]
     max-[580.01px]:mb-3.5 max-[580.01px]:gap-3.5">
-    <section class="bg-white border border-divider rounded-[20px] shadow-[0_5px_18px_#102d5306] min-w-0 p-6 max-[580.01px]:p-4
+    <section class="bg-white border border-divider rounded-[20px] shadow-[0_5px_18px_#102d5309] min-w-0 p-6 max-[580.01px]:p-4
       first:border-t-3 first:border-t-action">
       <h2 class="font-extrabold text-[20px] border-b border-b-divider pb-3 mb-4.5 flex items-center gap-2.5">
         <svg class="w-9.5 h-9.5 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] rounded-xl
@@ -36,19 +36,19 @@
       </h2>
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-y-2.5 gap-x-4 max-[580.01px]:grid-cols-[minmax(0,1fr)]
         max-[580.01px]:gap-1">
-        <dt class="text-[#526985] text-[15px]">العميل</dt>
+        <dt class="text-slate-600 text-[15px]">العميل</dt>
         <dd class="font-extrabold min-w-0 bg-canvas rounded-xl py-2.5 px-3 m-0">{{ row.name || '—' }}</dd>
-        <dt class="text-[#526985] text-[15px]">رقم الهاتف</dt>
+        <dt class="text-slate-600 text-[15px]">رقم الهاتف</dt>
         <dd class="font-extrabold min-w-0 bg-canvas rounded-xl py-2.5 px-3 m-0">
           <bdi>{{ row.phone || '—' }}</bdi>
         </dd>
-        <dt class="text-[#526985] text-[15px]">البريد الإلكتروني</dt>
+        <dt class="text-slate-600 text-[15px]">البريد الإلكتروني</dt>
         <dd class="font-extrabold min-w-0 bg-canvas rounded-xl py-2.5 px-3 m-0">
           <bdi>{{ row.email || '—' }}</bdi>
         </dd>
       </dl>
     </section>
-    <section class="bg-white border border-divider rounded-[20px] shadow-[0_5px_18px_#102d5306] min-w-0 p-6 max-[580.01px]:p-4
+    <section class="bg-white border border-divider rounded-[20px] shadow-[0_5px_18px_#102d5309] min-w-0 p-6 max-[580.01px]:p-4
       first:border-t-3 first:border-t-action">
       <h2 class="font-extrabold text-[20px] border-b border-b-divider pb-3 mb-4.5 flex items-center gap-2.5">
         <svg class="w-9.5 h-9.5 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] rounded-xl
@@ -57,25 +57,25 @@
       </h2>
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-y-2.5 gap-x-4 max-[580.01px]:grid-cols-[minmax(0,1fr)]
         max-[580.01px]:gap-1">
-        <dt class="text-[#526985] text-[15px]">الشركة</dt>
+        <dt class="text-slate-600 text-[15px]">الشركة</dt>
         <dd class="font-extrabold min-w-0 bg-canvas rounded-xl py-2.5 px-3 m-0">{{ row.companyName || '—' }}</dd>
-        <dt class="text-[#526985] text-[15px]">البرنامج</dt>
+        <dt class="text-slate-600 text-[15px]">البرنامج</dt>
         <dd class="font-extrabold min-w-0 bg-canvas rounded-xl py-2.5 px-3 m-0"><bdi>{{ row.programName || "غير محدد" }}</bdi></dd>
-        <dt class="text-[#526985] text-[15px]">النشاط</dt>
+        <dt class="text-slate-600 text-[15px]">النشاط</dt>
         <dd class="font-extrabold min-w-0 bg-canvas rounded-xl py-2.5 px-3 m-0">{{ row.activityType || '—' }}</dd>
-        <dt class="text-[#526985] text-[15px]">الحالة</dt>
-        <dd class="font-extrabold min-w-0 bg-canvas rounded-xl py-2.5 px-3 m-0"><span class="badge inline-block rounded-3xl bg-[#f2edff] text-[15px] align-middle text-[#6545ab] py-1 px-3" [attr.data-state]="list.state(row)">{{ list.filters[list.state(row)] }}</span></dd>
+        <dt class="text-slate-600 text-[15px]">الحالة</dt>
+        <dd class="font-extrabold min-w-0 py-1 m-0"><span class="badge before:inline-block before:size-[7px] before:me-1.5 before:rounded-full before:bg-current data-[state=2]:bg-[#e6f7f1] data-[state=2]:text-[#08684e] inline-block rounded-3xl bg-[#f2edff] text-[15px] align-middle text-[#6545ab] py-1 px-3" [attr.data-state]="list.state(row)">{{ list.filters[list.state(row)] }}</span></dd>
       </dl>
     </section>
   </div>
-  <section class="follow-up bg-white border border-divider rounded-[20px] shadow-[0_5px_18px_#102d5306] min-w-0 p-6 max-[580.01px]:p-4">
+  <section class="follow-up bg-white border border-divider rounded-[20px] shadow-[0_5px_18px_#102d5309] min-w-0 p-6 max-[580.01px]:p-4">
     <h2 class="font-extrabold text-[20px] border-b border-b-divider pb-3 mb-4.5 flex items-center gap-2.5">
       <svg class="w-9.5 h-9.5 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] rounded-xl
         text-action bg-tint p-2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5a9 9 0 1 1 17-4ZM8 10h8m-8 4h5"/></svg>
       متابعة الطلب
     </h2>
     @if (warning()) {
-      <p class="bg-[#fff0f3] border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 text-[#ac2142] p-6" role="alert">{{ warning() }}</p>
+      <p class="bg-[#fff0f3] border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5309] mb-4 text-[#ac2142] p-6" role="alert">{{ warning() }}</p>
     }
     @if (confirming()) {
       @if (options().length) {
@@ -90,7 +90,7 @@
         </label>
       }
       <p class="question bg-canvas border border-divider rounded-[18px] shadow-[none] mb-4 font-bold py-3.5 px-4.5">هل تواصلت بالفعل مع العميل وتريد إنهاء متابعة الطلب؟</p>
-      <footer class="flex items-center flex-wrap justify-start m-0 gap-3 max-[580.01px]:grid max-[580.01px]:grid-cols-2
+      <footer class="max-[580.01px]:[&>:last-child:nth-child(odd)]:col-span-full flex items-center flex-wrap justify-start m-0 gap-3 max-[580.01px]:grid max-[580.01px]:grid-cols-2
         max-[580.01px]:gap-2 max-[390.01px]:grid-cols-[minmax(0,1fr)]">
         <button class="flex items-center border border-divider rounded-3xl bg-white text-action text-[15px] font-bold cursor-pointer
           justify-center min-h-11 py-[11px] px-4 gap-2 max-[580.01px]:text-[14px] max-[580.01px]:flex-auto
@@ -98,15 +98,15 @@
           [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
           focus-visible:outline-offset-3" [disabled]="saving()" (click)="confirming.set(false)">رجوع</button>
         <button class="primary flex items-center border border-divider rounded-3xl bg-action text-white text-[15px] font-bold cursor-pointer
-          justify-center min-h-11 ms-auto py-[11px] px-4 gap-2 max-[580.01px]:text-[14px] max-[580.01px]:flex-auto
-          max-[580.01px]:me-0 max-[580.01px]:px-1.5 max-[580.01px]:my-0 disabled:opacity-60 disabled:cursor-default
+          justify-center min-h-11 min-[580.01px]:ms-auto py-[11px] px-4 gap-2 max-[580.01px]:text-[14px] max-[580.01px]:flex-auto
+          max-[580.01px]:w-full max-[580.01px]:px-1.5 max-[580.01px]:my-0 disabled:opacity-60 disabled:cursor-default
           [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
           focus-visible:outline-offset-3" [disabled]="saving() || !programId()" (click)="save()">
           {{ saving() ? 'جارٍ التحقق…' : 'تأكيد التواصل' }}
         </button>
       </footer>
     } @else {
-      <footer class="flex items-center flex-wrap justify-start m-0 gap-3 max-[580.01px]:grid max-[580.01px]:grid-cols-2
+      <footer class="max-[580.01px]:[&>:last-child:nth-child(odd)]:col-span-full flex items-center flex-wrap justify-start m-0 gap-3 max-[580.01px]:grid max-[580.01px]:grid-cols-2
         max-[580.01px]:gap-2 max-[390.01px]:grid-cols-[minmax(0,1fr)]">
         @if (phone(row.phone); as number) {
           <a class="flex items-center border border-divider rounded-3xl bg-white text-action text-[15px] font-bold cursor-pointer
@@ -136,8 +136,8 @@
         </button>
         @if (canMark(row) && !warning()) {
           <button class="primary flex items-center border border-divider rounded-3xl bg-action text-white text-[15px] font-bold cursor-pointer
-            justify-center min-h-11 ms-auto py-[11px] px-4 gap-2 max-[580.01px]:text-[14px] max-[580.01px]:flex-auto
-            max-[580.01px]:me-0 max-[580.01px]:px-1.5 max-[580.01px]:my-0 disabled:opacity-60 disabled:cursor-default
+            justify-center min-h-11 min-[580.01px]:ms-auto py-[11px] px-4 gap-2 max-[580.01px]:text-[14px] max-[580.01px]:flex-auto
+            max-[580.01px]:w-full max-[580.01px]:px-1.5 max-[580.01px]:my-0 disabled:opacity-60 disabled:cursor-default
             [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] focus-visible:outline-2 focus-visible:outline-action
             focus-visible:outline-offset-3" (click)="confirmContact(row)">
             <svg class="w-[19px] h-[19px] fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
@@ -148,7 +148,7 @@
     }
   </section>
 } @else {
-  <p role="alert" class="failure bg-[#fff0f3] border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4 grid justify-items-center
+  <p role="alert" class="failure bg-[#fff0f3] border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5309] mb-4 grid justify-items-center
     text-center text-[#ac2142] py-9 px-4 gap-3.5">
     <svg class="w-9.5 h-9.5 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] rounded-xl
       text-inherit bg-white p-2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4v.1"/></svg>

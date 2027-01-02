@@ -6,7 +6,3 @@
   direction: rtl;
   overflow-wrap: anywhere;
 }
-.dropzone.dragging {
-  background: #e6f1fd;
-  border-color: var(--blue, #287cd8);
-}

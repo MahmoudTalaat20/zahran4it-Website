@@ -7,13 +7,3 @@
   direction: rtl;
   overflow-wrap: anywhere;
 }
-
-.badge.featured {
-  background: #e6f5ee;
-  color: #087659;
-}
-@media (max-width: 1160px) {
-  .item-actions:empty {
-    display: none;
-  }
-}

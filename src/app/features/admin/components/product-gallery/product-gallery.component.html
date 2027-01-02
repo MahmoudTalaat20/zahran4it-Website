@@ -3,7 +3,7 @@
     max-[600.01px]:items-start max-[580.01px]:gap-2">
     <div class="heading-title flex items-center gap-2.5">
       <span class="heading-icon grid place-items-center flex-none bg-tint text-action rounded-[10px] w-9 h-9" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 5"/></svg></span>
-      <div><h2 class="text-[18px] font-extrabold m-0" id="gallery-title">معرض صور المنتج</h2><small class="block text-[12px] text-[#526985] font-normal leading-[1.6]">صور إضافية تُعرض في تفاصيل المنتج، مستقلة عن الصورة الرئيسية.</small></div>
+      <div><h2 class="text-[18px] font-extrabold m-0" id="gallery-title">معرض صور المنتج</h2><small class="block text-[12px] text-slate-600 font-normal leading-[1.6]">صور إضافية تُعرض في تفاصيل المنتج، مستقلة عن الصورة الرئيسية.</small></div>
     </div>
     @if (!loading() && !loadError()) { <span class="count bg-tint text-action rounded-[20px] whitespace-nowrap text-[12px] font-bold py-[5px] px-2.5">{{ photos().length }} صورة</span> }
   </header>
@@ -12,23 +12,23 @@
   @if (message()) { <p class="status error rounded-[10px] text-[13px] bg-[#fff0f3] text-[#a52848] border-s-4 py-2.5 px-3 my-2.5 mx-0" role="alert">{{ message() }}</p> }
   @if (progress()) { <p class="status progress rounded-[10px] text-[13px] bg-[#e9f2fa] text-[#1769ae] py-2.5 px-3 my-2.5 mx-0" role="status">{{ progress() }}</p> }
 
-  <button type="button" class="dropzone cursor-pointer border border-dashed border-[#aac5e3] rounded-2xl bg-[#f3f7fc] text-action font-bold min-h-11
+  <button type="button" class="[&.dragging]:bg-tint [&.dragging]:border-action hover:border-action dropzone cursor-pointer border border-dashed border-[#aac5e3] rounded-2xl bg-[#f3f7fc] text-action font-bold min-h-11
     w-full flex flex-col items-center [transition:background_.15s,border-color_.15s] py-5.5 px-3 gap-[5px]
     disabled:opacity-50 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action
     focus-visible:outline-offset-3 [&:hover:not(:disabled)]:bg-[#e6f1fd] [&:hover:not(:disabled)]:border-action" [class.dragging]="dragging()" [disabled]="disabled() || busy()" (click)="picker.click()" (dragover)="dragOver($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
     <span class="upload-icon grid place-items-center flex-none bg-tint text-action rounded-[10px] w-11 h-11 mb-[3px]" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
     <strong>إضافة صور للمعرض</strong>
-    <small class="block text-[12px] text-[#526985] font-normal leading-[1.6]">اختر عدة صور أو اسحبها هنا</small>
-    <small class="block text-[12px] text-[#526985] font-normal leading-[1.6]">JPG، PNG، WebP · حتى 5 ميجابايت لكل صورة</small>
+    <small class="block text-[12px] text-slate-600 font-normal leading-[1.6]">اختر عدة صور أو اسحبها هنا</small>
+    <small class="block text-[12px] text-slate-600 font-normal leading-[1.6]">JPG، PNG، WebP · حتى 5 ميجابايت لكل صورة</small>
   </button>
   <input #picker type="file" accept="image/jpeg,image/png,image/webp" multiple hidden (change)="choose($event)" [disabled]="disabled() || busy()" />
 
   @if (pending().length) {
-    <div class="group-heading flex items-center justify-between mt-5 mb-2.5 flex-wrap mx-0 gap-2.5"><h3 class="text-[14px] font-extrabold m-0">صور جاهزة للرفع</h3><span class="text-[#526985] text-[12px]">{{ pending().length }} صورة</span></div>
+    <div class="group-heading flex items-center justify-between mt-5 mb-2.5 flex-wrap mx-0 gap-2.5"><h3 class="text-[14px] font-extrabold m-0">صور جاهزة للرفع</h3><span class="text-slate-600 text-[12px]">{{ pending().length }} صورة</span></div>
     <div class="photo-grid grid grid-cols-[repeat(auto-fill,minmax(min(155px,100%),1fr))] gap-3 max-[600.01px]:gap-2
       max-[580.01px]:grid-cols-[repeat(auto-fill,minmax(min(132px,100%),1fr))]">
       @for (item of pending(); track item.key) {
-        <article class="photo-card border border-divider rounded-2xl overflow-hidden min-w-0 bg-white">
+        <article class="motion-safe:transition-shadow hover:shadow-[0_5px_18px_#102d5310] photo-card border border-divider rounded-2xl overflow-hidden min-w-0 bg-white">
           <div class="image-box relative grid place-items-center h-[126px] bg-[#f4f7fa] overflow-hidden p-[9px] max-[600.01px]:h-[105px]"><img class="absolute w-full h-full object-contain bg-white z-1 p-2 [&[hidden]]:hidden" [src]="item.preview" [alt]="item.file.name" /></div>
           <div class="photo-info flex items-center justify-between min-w-0 p-2 gap-[5px]">
             <span class="overflow-hidden [text-overflow:ellipsis] whitespace-nowrap text-[12px] min-w-0" [title]="item.file.name">{{ item.file.name }}</span>
@@ -56,12 +56,12 @@
     <div class="photo-grid grid grid-cols-[repeat(auto-fill,minmax(min(155px,100%),1fr))] gap-3 max-[600.01px]:gap-2
       max-[580.01px]:grid-cols-[repeat(auto-fill,minmax(min(132px,100%),1fr))]">
       @for (photo of photos(); track photo.id) {
-        <article class="photo-card border border-divider rounded-2xl overflow-hidden min-w-0 bg-white">
+        <article class="motion-safe:transition-shadow hover:shadow-[0_5px_18px_#102d5310] photo-card border border-divider rounded-2xl overflow-hidden min-w-0 bg-white">
           <div class="image-box relative grid place-items-center h-[126px] bg-[#f4f7fa] overflow-hidden p-[9px] max-[600.01px]:h-[105px]">
             @if (images.imageUrl(photo.photoURL); as src) {
               <img class="absolute w-full h-full object-contain bg-white z-1 p-2 [&[hidden]]:hidden" [src]="src" [alt]="photo.photoTitle || 'صورة المنتج'" (error)="$any($event.target).hidden = true" />
             }
-            <span class="fallback text-[#526985] text-[13px]" aria-hidden="true">صورة غير متاحة</span>
+            <span class="fallback text-slate-600 text-[13px]" aria-hidden="true">صورة غير متاحة</span>
           </div>
           <div class="photo-info flex items-center justify-between min-w-0 p-2 gap-[5px]">
             <span class="overflow-hidden [text-overflow:ellipsis] whitespace-nowrap text-[12px] min-w-0" [title]="photo.photoTitle || 'صورة إضافية'">{{ photo.photoTitle || 'صورة إضافية' }}</span>
@@ -83,7 +83,7 @@
   <span class="delete-mark grid place-items-center w-10 h-10 rounded-full mt-0 mb-3 bg-[#fff0f3] text-[#a52848] text-[25px]
     font-extrabold mx-auto" aria-hidden="true">!</span>
   <h2 class="text-[18px] font-extrabold m-0" id="gallery-confirm-title">حذف صورة من المعرض؟</h2>
-  <p class="text-[#526985] my-3 mx-0">سيتم حذف الصورة «{{ deleteTarget()?.photoTitle || 'صورة إضافية' }}» فقط دون حذف الصورة الرئيسية.</p>
+  <p class="text-slate-600 my-3 mx-0">سيتم حذف الصورة «{{ deleteTarget()?.photoTitle || 'صورة إضافية' }}» فقط دون حذف الصورة الرئيسية.</p>
   <div class="dialog-actions flex items-center justify-center flex-wrap gap-2.5"><button class="danger cursor-pointer border rounded-[22px] bg-[#a52848] text-white font-bold min-h-11 border-[#a52848]
                                 py-2 px-[13px] disabled:opacity-50 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action
                                 focus-visible:outline-offset-3" type="button" (click)="deletePhoto()">تأكيد الحذف</button><button class="cursor-pointer border border-divider rounded-[22px] bg-white text-action font-bold min-h-11 py-2 px-[13px]

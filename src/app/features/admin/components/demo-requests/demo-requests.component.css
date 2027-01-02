@@ -4,26 +4,3 @@
   overflow-wrap: anywhere;
   --tone: var(--blue);
 }
-.primary {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: white;
-}
-.tabs button:not(.primary) {
-  background: var(--color-canvas);
-}
-[data-state='1'] {
-  --tone: #6545ab;
-}
-[data-state='2'] {
-  --tone: #087659;
-}
-article b::before {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-inline-end: 6px;
-  background: currentColor;
-  border-radius: 50%;
-}

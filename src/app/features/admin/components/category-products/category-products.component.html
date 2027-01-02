@@ -3,9 +3,9 @@
     <span class="page-icon w-12 h-12 grid place-items-center rounded-xl bg-tint text-action text-[23px] flex-none max-[520.01px]:w-9.5
       max-[520.01px]:h-9.5" aria-hidden="true"><svg class="glyph w-[25px] h-[25px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/></svg></span>
     <div>
-      <div class="breadcrumb block text-[13px] text-[#526985]">إدارة المتجر / <a class="text-action no-underline focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" routerLink="/admin/categories">الأقسام</a> @if (category(); as group) { / {{ group.name_Ar }} }</div>
+      <div class="breadcrumb block text-[13px] text-slate-600">إدارة المتجر / <a class="text-action no-underline focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" routerLink="/admin/categories">الأقسام</a> @if (category(); as group) { / {{ group.name_Ar }} }</div>
       <h1 class="text-[clamp(24px,2vw,32px)] font-extrabold my-[3px] mx-0">{{ mode === 'new' ? 'إضافة منتج جديد' : mode === 'edit' ? 'تعديل المنتج' : 'منتجات ' + (category()?.name_Ar || 'القسم') }}</h1>
-      <small class="block text-[13px] text-[#526985]">{{ mode ? 'أدخل بيانات المنتج ومواصفاته وأسعاره.' : 'إدارة المنتجات والأسعار وحالة التوفر داخل القسم.' }}</small>
+      <small class="block text-[13px] text-slate-600">{{ mode ? 'أدخل بيانات المنتج ومواصفاته وأسعاره.' : 'إدارة المنتجات والأسعار وحالة التوفر داخل القسم.' }}</small>
     </div>
   </div>
   <div class="actions flex items-center flex-wrap gap-3 max-[580.01px]:gap-1.5 max-[520.01px]:w-full">
@@ -28,7 +28,7 @@
 @if (uncertain()) { <button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
                       no-underline min-h-11 py-[9px] px-[15px] gap-[7px] disabled:opacity-50 disabled:cursor-default
                       focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="refresh()" [disabled]="busy()">تحديث والتحقق من البيانات</button> }
-@if (busy()) { <p class="loading rounded-xl text-center bg-white border border-divider text-[#526985] p-4 my-3" role="status">جارٍ تنفيذ العملية…</p> }
+@if (busy()) { <p class="loading rounded-xl text-center bg-white border border-divider text-slate-600 p-4 my-3" role="status">جارٍ تنفيذ العملية…</p> }
 @if (editing()) {
   <form class="editor max-w-[1040px] m-auto" #form="ngForm" (ngSubmit)="save()">
     <fieldset class="border-0 min-w-0 p-0" [disabled]="busy() || galleryBusy() || uncertain()">
@@ -38,8 +38,8 @@
           <div class="fields grid grid-cols-2 gap-4 max-[520.01px]:grid-cols-[1fr]">
             <label class="block text-[14px] font-bold min-w-0">القسم<input class="text-navy min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas py-[11px] px-[13px]
                           max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [value]="category()?.name_Ar || ''" readonly /></label>
-            <label class="block text-[14px] font-bold min-w-0">البراند <em class="text-[#a52848] not-italic">*</em><select class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy min-w-0 py-[11px] px-[13px]
-              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="brand" [(ngModel)]="draft.brandId" required><option [ngValue]="0" disabled>اختر البراند</option>@for (brand of brands(); track brand.id) { <option [ngValue]="brand.id">{{ brand.name }}</option> }</select></label>
+            <label class="block text-[14px] font-bold min-w-0">العلامة التجارية <em class="text-[#a52848] not-italic">*</em><select class="block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy min-w-0 py-[11px] px-[13px]
+              max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="brand" [(ngModel)]="draft.brandId" required><option [ngValue]="0" disabled>اختر العلامة التجارية</option>@for (brand of brands(); track brand.id) { <option [ngValue]="brand.id">{{ brand.name }}</option> }</select></label>
             <label class="block text-[14px] font-bold min-w-0">اسم المنتج (بالعربية) <em class="text-[#a52848] not-italic">*</em><input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
               max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="nameAr" [(ngModel)]="draft.name_Ar" required placeholder="مثال: جهاز كمبيوتر" /></label>
             <label class="block text-[14px] font-bold min-w-0">Product name (English) <em class="text-[#a52848] not-italic">*</em><input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
@@ -55,7 +55,7 @@
           </div>
           <div class="photo-editor grid content-start grid-cols-[minmax(0,1fr)] gap-2.5 max-[800.01px]:border-t
             max-[800.01px]:border-t-divider max-[800.01px]:pt-4">
-            <div class="photo-heading max-[800.01px]:col-span-full"><strong class="text-[15px]">صورة المنتج</strong><small class="block text-[13px] text-[#526985]">الصورة الرئيسية للمنتج</small></div>
+            <div class="photo-heading max-[800.01px]:col-span-full"><strong class="text-[15px]">صورة المنتج</strong><small class="block text-[13px] text-slate-600">الصورة الرئيسية للمنتج</small></div>
             <app-image-upload-dropzone
               label="اختيار الصورة الرئيسية"
               [previewSrc]="preview() || mainPhotoUrl() || null"
@@ -63,7 +63,7 @@
               ariaLabel="اختيار صورة المنتج"
               (fileSelected)="handlePhotoFile($event)"
             />
-            <small class="block text-[13px] text-[#526985] max-[800.01px]:col-span-full">اضغط على الصورة أو اسحب صورة جديدة لتغييرها · JPG، PNG، WebP — حتى 5 ميجابايت</small>
+            <small class="block text-[13px] text-slate-600 max-[800.01px]:col-span-full">اضغط على الصورة أو اسحب صورة جديدة لتغييرها · JPG، PNG، WebP — حتى 5 ميجابايت</small>
             <label class="block text-[14px] font-bold min-w-0">عنوان الصورة<input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
               max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" name="photoTitle" [(ngModel)]="photoTitle" /></label>
             <label class="block text-[14px] font-bold min-w-0">وصف الصورة<input class="min-w-0 block w-full mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px] px-[13px]
@@ -79,7 +79,7 @@
               @if (photo()) { <button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
                                 no-underline min-h-11 w-full py-[9px] px-[15px] gap-[7px] max-[580.01px]:flex-[1_1_auto] disabled:opacity-50
                                 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="cancelPhotoSelection()" [disabled]="reading()">إلغاء اختيار الصورة</button> }</div>
-              <small class="block text-[13px] text-[#526985] max-[800.01px]:col-span-full">احفظ الصورة الرئيسية من زر تحديث الصورة الرئيسية، بشكل مستقل عن بيانات المنتج والمعرض.</small>
+              <small class="block text-[13px] text-slate-600 max-[800.01px]:col-span-full">احفظ الصورة الرئيسية من زر تحديث الصورة الرئيسية، بشكل مستقل عن بيانات المنتج والمعرض.</small>
               @if (photoRefreshNeeded()) {
                 <button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
                   no-underline min-h-11 py-[9px] px-[15px] gap-[7px] disabled:opacity-50 disabled:cursor-default
@@ -94,31 +94,31 @@
       } @else {
         <section class="form-card bg-white border border-divider rounded-2xl mb-4 shadow-[0_4px_14px_#102d5305] p-5.5 max-[800.01px]:p-[17px]">
           <h2 class="section-title text-[18px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-[9px]"><span class="w-8 h-8 grid place-items-center rounded-xl bg-tint text-action text-[18px]" aria-hidden="true"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 5M9 8h.1"/></svg></span> معرض صور المنتج</h2>
-          <small class="block text-[13px] text-[#526985]">احفظ المنتج أولاً، ثم افتح تعديل المنتج لإضافة الصور الإضافية.</small>
+          <small class="block text-[13px] text-slate-600">احفظ المنتج أولاً، ثم افتح تعديل المنتج لإضافة الصور الإضافية.</small>
         </section>
       }
       <section class="form-card bg-white border border-divider rounded-2xl mb-4 shadow-[0_4px_14px_#102d5305] p-5.5 max-[800.01px]:p-[17px]">
         <h2 class="section-title text-[18px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-[9px]"><span class="w-8 h-8 grid place-items-center rounded-xl bg-tint text-action text-[18px]" aria-hidden="true"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9zM8 8h.1"/></svg></span> التسعير</h2>
         <div class="fields pricing grid grid-cols-2 gap-4 max-[520.01px]:grid-cols-[1fr]">
           <label class="block text-[14px] font-bold min-w-0">السعر الحالي <em class="text-[#a52848] not-italic">*</em><div class="price-input relative"><input class="pe-[55px]! min-w-0 block w-full ps-[13px] mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px]
-            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="number" min="0" step="0.01" name="newPrice" [(ngModel)]="draft.newPrice" required placeholder="0.00" /><span class="absolute end-3.5 top-3 text-[#526985]">ج.م</span></div></label>
+            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="number" min="0" step="0.01" name="newPrice" [(ngModel)]="draft.newPrice" required placeholder="0.00" /><span class="absolute end-3.5 top-3 text-slate-600">ج.م</span></div></label>
           <label class="block text-[14px] font-bold min-w-0">السعر السابق<div class="price-input relative"><input class="pe-[55px]! min-w-0 block w-full ps-[13px] mt-1.5 border border-divider rounded-[10px] bg-canvas text-navy py-[11px]
-            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="number" min="0" step="0.01" name="oldPrice" [(ngModel)]="draft.oldPrice" placeholder="اختياري" /><span class="absolute end-3.5 top-3 text-[#526985]">ج.م</span></div></label>
+            max-[580.01px]:text-[16px] focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="number" min="0" step="0.01" name="oldPrice" [(ngModel)]="draft.oldPrice" placeholder="اختياري" /><span class="absolute end-3.5 top-3 text-slate-600">ج.م</span></div></label>
         </div>
       </section>
       <section class="form-card bg-white border border-divider rounded-2xl mb-4 shadow-[0_4px_14px_#102d5305] p-5.5 max-[800.01px]:p-[17px]">
         <h2 class="section-title text-[18px] font-extrabold flex items-center pb-3.5 border-b border-b-divider mb-4.5 gap-[9px]"><span class="w-8 h-8 grid place-items-center rounded-xl bg-tint text-action text-[18px]" aria-hidden="true"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></span> ظهور المنتج في المتجر</h2>
         <div class="flags grid gap-[9px]">
-          <label class="flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
-            last:border-0"><span><strong>عرض اليوم</strong><small class="block text-[13px] text-[#526985] font-normal mt-1">تصنيف المنتج ضمن العروض</small></span><input class="focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
+          <label class="has-checked:text-action cursor-pointer flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
+            last:border-0"><span><strong>عرض اليوم</strong><small class="block text-[13px] text-slate-600 font-normal mt-1">تصنيف المنتج ضمن العروض</small></span><input class="checked:bg-action checked:border-action before:absolute before:top-0.5 before:left-0.5 before:size-[18px] before:rounded-full before:bg-white motion-safe:before:transition-transform checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
             h-6 rounded-[20px] border border-divider bg-[#dbe3ec] cursor-pointer shrink-0 [transition:background_.15s] min-w-0
             max-[580.01px]:text-[16px]" type="checkbox" name="offer" [(ngModel)]="draft.isOffer" /></label>
-          <label class="flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
-            last:border-0"><span><strong>الأكثر مبيعًا</strong><small class="block text-[13px] text-[#526985] font-normal mt-1">تصنيف المنتج ضمن الأكثر مبيعًا</small></span><input class="focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
+          <label class="has-checked:text-action cursor-pointer flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
+            last:border-0"><span><strong>الأكثر مبيعًا</strong><small class="block text-[13px] text-slate-600 font-normal mt-1">تصنيف المنتج ضمن الأكثر مبيعًا</small></span><input class="checked:bg-action checked:border-action before:absolute before:top-0.5 before:left-0.5 before:size-[18px] before:rounded-full before:bg-white motion-safe:before:transition-transform checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
             h-6 rounded-[20px] border border-divider bg-[#dbe3ec] cursor-pointer shrink-0 [transition:background_.15s] min-w-0
             max-[580.01px]:text-[16px]" type="checkbox" name="best" [(ngModel)]="draft.isBestSeller" /></label>
-          <label class="flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
-            last:border-0"><span><strong>وصل حديثًا</strong><small class="block text-[13px] text-[#526985] font-normal mt-1">تصنيف المنتج ضمن المنتجات الجديدة</small></span><input class="focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
+          <label class="has-checked:text-action cursor-pointer flag flex text-[14px] font-bold items-center justify-between border-b border-b-divider min-w-0 py-2.5 px-0.5 gap-3
+            last:border-0"><span><strong>وصل حديثًا</strong><small class="block text-[13px] text-slate-600 font-normal mt-1">تصنيف المنتج ضمن المنتجات الجديدة</small></span><input class="checked:bg-action checked:border-action before:absolute before:top-0.5 before:left-0.5 before:size-[18px] before:rounded-full before:bg-white motion-safe:before:transition-transform checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2 appearance-none relative w-11
             h-6 rounded-[20px] border border-divider bg-[#dbe3ec] cursor-pointer shrink-0 [transition:background_.15s] min-w-0
             max-[580.01px]:text-[16px]" type="checkbox" name="new" [(ngModel)]="draft.isNewArrival" /></label>
         </div>
@@ -135,7 +135,7 @@
 } @else if (loading()) { <p class="empty rounded-xl text-center bg-canvas border border-divider text-[#475f79] grid justify-items-center py-7 px-3 my-3
                            gap-2.5" role="status">جارٍ تحميل البيانات…</p> }
 @else if (mode || !category()) {
-  @if (!busy()) { <div class="empty rounded-xl text-center bg-white border border-divider text-[#526985] p-4 my-3"><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
+  @if (!busy()) { <div class="empty rounded-xl text-center bg-white border border-divider text-slate-600 p-4 my-3"><button class="inline-flex items-center justify-center border border-divider rounded-3xl font-bold text-action bg-white cursor-pointer
     no-underline min-h-11 py-[9px] px-[15px] gap-[7px] disabled:opacity-50 disabled:cursor-default
     focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" type="button" (click)="refresh()">إعادة المحاولة</button></div> }
 } @else {
@@ -148,7 +148,7 @@
   @else {
     <div class="product-list grid gap-3">
       @for (item of rows(); track item.id) {
-        <article class="product-card grid grid-cols-[minmax(0,1fr)_minmax(130px,auto)_auto] items-center min-h-[115px] bg-white border
+        <article class="motion-safe:transition-shadow hover:shadow-[0_5px_18px_#102d5310] product-card grid grid-cols-[minmax(0,1fr)_minmax(130px,auto)_auto] items-center min-h-[115px] bg-white border
           border-divider rounded-[14px] shadow-[0_4px_14px_#102d5305] p-4.5 gap-4.5
           max-[1150.01px]:grid-cols-[minmax(0,1fr)_auto] max-[1150.01px]:gap-3 max-[580.01px]:p-2.5 max-[580.01px]:gap-2
           [&:hover]:border-[#b1d2f6] [&:hover]:bg-canvas">
@@ -160,22 +160,22 @@
             </div>
             <div class="identity min-w-0 wrap-anywhere">
               <strong class="text-[17px] max-[580.01px]:text-[15px]">{{ item.name_Ar || item.name_En || 'منتج' }}</strong>
-              <small class="block text-[13px] text-[#526985] my-1">{{ item.brandName_Ar || item.brandName_En || '—' }} @if (item.modelName) { · {{ item.modelName }} }</small>
+              <small class="block text-[13px] text-slate-600 my-1">{{ item.brandName_Ar || item.brandName_En || '—' }} @if (item.modelName) { · {{ item.modelName }} }</small>
               <div class="prices flex items-center flex-wrap gap-2.5">
-                @if ((item.newPrice ?? item.oldPrice) != null) { <b class="text-action text-[16px]">{{ (item.newPrice ?? item.oldPrice) | number:'1.0-2' }} ج.م</b> } @else { <small class="block text-[13px] text-[#526985] my-1">السعر غير متاح</small> }
-                @if (item.oldPrice != null && item.newPrice != null && item.oldPrice > item.newPrice) { <del class="text-[13px] text-[#526985]">{{ item.oldPrice | number:'1.0-2' }} ج.م</del> }
+                @if ((item.newPrice ?? item.oldPrice) != null) { <b class="text-action text-[16px]">{{ (item.newPrice ?? item.oldPrice) | number:'1.0-2' }} ج.م</b> } @else { <small class="block text-[13px] text-slate-600 my-1">السعر غير متاح</small> }
+                @if (item.oldPrice != null && item.newPrice != null && item.oldPrice > item.newPrice) { <del class="text-[13px] text-slate-600">{{ item.oldPrice | number:'1.0-2' }} ج.م</del> }
               </div>
             </div>
           </div>
           <div class="product-tags flex flex-wrap max-w-[300px] min-w-0 gap-1.5 max-[1150.01px]:max-w-none max-[1150.01px]:col-span-full
             max-[1150.01px]:row-start-2">
-            <span class="badge text-[13px] font-bold rounded-[20px] bg-[#eef2f6] text-[#526985] py-[5px] px-2.5">{{ item.productStatusName_Ar || item.productStatusName_En || 'حالة غير محددة' }}</span>
+            <span class="badge text-[13px] font-bold rounded-[20px] bg-[#eef2f6] text-slate-600 py-[5px] px-2.5">{{ item.productStatusName_Ar || item.productStatusName_En || 'حالة غير محددة' }}</span>
             @if (item.isOffer) { <span class="badge tint text-[13px] font-bold rounded-[20px] bg-tint text-action py-[5px] px-2.5">عرض</span> }
             @if (item.isBestSeller) { <span class="badge tint text-[13px] font-bold rounded-[20px] bg-tint text-action py-[5px] px-2.5">الأكثر مبيعًا</span> }
             @if (item.isNewArrival) { <span class="badge tint text-[13px] font-bold rounded-[20px] bg-tint text-action py-[5px] px-2.5">جديد</span> }
           </div>
-          <details class="item-menu relative self-start max-[1150.01px]:[grid-column:2] max-[1150.01px]:row-start-1">
-            <summary class="list-none grid place-items-center cursor-pointer w-11 h-11 border border-divider rounded-[14px] text-action text-[24px]
+          <details class="group/menu item-menu relative self-start max-[1150.01px]:[grid-column:2] max-[1150.01px]:row-start-1">
+            <summary class="group-open/menu:bg-tint [&::-webkit-details-marker]:hidden hover:bg-tint list-none grid place-items-center cursor-pointer w-11 h-11 border border-divider rounded-[14px] text-action text-[24px]
               focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-2" [attr.aria-label]="'إجراءات ' + (item.name_Ar || item.name_En)"><svg class="glyph w-[19px] h-[19px] flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.2M12 12v.2M12 19v.2" stroke-width="4"/></svg></summary>
             <div class="menu-content absolute end-0 top-12 z-3 bg-white border border-divider rounded-2xl shadow-[0_12px_30px_#0b152420]
               min-w-[164px] grid p-1.5 gap-[5px]">

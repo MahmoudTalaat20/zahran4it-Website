@@ -1,9 +1,9 @@
 <router-outlet (activate)="showingDetails.set(true)" (deactivate)="showingDetails.set(false)" />
 <div dir="rtl" [hidden]="showingDetails()">
   <header class="flex items-center flex-wrap justify-between mb-5 gap-3">
-    <div>
-      <small class="text-[14px] text-[#526985] block">إدارة المتجر</small>
-      <h1 class="font-extrabold text-[clamp(25px,2vw,34px)]">طلبات النسخ التجريبية</h1>
+    <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3"><svg aria-hidden="true" class="row-span-2 size-12 rounded-2xl bg-tint p-3 text-action fill-none stroke-current stroke-[1.7] max-sm:size-10 max-sm:p-2.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-2-13 5 3-5 3z"/></svg>
+      <small class="text-[14px] text-slate-600 block">إدارة المتجر</small>
+      <h1 class="max-sm:text-[21px] leading-snug font-extrabold text-[clamp(25px,2vw,34px)]">طلبات النسخ التجريبية</h1>
     </div>
     <button class="flex items-center justify-center min-h-11 bg-white text-action border border-divider text-[15px] font-bold rounded-xl
       cursor-pointer text-center py-2.5 px-4 gap-2 max-[1240.01px]:py-[9px] max-[1240.01px]:px-3 max-[580.01px]:w-full
@@ -16,30 +16,30 @@
   @if (notice()) {
     <p class="notice grid justify-items-center text-center bg-[#e6f7f1] rounded-2xl text-[#09664e] mb-4 p-3 gap-2.5" role="status">{{ notice() }}</p>
   }
-  <form class="focus-within:outline-2 focus-within:outline-action focus-within:outline-offset-3 flex items-center flex-nowrap
-    justify-between mb-5 bg-white border border-divider rounded-[30px] shadow-[0_5px_18px_#102d5306] ps-4 pe-1.5
+  <form role="search" class="focus-within:outline-2 focus-within:outline-action focus-within:outline-offset-3 flex items-center flex-nowrap
+    justify-between mb-5 bg-white border border-divider rounded-[30px] shadow-[0_5px_18px_#102d5309] ps-4 pe-1.5
     text-action py-1.5 gap-3 max-[580.01px]:gap-1.5" (submit)="$event.preventDefault(); filter.set(0); load(1, term.value)">
     <svg class="w-5 h-5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-    <input class="flex-1 min-w-0 text-navy p-1.5 placeholder:text-[#526985]"
+    <input class="flex-1 min-w-0 text-navy p-1.5 placeholder:text-slate-600"
       #term
       type="search"
       aria-label="بحث في الطلبات"
       placeholder="ابحث في طلبات النسخ التجريبية"
       [disabled]="loading()"
     />
-    <button type="submit" class="primary flex items-center justify-center min-h-11 bg-white text-action border border-divider text-[15px] font-bold
+    <button type="submit" class="shrink-0 primary flex items-center justify-center min-h-11 bg-action text-white enabled:hover:bg-blue-700 border border-action text-[15px] font-bold
       rounded-3xl cursor-pointer text-center py-[7px] px-5.5 gap-2 max-[580.01px]:px-3.5 focus-visible:outline-2
       focus-visible:outline-action focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-default
       [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" [disabled]="loading()">بحث</button>
   </form>
-  <div class="tabs flex items-center flex-wrap bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] mb-4.5 p-3
+  <div class="tabs flex items-center flex-wrap bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5309] mb-4.5 p-3
     gap-2 max-[580.01px]:gap-1.5" role="group" aria-labelledby="demo-filter">
-    <small class="text-[14px] text-[#526985] flex items-center font-bold me-2 gap-2 max-[1240.01px]:w-full" id="demo-filter">
+    <small class="text-[14px] text-slate-600 flex items-center font-bold me-2 gap-2 max-[1240.01px]:w-full" id="demo-filter">
       <svg class="w-5 h-5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 18h9m4 0h5"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg>
       حالة الطلب في الصفحة الحالية
     </small>
     @for (label of filters; track label) {
-      <button class="flex items-center justify-center min-h-11 bg-white text-action border border-divider text-[15px] font-bold
+      <button class="flex items-center justify-center min-h-11 bg-canvas text-action aria-pressed:bg-action aria-pressed:text-white aria-pressed:border-action aria-pressed:shadow-sm border border-divider text-[15px] font-bold
         rounded-[30px] cursor-pointer text-center py-1.5 px-4 gap-2 max-[1240.01px]:px-3 max-[580.01px]:text-[14px]
         max-[580.01px]:flex-[1_0_auto] max-[580.01px]:px-[9px] focus-visible:outline-2 focus-visible:outline-action
         focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-default
@@ -55,7 +55,7 @@
       </button>
     }
   </div>
-  <section class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] p-5 max-[580.01px]:p-3" aria-label="طلبات النسخ التجريبية">
+  <section class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5309] p-5 max-[580.01px]:p-3" aria-label="طلبات النسخ التجريبية">
   @if (loading()) {
     <div role="status" class="loading text-[#475f79]">
       جارٍ تحميل الطلبات…
@@ -84,30 +84,30 @@
       }
     </header>
     @if (visible().length) {
-    <div class="columns text-[14px] text-[#526985] grid grid-cols-[.8fr_1.4fr_1fr_1fr_1.3fr_106px_116px] items-center wrap-anywhere
+    <div class="columns text-[14px] text-slate-600 grid grid-cols-[.8fr_1.4fr_1fr_1fr_1.3fr_106px_116px] items-center wrap-anywhere
       font-bold bg-canvas mb-2.5 rounded-xl border-s-4 border-s-transparent p-3.5 gap-3 max-[1240.01px]:hidden">
       <span class="last:text-center">رقم الطلب</span><span class="last:text-center">العميل</span><span class="last:text-center">الشركة</span><span class="last:text-center">النشاط</span><span class="last:text-center">البرنامج</span><span class="last:text-center">الحالة</span
       ><span class="last:text-center">الإجراء</span>
     </div>
     }
     @for (row of visible(); track row.id) {
-      <article class="bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5306] grid
+      <article class="motion-safe:transition-shadow hover:shadow-[0_5px_18px_#102d5310] data-[state=1]:[--tone:#6545ab] data-[state=2]:[--tone:#087659] bg-white border border-divider rounded-[18px] shadow-[0_5px_18px_#102d5309] grid
         grid-cols-[.8fr_1.4fr_1fr_1fr_1.3fr_106px_116px] items-center wrap-anywhere text-[15px] min-h-20 mb-3 border-s-4
         border-s-[var(--tone)] p-3.5 gap-3 max-[1240.01px]:grid-cols-2 max-[1240.01px]:items-start max-[1240.01px]:p-4
         max-[580.01px]:p-3 [&:hover]:bg-canvas" [attr.data-state]="state(row)">
-        <bdi class="font-extrabold text-action"><span class="sr-only">رقم الطلب </span>#{{ row.id }}</bdi>
+        <bdi class="tabular-nums rounded-xl bg-tint py-1 px-2.5 justify-self-start font-extrabold text-action"><span class="sr-only">رقم الطلب </span>#{{ row.id }}</bdi>
         <div>
-          <small class="field text-[14px] text-[#526985] hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">العميل</small>
-          <strong>{{ row.name || 'غير متاح' }}</strong><small class="text-[14px] text-[#526985] block"
+          <small class="field text-[14px] text-slate-600 hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">العميل</small>
+          <strong>{{ row.name || 'غير متاح' }}</strong><small class="text-[14px] text-slate-600 block"
             ><bdi>{{ row.phone }}</bdi></small
           >
         </div>
-        <span><small class="field text-[14px] text-[#526985] hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">الشركة</small>{{ row.companyName || '—' }}</span>
-        <span><small class="field text-[14px] text-[#526985] hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">النشاط</small>{{ row.activityType || '—' }}</span>
-        <span class="program"><small class="field text-[14px] text-[#526985] hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">البرنامج</small><bdi>{{ row.programName || "غير محدد" }}</bdi></span>
-        <b class="text-[var(--tone)] bg-[color-mix(in_srgb,var(--tone)_9%,white)] rounded-3xl justify-self-start text-[14px] py-1.5
+        <span><small class="field text-[14px] text-slate-600 hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">الشركة</small>{{ row.companyName || '—' }}</span>
+        <span><small class="field text-[14px] text-slate-600 hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">النشاط</small>{{ row.activityType || '—' }}</span>
+        <span class="program"><small class="field text-[14px] text-slate-600 hidden max-[1240.01px]:text-[13px] max-[1240.01px]:block">البرنامج</small><bdi>{{ row.programName || "غير محدد" }}</bdi></span>
+        <b class="before:inline-block before:size-[7px] before:me-1.5 before:rounded-full before:bg-current text-[var(--tone)] bg-[color-mix(in_srgb,var(--tone)_9%,white)] rounded-3xl justify-self-start text-[14px] py-1.5
           px-3 max-[1240.01px]:justify-self-end max-[1240.01px]:[grid-area:1_/_2] max-[580.01px]:px-2">{{ filters[state(row)] }}</b>
-        <button class="flex items-center justify-center min-h-11 bg-tint text-action border text-[15px] font-bold rounded-3xl
+        <button class="hover:bg-blue-100 flex items-center justify-center min-h-11 bg-tint text-action border text-[15px] font-bold rounded-3xl
           cursor-pointer text-center border-transparent p-2 gap-2 max-[1240.01px]:col-span-full focus-visible:outline-2
           focus-visible:outline-action focus-visible:outline-offset-3 disabled:opacity-50 disabled:cursor-default
           [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835]" [routerLink]="[row.id]">
@@ -121,9 +121,9 @@
           text-action rounded-xl font-bold p-2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 7 4h10l4 9v7H3zM3 13h5l2 3h4l2-3h5"/></svg>
         <strong>لا توجد طلبات مطابقة في هذه الصفحة.</strong>
         @if (filter()) {
-          <small class="text-[14px] text-[#526985] block">اختر «الكل» لعرض جميع حالات الطلبات في هذه الصفحة.</small>
+          <small class="text-[14px] text-slate-600 block">اختر «الكل» لعرض جميع حالات الطلبات في هذه الصفحة.</small>
         } @else if (search) {
-          <small class="text-[14px] text-[#526985] block">جرّب كلمة بحث أخرى.</small>
+          <small class="text-[14px] text-slate-600 block">جرّب كلمة بحث أخرى.</small>
         }
       </p>
     }

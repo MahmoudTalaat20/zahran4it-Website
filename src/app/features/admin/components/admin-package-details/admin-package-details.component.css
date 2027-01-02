@@ -7,7 +7,3 @@
   direction: rtl;
   overflow-wrap: anywhere;
 }
-.summary-card > div:last-child small,
-.summary-card > div:last-child svg {
-  color: #cce4ff;
-}

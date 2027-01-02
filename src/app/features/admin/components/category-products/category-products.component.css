@@ -7,30 +7,3 @@
   direction: rtl;
   overflow-wrap: anywhere;
 }
-.item-menu summary::-webkit-details-marker {
-  display: none;
-}
-.item-menu[open] summary {
-  background: var(--color-tint, #e9f2fa);
-}
-.flag input:before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
-  background: white;
-  border-radius: 50%;
-  transition: transform 0.15s;
-}
-.flag input:checked {
-  background: var(--blue);
-  border-color: var(--blue);
-}
-.flag input:checked:before {
-  transform: translateX(20px);
-}
-.flag:has(input:checked) {
-  color: var(--blue);
-}

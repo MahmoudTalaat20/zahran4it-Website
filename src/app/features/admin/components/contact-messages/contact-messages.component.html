@@ -1,9 +1,9 @@
 <router-outlet (activate)="showingDetails.set(true)" (deactivate)="showingDetails.set(false)" />
 <div dir="rtl" [hidden]="showingDetails()">
   <header class="flex items-center flex-wrap justify-between mb-5.5 gap-3">
-    <div>
-      <small class="text-[#526985] text-[14px] block">إدارة المتجر</small>
-      <h1 class="font-extrabold text-[clamp(25px,2vw,34px)]">رسائل تواصل معنا</h1>
+    <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3"><svg aria-hidden="true" class="row-span-2 size-12 rounded-2xl bg-tint p-3 text-action fill-none stroke-current stroke-[1.7] max-sm:size-10 max-sm:p-2.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+      <small class="text-slate-600 text-[14px] block">إدارة المتجر</small>
+      <h1 class="max-sm:text-[21px] leading-snug font-extrabold text-[clamp(25px,2vw,34px)]">رسائل تواصل معنا</h1>
     </div>
     <button class="flex items-center min-h-11 justify-center font-bold text-[15px] bg-white text-action border border-divider rounded-xl
       cursor-pointer py-2.5 px-3.5 gap-2 max-[580.01px]:w-full focus-visible:outline-2 focus-visible:outline-action
@@ -13,12 +13,12 @@
       تحديث البيانات
     </button>
   </header>
-  <form class="focus-within:outline-2 focus-within:outline-action focus-within:outline-offset-3 flex items-center flex-nowrap
-    justify-between mb-5.5 ps-4 pe-1.5 border border-divider shadow-[0_5px_18px_#102d5306] bg-white rounded-[30px]
+  <form role="search" class="focus-within:outline-2 focus-within:outline-action focus-within:outline-offset-3 flex items-center flex-nowrap
+    justify-between mb-5.5 ps-4 pe-1.5 border border-divider shadow-[0_5px_18px_#102d5309] bg-white rounded-[30px]
     text-action py-1.5 gap-3 max-[580.01px]:ps-2.5 max-[580.01px]:pe-[5px] max-[580.01px]:gap-1.5" (submit)="$event.preventDefault(); load(1, term.value)">
     <svg class="w-5 h-5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]
       max-[390.01px]:hidden" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-    <input class="flex-1 min-w-0 text-navy p-1.5 max-[580.01px]:text-[16px] max-[580.01px]:px-0 placeholder:text-[#526985]"
+    <input class="flex-1 min-w-0 text-navy p-1.5 max-[580.01px]:text-[16px] max-[580.01px]:px-0 placeholder:text-slate-600"
       #term
       type="search"
       aria-label="البحث في الرسائل"
@@ -31,12 +31,12 @@
         focus-visible:outline-action focus-visible:outline-offset-3
         [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:opacity-50 disabled:cursor-default" type="button" (click)="term.value = ''; load(1, '')" [disabled]="loading()">مسح</button>
     }
-    <button type="submit" class="primary flex items-center min-h-11 justify-center font-bold text-[15px] bg-action text-white border border-divider
+    <button type="submit" class="shrink-0 primary flex items-center min-h-11 justify-center font-bold text-[15px] bg-action text-white enabled:hover:bg-blue-700 border border-divider
       rounded-3xl cursor-pointer py-[7px] px-5.5 gap-2 max-[580.01px]:text-[14px] max-[580.01px]:px-2.5
       focus-visible:outline-2 focus-visible:outline-action focus-visible:outline-offset-3
       [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:opacity-50 disabled:cursor-default" [disabled]="loading()">بحث</button>
   </form>
-  <section class="border border-divider shadow-[0_5px_18px_#102d5306] bg-white rounded-[18px] py-4.5 px-5.5 max-[580.01px]:p-3" aria-labelledby="inbox-title">
+  <section class="border border-divider shadow-[0_5px_18px_#102d5309] bg-white rounded-[18px] py-4.5 px-5.5 max-[580.01px]:p-3" aria-labelledby="inbox-title">
   <header class="flex items-center flex-wrap justify-between mb-3.5 pb-3.5 border-b border-b-divider gap-3">
     <h2 class="flex items-center font-extrabold text-[21px] gap-2" id="inbox-title">
       <svg class="w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] bg-tint
@@ -66,7 +66,7 @@
     </p>
   } @else {
     @if (rows().length) {
-      <div class="columns text-[#526985] text-[14px] grid
+      <div class="columns text-slate-600 text-[14px] grid
         grid-cols-[minmax(78px,0.6fr)_minmax(0,1.5fr)_minmax(135px,1fr)_minmax(0,2fr)_150px] items-center wrap-anywhere
         border-x border-x-transparent [border-inline-start-width:4px] bg-canvas mb-2.5 rounded-xl font-bold py-2.5 px-4
         gap-[clamp(12px,1.3vw,24px)] max-[1150.01px]:hidden">
@@ -74,25 +74,25 @@
       </div>
     }
     @for (row of rows(); track row.id) {
-      <article class="border border-divider shadow-[0_5px_18px_#102d5306] bg-white rounded-[18px] grid
+      <article class="motion-safe:transition-shadow hover:shadow-[0_5px_18px_#102d5310] border border-divider shadow-[0_5px_18px_#102d5309] bg-white rounded-[18px] grid
         grid-cols-[minmax(78px,0.6fr)_minmax(0,1.5fr)_minmax(135px,1fr)_minmax(0,2fr)_150px] items-center wrap-anywhere
         text-[15px] min-h-20.5 mb-3 border-s-4 border-s-action py-3.5 px-4 gap-[clamp(12px,1.3vw,24px)]
         max-[1150.01px]:grid-cols-2 max-[1150.01px]:px-3.5 max-[580.01px]:p-3 [&:hover]:bg-canvas
         [&:hover]:border-[#b1d2f6] [&:hover]:border-s-action">
-        <span class="first:text-action first:font-extrabold min-w-0"><small class="field text-[#526985] text-[14px] hidden max-[1150.01px]:text-[13px] max-[1150.01px]:block
+        <span class="tabular-nums rounded-xl bg-tint py-1 px-2.5 justify-self-start first:text-action first:font-extrabold min-w-0"><small class="field text-slate-600 text-[14px] hidden max-[1150.01px]:text-[13px] max-[1150.01px]:block
                 max-[1150.01px]:font-medium">رقم الرسالة</small><bdi>#{{ row.id }}</bdi></span>
         <div class="min-w-0 max-[1150.01px]:col-span-full max-[1150.01px]:row-start-2">
-          <small class="field text-[#526985] text-[14px] hidden max-[1150.01px]:text-[13px] max-[1150.01px]:block
+          <small class="field text-slate-600 text-[14px] hidden max-[1150.01px]:text-[13px] max-[1150.01px]:block
             max-[1150.01px]:font-medium">المرسل</small>
           <strong class="font-extrabold">{{ row.name || 'بدون اسم' }}</strong>
-          <small class="text-[#526985] text-[14px] block"><bdi>{{ row.email || '—' }}</bdi></small>
+          <small class="text-slate-600 text-[14px] block"><bdi>{{ row.email || '—' }}</bdi></small>
         </div>
-        <span class="first:text-action first:font-extrabold min-w-0"><small class="field text-[#526985] text-[14px] hidden max-[1150.01px]:text-[13px] max-[1150.01px]:block
+        <span class="first:text-action first:font-extrabold min-w-0"><small class="field text-slate-600 text-[14px] hidden max-[1150.01px]:text-[13px] max-[1150.01px]:block
                 max-[1150.01px]:font-medium">الهاتف</small><bdi dir="ltr">{{ row.phone || '—' }}</bdi></span>
         <span class="preview first:text-action first:font-extrabold min-w-0 text-[#425873] [display:-webkit-box] [-webkit-line-clamp:2]
           [-webkit-box-orient:vertical] overflow-hidden max-[1150.01px]:col-span-full max-[1150.01px]:border-s-3
           max-[1150.01px]:border-s-divider max-[1150.01px]:ps-2.5" dir="auto">{{ row.message || '—' }}</span>
-        <button class="flex items-center min-h-11 justify-center font-bold text-[15px] bg-tint text-action border border-divider rounded-3xl
+        <button class="hover:bg-blue-100 flex items-center min-h-11 justify-center font-bold text-[15px] bg-tint text-action border border-divider rounded-3xl
           cursor-pointer min-w-0 py-[7px] px-3.5 gap-2 max-[1150.01px]:col-span-full focus-visible:outline-2
           focus-visible:outline-action focus-visible:outline-offset-3
           [&:hover:not(:disabled)]:shadow-[0_0_0_2px_#287cd835] disabled:opacity-50 disabled:cursor-default" [routerLink]="[row.id]" [attr.aria-label]="'عرض الرسالة رقم ' + row.id">
@@ -105,7 +105,7 @@
         <svg class="w-9.5 h-9.5 flex-none fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] bg-tint
           text-action rounded-xl font-bold p-2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13 7 4h10l4 9v7H3zM3 13h5l2 3h4l2-3h5"/></svg>
         <strong class="font-extrabold">{{ query ? 'لا توجد رسائل مطابقة.' : 'لا توجد رسائل في هذه الصفحة.' }}</strong>
-        @if (query) { <small class="text-[#526985] text-[14px] block">جرّب كلمة أخرى أو اضغط «مسح» لعرض كل الرسائل.</small> }
+        @if (query) { <small class="text-slate-600 text-[14px] block">جرّب كلمة أخرى أو اضغط «مسح» لعرض كل الرسائل.</small> }
       </p>
     }
     <footer class="flex items-center flex-wrap justify-center mt-4 pt-4 border-t border-t-divider font-bold gap-3
